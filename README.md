@@ -131,6 +131,21 @@ show its warning for a short while until enough people have installed the signed
 notarization `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`.
 
 
+## Automatic updates
+
+A release build can update itself: at launch it looks at the latest published release, and asks
+before installing anything newer. To switch this on (once):
+
+1. On your own computer, run `npx tauri signer generate -w motown-update.key` and set a password.
+   Keep that file and password safe: without them installed apps can't be updated again.
+2. In the repo's Settings > Secrets and variables > Actions, add the secrets
+   `TAURI_SIGNING_PRIVATE_KEY` (the contents of `motown-update.key`) and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and the variable `UPDATER_PUBKEY` (the contents of
+   `motown-update.key.pub`).
+
+For each update, raise the version in `src-tauri/tauri.conf.json`, merge to `main`, then publish
+the draft release. Installers built before the keys were added never update themselves.
+
 ## Known limits
 
 - **Sign-up** shows a Cloudflare check that only works on motownai.com. New students sign up on

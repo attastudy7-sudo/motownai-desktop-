@@ -103,6 +103,26 @@ jobs:
           for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
             [ -n "${!v}" ] && { echo "$v<<__END__"; echo "${!v}"; echo "__END__"; } >> "$GITHUB_ENV"
           done
+      # Automatic updates. Does nothing until the key pair is added (see "Automatic updates" in
+      # the README): the private key as a secret, the public key as a repository variable.
+      - name: Set up updates
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$UPDATER_PUBKEY" ]; then
+            echo "::warning::No update key set; this build will not update itself."
+            exit 0
+          fi
+          node -e '
+            const fs=require("fs"),p="src-tauri/tauri.conf.json",c=JSON.parse(fs.readFileSync(p));
+            c.plugins={...c.plugins,updater:{pubkey:process.env.UPDATER_PUBKEY,
+              endpoints:[`https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/latest.json`]}};
+            c.bundle.createUpdaterArtifacts=true;
+            fs.writeFileSync(p,JSON.stringify(c,null,2));'
+          { echo "TAURI_SIGNING_PRIVATE_KEY<<__END__"; echo "$KEY"; echo "__END__"; echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$KEY_PASSWORD"; } >> "$GITHUB_ENV"
       # Every push to main (and any v* tag) updates a draft GitHub release for the app's version
       # with the installers attached; pull requests keep them as build artifacts.
       - name: Build (release)
