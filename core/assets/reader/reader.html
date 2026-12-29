@@ -1668,7 +1668,8 @@ async function api(url,{method='GET',json,form}={}){
   if(json)headers['Content-Type']='application/json';
   let res;try{res=await fetch(url,{method,headers,body:json?JSON.stringify(json):form});}catch(_){throw new Stop('No reply came back. Try again.');}
   if(res.status===401)throw new Stop('signin');
-  if(res.headers.get('x-motown-offline'))throw new Stop('You’re offline. This needs the internet.');
+  /* a saved copy of a pack is as good as the real thing for reading */
+  if(res.headers.get('x-motown-offline')&&!(method==='GET'&&res.ok&&/^\/(library\/(api\/)?pack\/|api\/solve\/packs\/\d)/.test(url)))throw new Stop('You’re offline. This needs the internet.');
   let j=null;try{j=await res.json();}catch(_){}
   if(res.status===429)throw new Stop('You have made several of these in a short time. Try again later.');
   if(!j)throw new Stop('Motown AI could not do that just now. Try again.');
@@ -2343,12 +2344,12 @@ async function drawHome(){
   else rows=packs.filter(x=>x.quiz===(H.tab==='quiz')&&(H.folder!==''?folderKey(x.pack)===H.folder:!!q));
   rows=rows.filter(x=>x.name.toLowerCase().includes(q));
   const inDir=id=>packs.filter(x=>x.quiz===(H.tab==='quiz')&&folderKey(x.pack)===id).length;
-  const dirs=lib&&H.folder===''&&!out&&!off&&!H.state?[...FOLDERS,...(inDir(0)?[{id:0,name:'Unsorted'}]:[])].filter(f=>f.name.toLowerCase().includes(q)):[];
+  const dirs=lib&&H.folder===''&&!out&&!H.state?[...FOLDERS,...(inDir(0)?[{id:0,name:'Unsorted'}]:[])].filter(f=>f.name.toLowerCase().includes(q)):[];
   const said=(i,t,p,btn='')=>`<div class="hEmpty">${icon(i)}<p><b>${t}</b></p><p>${p}</p>${btn}</div>`;
   const list=v.querySelector('.hList'),typing=list.querySelector('.hName');
   if(typing&&H.naming)H.naming.value=typing.value;
   if(lib&&out)list.innerHTML=said('user','Sign in to see your library','Your study packs and folders are saved to your account.','<button data-go="signin">Sign in</button>');
-  else if(lib&&off)list.innerHTML=said('wifi-off','You’re offline','Your packs need the internet. Your files are on Home.');
+  else if(lib&&off&&!PACKS.length)list.innerHTML=said('wifi-off','You’re offline','No packs are listed on this computer yet. Your files are on Home.');
   else if(lib&&H.state==='loading')list.innerHTML=`<div class="hDirs" aria-busy="true" aria-label="Loading">${'<div class="hSkel"></div>'.repeat(4)}</div>`;
   else if(lib&&H.state==='error')list.innerHTML=said('help','Couldn’t load your library','Try again in a moment.','<button data-go="retry">Try again</button>');
   else if(!rows.length&&!dirs.length)list.innerHTML=q?said('search','Nothing matches','Try another word.'):H.tab==='pin'?said('pin','Nothing pinned','Pin a file or pack to keep it here.')
@@ -2363,10 +2364,10 @@ async function drawHome(){
 }
 const nameBox=v=>`<input class="hName" value="${esc2(H.naming?.value??v)}" maxlength="40" aria-label="Name" placeholder="Name">`;
 function hCard(x,pinned,off){
-  const key=keyFor(x),dead=off&&x.kind==='pack',isPin=pinned.has(key);
+  const key=keyFor(x),isPin=pinned.has(key);
   const cover=x.thumb?`<img class="hShot" src="${x.thumb}" alt="">`:`<div class="hPaper${x.quiz?' quiz':''}"><b>${esc2(x.name.replace(/\.\w+$/,''))}</b>${'<i></i>'.repeat(9)}</div>`;
-  const line=dead?'Needs the internet':x.kind==='file'?(x.big?'Choose it again to open':when(x.at)):x.note.split(' · ')[0];
-  return `<article class="hCard${dead?' off':''}" tabindex="0" data-k="${esc2(key)}" aria-label="${esc2(x.name)}"><div class="hThumb">${cover}</div><div class="hInfo">${H.naming?.key===key?nameBox(x.name):`<b title="${esc2(x.name)}">${esc2(x.name)}</b>`}<small>${esc2(line)}</small></div>
+  const line=x.kind==='file'?(x.big?'Choose it again to open':when(x.at)):x.note.split(' · ')[0];
+  return `<article class="hCard" tabindex="0" data-k="${esc2(key)}" aria-label="${esc2(x.name)}"><div class="hThumb">${cover}</div><div class="hInfo">${H.naming?.key===key?nameBox(x.name):`<b title="${esc2(x.name)}">${esc2(x.name)}</b>`}<small>${esc2(line)}</small></div>
     <div class="hActs"><button data-pin aria-pressed="${isPin}" aria-label="${isPin?'Unpin':'Pin'} ${esc2(x.name)}" title="${isPin?'Unpin':'Pin on this computer'}">${icon('pin')}</button><button data-more aria-label="More for ${esc2(x.name)}">${icon('dots')}</button></div></article>`;
 }
 function buildHome(v){
@@ -2383,7 +2384,6 @@ function buildHome(v){
 const atKey=key=>H.rows?.find(x=>keyFor(x)===key);
 async function openRow(x){
   if(x.kind==='file')return reopen(x.rec);
-  if(offLine())return toast('Packs need the internet');
   const opened=stored('mt-opened',{});opened[keyFor(x)]=Date.now();
   keep('mt-opened',Object.fromEntries(Object.entries(opened).sort((a,b)=>b[1]-a[1]).slice(0,30)));
   S.screen='doc';render();await lbOpen(x.pack);
@@ -2494,7 +2494,8 @@ async function lbOpen(x){
     const up=await api(`/library/pack/${x.id}/uploads`),f=up.uploads[0];
     let opened=false;
     if(f?.url){
-      const res=await fetch(f.url).catch(()=>null);
+      /* through the app's own server, which keeps a copy on this computer */
+      const res=await fetch(location.hostname==='127.0.0.1'?f.url.replace(/^https:\/\/res\.cloudinary\.com\//,'/__ext/res.cloudinary.com/'):f.url).catch(()=>null);
       if(res?.ok){
         const blob=await res.blob(),kind=(f.url.split('?')[0].match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||(f.original_name||'').match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||[])[1];
         if(kind){const name=(f.original_name||x.t).replace(/\.[^.]+$/,'')+'.'+kind.toLowerCase(),file=new File([blob],name,{type:blob.type});
