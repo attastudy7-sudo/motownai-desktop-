@@ -1001,7 +1001,7 @@ let prefs={theme:null};try{Object.assign(prefs,JSON.parse(localStorage.getItem('
 
 let ratio=16/9,sizing,tocOpen=false,found=[],cur=0,seq=0,loading=0;
 
-function applyTheme(){S.theme=prefs.theme||'dark';document.documentElement.dataset.theme=S.theme;}
+function applyTheme(){const t=prefs.theme||'dark';S.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.dataset.theme=S.theme;document.documentElement.classList.toggle('fcPlain',prefs.flip===false);}
 
 const keepPrefs=()=>{try{localStorage.setItem('mt-prefs',JSON.stringify(prefs));}catch(_){}};
 function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();applyTheme();}
@@ -1207,7 +1207,7 @@ const MENUS={
  Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Read aloud',''],['Voice tutor','',()=>startVoice()],['Solve a problem','',()=>openSolve()]],
  Live:[['Host a live quiz…','',()=>liveStart()],['Join with a code…','',()=>liveStart(true)]],
  Community:[['Groups',''],['Challenges',''],['Leaderboard','']],
- Account:[['Plan and credits','',()=>planAndCredits()],['Settings','Ctrl+,'],['Sign out','',()=>signOut()]],
+ Account:[['Plan and credits','',()=>settings('plan')],['Settings','Ctrl+,',()=>settings()],['Sign out','',()=>signOut()]],
  Help:[['Keyboard shortcuts','',()=>dialog('Keyboard shortcuts',rows([['Open file','Ctrl+O'],['Find in file','Ctrl+F'],['Chat','Ctrl+J'],['Zoom','Ctrl + and Ctrl -'],['Turn page','Left and right arrows']],'','keyboard'))],['Send feedback…','']]
 };
 const MENUICON={"Focus timer in the menu bar": "clock-play", "Study guide": "book", "Contents": "list", "Rotate pages": "rotate-clockwise", "Open file…": "folder-open", "Open recent": "history", "Your library": "books", "Add YouTube link…": "brand-youtube", "Start from a topic…": "bulb", "Copy": "copy", "Find in file…": "search", "Show or hide chat": "layout-sidebar-right", "Zoom in": "zoom-in", "Zoom out": "zoom-out", "Light or dark theme": "sun-moon", "Flashcards…": "cards", "Quiz…": "list-check", "Fill-ins…": "forms", "Study notes": "notes", "Read aloud": "volume", "Voice tutor": "voice-bars", "Solve a problem": "math-symbols", "Pomodoro timer": "clock-play", "Host a live quiz…": "broadcast", "Join with a code…": "login-2", "Groups": "users-group", "Challenges": "swords", "Leaderboard": "trophy", "Discover": "compass", "Plan and credits": "credit-card", "Settings": "settings", "Sign out": "logout", "Keyboard shortcuts": "keyboard", "Send feedback…": "message-2"};
@@ -1248,7 +1248,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!$('pop').hidden)return hidePop();if(!$('findbox').hidden)return closeFind();if(open){const t=document.querySelector(`[data-menu=${open}]`);menu(null);t.focus();}else shut();return;}
   if(isOpen())return;
   if(e.ctrlKey||e.metaKey){
-    const k=e.key.toLowerCase(),map={f:openFind,j:toggleChat,'1':()=>startTool('cards'),'2':()=>startTool('quiz'),'3':()=>startTool('fill'),'4':openNotes,o:openFile,l:library,'=':()=>zoom(.1),'+':()=>zoom(.1),'0':()=>{S.zoom=1;render();},'-':()=>zoom(-.1),p:()=>{},r:()=>{}};
+    const k=e.key.toLowerCase(),map={',':()=>settings(),f:openFind,j:toggleChat,'1':()=>startTool('cards'),'2':()=>startTool('quiz'),'3':()=>startTool('fill'),'4':openNotes,o:openFile,l:library,'=':()=>zoom(.1),'+':()=>zoom(.1),'0':()=>{S.zoom=1;render();},'-':()=>zoom(-.1),p:()=>{},r:()=>{}};
     if(map[k]){e.preventDefault();map[k]();}return;}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const act=a=>document.querySelector(`#view [data-act=${a}]`)?.click();
@@ -2602,12 +2602,6 @@ $('gate').addEventListener('submit',async e=>{
   b.disabled=false;b.textContent='Sign in';
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gate').hidden){e.stopPropagation();closeGate();}},true);
-async function planAndCredits(){
-  try{
-    const j=await api('/api/credits/balance'),n=x=>+(+x||0).toFixed(1);
-    dialog('Plan and credits',`<p><b>${j.total_remaining==null?'Unlimited':n(j.total_remaining)}</b> credits left${j.daily_remaining!=null?` · ${n(j.daily_remaining)} from your allowance`:''}${j.balance?` · ${n(j.balance)} bought or earned`:''}</p>`,'See plans',()=>site('/pricing'));
-  }catch(e){problem(e);}
-}
 function signOut(){
   dialog('Sign out?','<p>Your library stays in your account. Study material and solve history kept on this computer are cleared. Highlights stay.</p>','Sign out',async()=>{
     try{
@@ -2748,6 +2742,146 @@ $('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t
 $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.dataset.say));
 $('vType').onsubmit=e=>{e.preventDefault();const t=$('vText').value.trim();if(t){$('vText').value='';vAsk(t);}};
 $('tabNotes').addEventListener('click',endVoice);$('chatX').addEventListener('click',endVoice);
+
+/* ---------- settings: as designed, filled from the signed-in account ---------- */
+const darkQuery=matchMedia('(prefers-color-scheme: dark)');
+darkQuery.addEventListener('change',()=>{if(prefs.theme==='system')applyTheme();});
+const PANES=[['account','Profile','user'],['preferences','Preferences','adjustments'],['plan','Plan and credits','credit-card'],['privacy','Privacy and data','shield-lock']];
+let ME=null,CREDITS=null,meState='loading';
+const num=x=>+(+x||0).toFixed(1);
+/* The website has no profile API, so read its own settings window from the dashboard page. */
+async function fetchMe(){
+  const res=await fetch('/dashboard');
+  if(res.headers.get('x-motown-offline'))throw new Stop('offline');
+  const page=new DOMParser().parseFromString(await res.text(),'text/html'),m=page.querySelector('#settingsModal')||page;
+  const user=m.querySelector('#settingsUsername');if(!user)return null;
+  const val=id=>m.querySelector(id)?.value||'',form=user.closest('form'),del=m.querySelector('#confirmPassword, #confirmDelete')?.closest('form'),ex=m.querySelector('[data-panel="data-controls"] a[href*="export"]');
+  return {name:val('#settingsNickname'),username:user.value,school:val('#settingsSchool'),programme:val('#settingsProgramme'),
+    email:m.querySelector('.stg-email-text')?.textContent.trim()||'',photo:m.querySelector('.stg-account-avatar-img')?.getAttribute('src')||'',
+    plan:m.querySelector('.stg-billing-plan--current .stg-billing-plan__name')?.textContent.trim()||'Free',
+    promo:!!m.querySelector('#settingsPromoSection'),password:!!m.querySelector('#confirmPassword'),
+    saveTo:form?.getAttribute('action')||'/users/edit-profile',deleteTo:del?.getAttribute('action')||'/users/account/delete',exportAt:ex?.getAttribute('href')||'/users/account/export'};
+}
+async function loadMe(){
+  meState='loading';
+  try{
+    const res=await fetch('/api/credits/balance',{headers:{'X-Requested-With':'XMLHttpRequest'}});
+    if(res.headers.get('x-motown-offline'))throw new Stop('offline');
+    if(res.status===401){ME=CREDITS=null;meState='out';return;}
+    CREDITS=await res.json();ME=await fetchMe();meState=ME?'in':'error';
+  }catch(e){meState=navigator.onLine?'error':'offline';}
+}
+const left=()=>CREDITS?.total_remaining;
+function settings(at='preferences'){
+  dialog('Settings','',null,null,'settings');
+  const d=$('dlg');
+  d.innerHTML=`<nav role="tablist" aria-label="Settings sections" aria-orientation="vertical"><h2>Settings</h2>${PANES.map(([k,t,i])=>`<button role="tab" data-pane="${k}">${icon(i)}<span>${t}</span></button>`).join('')}<button class="stMe" aria-label="Plan and credits"><span class="stFace" aria-hidden="true"></span><span><b></b><small></small></span></button></nav>
+    <div class="stBody" role="tabpanel"></div><button class="flat stClose" aria-label="Close settings" title="Close">${icon('x')}</button>`;
+  d.querySelector('.stClose').onclick=shut;
+  d.querySelector('.stMe').onclick=()=>pane('plan');
+  const tabs=[...d.querySelectorAll('[data-pane]')];
+  tabs.forEach((b,i)=>{b.onclick=()=>pane(b.dataset.pane);b.onkeydown=e=>{const step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!step)return;e.preventDefault();const n=tabs[(i+step+tabs.length)%tabs.length];n.focus();n.click();};});
+  meState='loading';pane(at);
+  if(byKey)d.querySelector('[aria-selected=true]').focus();else{d.tabIndex=-1;d.focus();}
+  loadMe().then(()=>{const on=$('dlg').querySelector('[data-pane][aria-selected=true]');if(isOpen()&&on)pane(on.dataset.pane);});
+}
+const stRow=(title,hint,control,tag='div')=>`<${tag} class="stRow"><span><b>${title}</b>${hint?`<small>${hint}</small>`:''}</span>${control}</${tag}>`;
+const stGroup=(title,rows)=>`<section class="stGroup">${title?`<h4>${title}</h4>`:''}<div class="stCard">${rows}</div></section>`;
+const stSwitch=(key,label)=>`<input type="checkbox" role="switch" data-pref="${key}" aria-label="${label}" ${prefs[key]!==false?'checked':''}>`;
+const stField=(key,label,holder,extra='')=>stRow(label,'',`<input type="text" data-field="${key}" value="${esc2(ME[key])}" placeholder="${holder}" aria-label="${label}" ${extra}>`,'label');
+const face=()=>ME?.photo&&!ME.photo.includes('default')?`<img src="${esc2(ME.photo)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc2((ME?.name||ME?.username||'?')[0].toUpperCase());
+function stWait(){
+  if(meState==='loading')return '<p class="stHint">Loading your account…</p>';
+  if(meState==='out')return stGroup('',stRow('You’re not signed in','Sign in to see your profile and credits.','<button data-st="signin">Sign in</button>'));
+  return stGroup('',stRow(meState==='offline'?'You’re offline':'Can’t reach your account','This part needs the internet. Preferences still work.','<button data-st="retry">Try again</button>'));
+}
+function pane(key){
+  const d=$('dlg'),box=d.querySelector('.stBody');if(!box)return;const [,title]=PANES.find(p=>p[0]===key),ok=meState==='in';
+  d.querySelectorAll('[data-pane]').forEach(b=>{const on=b.dataset.pane===key;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+  d.querySelector('.stMe b').textContent=ok?ME.name||ME.username:meState==='out'?'Not signed in':'Your account';
+  d.querySelector('.stMe small').textContent=ok?`${ME.plan} plan${left()!=null?` · ${num(left())} credits`:''}`:'';
+  d.querySelector('.stMe .stFace').innerHTML=ok?face():'?';
+  const theme=prefs.theme||S.theme;
+  box.classList.toggle('now',byKey);box.innerHTML=`<h3>${title}</h3><div class="stPane">`+{
+    account:()=>!ok?stWait():`<form class="stProfile">${stGroup('',`<div class="stRow stWho"><span class="stFace" aria-hidden="true">${face()}</span><span><b>${esc2(ME.name||ME.username)}</b><small>${esc2(ME.email)}</small></span><button type="button" data-st="photo">Change photo</button></div>`
+        +stField('name','Full name','Your name')+stRow('Username','Can change once every 30 days.',`<input type="text" data-field="username" value="${esc2(ME.username)}" aria-label="Username" pattern="[A-Za-z0-9_]{3,32}" maxlength="32" required title="3 to 32 letters, numbers or underscores">`,'label'))}
+      ${stGroup('Studies',stField('school','School','School or university')+stField('programme','Programme','Programme or course'))}<div class="stSaveBar" hidden><span>Unsaved changes</span><button type="button" data-st="discard">Discard</button><button class="stSave">Save changes</button></div></form><input type="file" id="stPhoto" accept="image/png,image/jpeg,image/gif" hidden>`,
+    preferences:()=>`<section class="stGroup"><h4>Theme</h4><div class="stThemes" role="radiogroup" aria-label="Theme">${[['light','Light','sun'],['dark','Dark','moon'],['system','System','device-desktop']].map(([v,t,i])=>`<button role="radio" data-theme-set="${v}" aria-checked="${theme===v}" tabindex="${theme===v?0:-1}"><span class="stShot ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span>${icon(i)}${t}</span></button>`).join('')}</div></section>`
+      +stGroup('Files and study',stRow('Open files with chat','Show the chat beside a file when you open it.',stSwitch('chat','Open files with chat'),'label')
+        +stRow('Card motion','Flip and slide flashcards. Off uses a quick fade.',stSwitch('flip','Card motion'),'label')
+        +stRow('Quiz timer','Counts down and submits the quiz when time runs out.',stSwitch('timer','Quiz timer'),'label')),
+    plan:()=>{if(!ok)return stWait();
+      const c=CREDITS,daily=c.daily_remaining!=null&&c.daily_allowance>0,all=left();
+      return `<div class="stPlan"><div><b>${esc2(ME.plan)} plan</b><span>Current</span></div>${daily?`<p><strong>${num(c.daily_remaining)}</strong> of ${num(c.daily_allowance)} credits left today</p><span class="stBar" role="meter" aria-valuemin="0" aria-valuemax="${num(c.daily_allowance)}" aria-valuenow="${num(c.daily_remaining)}" aria-label="Credits left today"><i style="width:${Math.min(100,c.daily_remaining/c.daily_allowance*100)}%"></i></span>`:`<p><strong>${all==null?'Unlimited':num(all)}</strong> credits left</p>`}${c.balance?`<small>Plus ${num(c.balance)} bought or earned.</small>`:''}</div>`
+      +(all==null?'':`<section class="stGroup"><h4>Your ${num(all)} credits can make any one of these</h4><div class="stBuys">${[['cards','Flashcards',RATES.cards[0]],['list-check','Quiz questions',RATES.quiz[0]],['forms','Fill-ins',RATES.fill[0]],['book','Guide sections',1]].map(([i,t,r])=>`<div>${icon(i)}<strong>${Math.floor(all/r+1e-9)}</strong><small>${t}</small></div>`).join('')}</div></section>`)
+      +(ME.promo?`<form class="stPromo">${stGroup('Promo code',`<div class="stCode"><input type="text" required placeholder="Enter a community code" aria-label="Promo code" autocomplete="off"><button>Redeem</button></div>`)}</form>`:'')
+      +`<p class="stHint">New plans are no longer sold while Motown AI moves to desktop. A plan you already have is unchanged.</p>`;},
+    privacy:()=>stGroup('Your data',(ok?stRow('Export your data','Notes, flashcards, quizzes, chats, uploads and audio, as a ZIP file. Opens in your browser.','<button data-st="export">Export</button>'):'')
+        +stRow('Saved on this computer','Study sets and solve history kept for offline use.','<button data-st="clear">Remove…</button>'))
+      +(ok?stGroup('Danger zone',stRow('Delete account','Closes your account for good. Email support@motownai.com first if you want your study content erased, and cancel any renewing plan.','<button class="stDanger" data-st="delete">Delete…</button>')):stWait())
+  }[key]()+'</div>';
+  box.scrollTop=0;
+  box.querySelectorAll('[data-pref]').forEach(x=>x.onchange=()=>{prefs[x.dataset.pref]=x.checked;keepPrefs();applyTheme();render();});
+  box.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.themeSet;keepPrefs();applyTheme();render();pane(key);$('dlg').querySelector(`[data-theme-set="${prefs.theme}"]`).focus();});
+  const tiles=[...box.querySelectorAll('[data-theme-set]')];
+  tiles.forEach((t,i)=>t.onkeydown=e=>{const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(step){e.preventDefault();tiles[(i+step+tiles.length)%tiles.length].click();}});
+  const prof=box.querySelector('.stProfile');
+  if(prof)prof.oninput=()=>prof.querySelector('.stSaveBar').hidden=![...prof.querySelectorAll('[data-field]')].some(x=>x.value.trim()!==ME[x.dataset.field]);
+  box.querySelectorAll('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();
+    if(f.classList.contains('stPromo'))return redeem(f);
+    const changed={};f.querySelectorAll('[data-field]').forEach(x=>{if(x.value.trim()!==ME[x.dataset.field])changed[x.dataset.field]=x.value.trim();});
+    saveProfile(changed);});
+  const photo=box.querySelector('#stPhoto');if(photo)photo.onchange=()=>photo.files[0]&&saveProfile({},photo.files[0]);
+  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>({
+    signin:()=>{shut();gate('signin');},
+    retry:()=>{meState='loading';pane(key);loadMe().then(()=>pane(key));},
+    photo:()=>photo.click(),
+    discard:()=>pane('account'),
+    export:()=>site(ME.exportAt),
+    clear:()=>dialog('Remove saved files?','<p>Study sets and solve history kept on this computer are removed. Anything saved to your account stays, and so do highlights.</p>','Remove',()=>{forget();toast('Removed');}),
+    delete:deleteAccount
+  })[b.dataset.st]());
+}
+const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved'])localStorage.removeItem(k);};
+const csrf=async()=>(await api('/api/csrf-token')).csrf_token;
+async function saveProfile(changed,picture){
+  const bar=$('dlg').querySelector('.stSave');if(bar)bar.disabled=true;
+  try{
+    const token=await csrf(),body=new FormData();body.append('csrf_token',token);
+    for(const [k,v] of Object.entries(changed))body.append(k==='name'?'nickname':k,v);
+    if(picture)body.append('profile_picture',picture);
+    const res=await fetch(ME.saveTo,{method:'POST',headers:{'X-CSRFToken':token},body});
+    if(res.headers.get('x-motown-offline'))throw new Stop('You’re offline. This needs the internet.');
+    if(!res.ok)throw new Error('failed');
+    const now=await fetchMe();if(!now)throw new Error('failed');
+    const missed=Object.keys(changed).filter(k=>now[k]!==changed[k]);ME=now;pane('account');
+    toast(!missed.length?'Saved':missed.includes('username')?'That username is taken, or you changed it in the last 30 days':'Could not save. Try again.');
+  }catch(e){if(bar)bar.disabled=false;toast(e instanceof Stop?e.message:'Could not save. Try again.');}
+}
+async function redeem(form){
+  const input=form.querySelector('input'),b=form.querySelector('button');b.disabled=true;
+  try{
+    const res=await fetch('/onboarding/redeem-promo',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':await csrf()},body:JSON.stringify({code:input.value.trim()})});
+    let j={};try{j=await res.json();}catch(_){}
+    if(j.ok){toast(j.already?'You have already used this code':`${j.credits||0} credits added`);await loadMe();return pane('plan');}
+    toast(res.headers.get('x-motown-offline')?'You’re offline. This needs the internet.':'That code was not recognised');
+  }catch(e){toast('Could not check the code. Try again.');}
+  b.disabled=false;
+}
+function deleteAccount(){
+  const pw=ME.password,to=ME.deleteTo;
+  dialog('Delete your account?',`<p>This cannot be undone.</p><label>${pw?'Confirm your password':'Type DELETE to confirm'}<input id="del" type="${pw?'password':'text'}" autocomplete="off"></label>`,'Delete account',async()=>{
+    const typed=$('del').value;
+    try{
+      const token=await csrf(),body=new URLSearchParams({csrf_token:token});body.set(pw?'confirm_password':'confirm',typed);
+      await fetch(to,{method:'POST',body});
+      const check=await fetch('/api/credits/balance',{headers:{'X-Requested-With':'XMLHttpRequest'}});
+      if(check.status!==401)return toast(pw?'Wrong password. Account not deleted.':'Account not deleted.');
+      forget();localStorage.setItem('mt-welcomed','1');location.href='/__desktop/reader';
+    }catch(e){toast('Could not delete the account. Try again.');}
+  });
+  $('yes').disabled=true;$('del').oninput=()=>$('yes').disabled=pw?!$('del').value:$('del').value!=='DELETE';
+}
 
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='/__desktop/pdf.worker.js';
 render();
