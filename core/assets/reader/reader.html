@@ -916,9 +916,9 @@ function render(){
   applyTheme();
   const d=S.doc,v=$('view');
   document.title=d?S.name+' — Motown AI':'Motown AI';
-  const solving=S.screen==='solve',study_=solving||!!d&&S.screen!=='doc';
+  const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
   if(d?.virtual&&S.screen==='doc')S.screen='cards';
-  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return renderSolve(v);}
+  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
   $('tabs').hidden=!study_||solving;$('tabs').innerHTML=study_&&!solving?Object.keys(TOOLS).filter(k=>k!=='doc'||!d.virtual).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat||study_;$('chatFab').hidden=!d||S.chat||study_;hidePop();$('toc').hidden=!d||!tocOpen||study_;
@@ -1111,7 +1111,7 @@ const MENUS={
  Edit:[['Copy','Ctrl+C',()=>{const t=String(getSelection());if(!t)return toast('Select some text first');navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Could not copy'));}],['Find in file…','Ctrl+F',()=>openFind()]],
  View:[['Show or hide chat','Ctrl+J',()=>toggleChat()],['Zoom in','Ctrl+=',()=>zoom(.1)],['Zoom out','Ctrl+-',()=>zoom(-.1)],['Contents','',()=>toggleToc()],['Rotate pages','',()=>rotate()],['Light or dark theme','',toggleTheme],['Focus timer in the menu bar','',()=>window.focusTimer.toggleChip()]],
  Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Read aloud',''],['Voice tutor',''],['Solve a problem','',()=>openSolve()]],
- Live:[['Host a live quiz…',''],['Join with a code…','']],
+ Live:[['Host a live quiz…','',()=>liveStart()],['Join with a code…','',()=>liveStart(true)]],
  Community:[['Groups',''],['Challenges',''],['Leaderboard','']],
  Account:[['Plan and credits',''],['Settings','Ctrl+,'],['Sign out','']],
  Help:[['Keyboard shortcuts','',()=>dialog('Keyboard shortcuts',rows([['Open file','Ctrl+O'],['Find in file','Ctrl+F'],['Chat','Ctrl+J'],['Zoom','Ctrl + and Ctrl -'],['Turn page','Left and right arrows']],'','keyboard'))],['Send feedback…','']]
@@ -2081,6 +2081,214 @@ async function pullPack(id){
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();}
   if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;if(S.screen!=='doc'||S.panel==='notes')render();}
 }
+/* ---------- batch 5: live quiz. motownai.com runs the game; these are the design's screens over its answers ---------- */
+const LV_TIMES=[20,30,45,60,90,120,180],LV_TINTS=['#8a6d5b','#4f7a6b','#5b6f8f','#8a5b74','#7a7a4a','#6d5b8a'];
+const lvBlankState=()=>({stage:'home',source:null,count:10,custom:false,type:'mcq',tab:'quiz',pick:null,topic:'',file:null,draft:null,sources:null,code:'',game:null,intro:null,sel:null,fill:[],leave:false,busy:'',end:0,total:30,seen:''});
+let LV=lvBlankState(),lvPollT,lvTickT,lvRevealT,lvRun=0;
+const lvStop=()=>{clearTimeout(lvPollT);clearInterval(lvTickT);clearTimeout(lvRevealT);lvRun++;};
+const lvAv=p=>`<span class="lvAv" style="background:${/^#[0-9a-f]{3,8}$/i.test(p.color||'')?p.color:LV_TINTS[Math.abs(p.id||0)%6]}" aria-hidden="true">${esc2(p.initials||String(p.name||'?').slice(0,2).toUpperCase())}</span>`;
+const lvCall=(path,json)=>api('/live/api/'+path,json===undefined?{}:{method:'POST',json});
+function lvGo(stage){LV.stage=stage;LV.leave=false;lvDraw();$('view').scrollTop=0;}
+function lvErr(t){const e=$('view').querySelector('.lv .lvErr');if(e)e.textContent=t;else toast(t);}
+function lvFail(e){if(e.message==='signin')return problem(e);lvErr(e instanceof Stop?e.message:'Something went wrong. Try again.');}
+function lvHome(){lvStop();LV=lvBlankState();lvDraw();}
+function liveStart(join){
+  if(LV.game){S.screen='live';render();return toast('A quiz is already running');}
+  lvHome();S.screen='live';render();if(join)$('view').querySelector('[name=code]')?.focus();
+}
+/* the game is followed by asking for its state, as the website's player screen does */
+async function lvPoll(){
+  clearTimeout(lvPollT);const run=lvRun,code=LV.code;
+  try{
+    const s=await lvCall('games/'+code);
+    if(run!==lvRun||code!==LV.code)return;
+    lvTake(s);
+    if(s.state!=='done')lvPollT=setTimeout(lvPoll,s.state==='lobby'?2000:1200);
+  }catch(e){
+    if(run!==lvRun)return;
+    if(e.message==='signin'){lvHome();return problem(e);}
+    lvPollT=setTimeout(lvPoll,3000);
+  }
+}
+function lvTake(s){
+  if(!s.joined){
+    if(LV.game){lvHome();return toast('You are no longer in that quiz');}
+    LV.intro=s;if(LV.stage!=='join')lvGo('join');return;
+  }
+  LV.game=s;
+  let stage=s.state,key=s.state+':'+s.index;
+  if(stage==='lobby')key+=':'+s.lobby.map(p=>p.id).join();
+  if(stage==='question'){key+=':'+s.answered;if(LV.seen.split(':')[1]!==String(s.index)){LV.sel=null;LV.fill=[];}}
+  if(key===LV.seen){const c=$('view').querySelector('.lvCount');if(c&&stage==='question')c.textContent=`${s.answered_count} of ${s.players} have answered`;return;}
+  LV.seen=key;clearTimeout(lvRevealT);clearInterval(lvTickT);
+  if(stage==='question'){LV.end=Date.now()+s.question.seconds_left*1000;LV.total=s.question.seconds;lvGo('question');lvClock();return;}
+  /* the answer gets its own moment before the standings */
+  if((stage==='board'||stage==='done')&&s.reveal){lvGo('reveal');lvRevealT=setTimeout(()=>lvGo(stage),3000);return;}
+  lvGo(stage);
+}
+function lvClock(){
+  lvTickT=setInterval(()=>{if(LV.stage!=='question')return clearInterval(lvTickT);
+    const left=Math.max(0,(LV.end-Date.now())/1000),n=$('view').querySelector('.lvSecs'),bar=$('view').querySelector('.lvMeter i');
+    if(n){n.textContent=Math.ceil(left);bar.style.transform=`scaleX(${Math.min(1,left/LV.total)})`;n.closest('.lv').classList.toggle('urgent',left<=5);}
+  },250);
+}
+async function lvSend(payload){
+  const g=LV.game;payload.index=g.question.q_index;
+  $('view').querySelectorAll('.lvOpts button,.lvFill input,.lvFill button').forEach(el=>el.disabled=true);
+  try{await lvCall(`games/${LV.code}/answer`,payload);}catch(e){LV.sel=null;LV.seen='';lvFail(e);}
+  lvPoll();
+}
+/* making the questions */
+async function lvMake(){
+  if(LV.custom&&LV.source!=='paper'&&!(LV.count>=10&&LV.count<=60))return lvErr('Choose between 10 and 60 questions.');
+  const body={source:LV.source,count:LV.count,quiz_type:LV.type},run=++lvRun;
+  LV.busy='This can take a minute.';lvGo('preparing');
+  const say=t=>{LV.busy=t;if(LV.stage==='preparing')lvDraw();};
+  try{
+    if(LV.source==='topic')body.topic=LV.topic.trim();
+    else if(LV.source==='paper')body.documents=[{data:(await dataUrl(LV.file)).split(',')[1],mime:LV.file.type||'application/octet-stream',name:LV.file.name}];
+    else if(LV.source==='pick'){body.source=LV.tab;body.id=LV.pick;}
+    else{
+      /* "this file": its pack needs quiz questions first, the same ones the Quiz tab shows */
+      const id=await ensurePack(say);
+      const have=(await content(id,'quiz')).content?.quiz||[];
+      if(have.length<5){
+        say('Writing questions…');await api(`/library/pack/${id}/generate-quiz`,{method:'POST',json:{num_items:Math.min(15,+LV.count||10)}});
+        for(let i=0;;i++){const c=await content(id,'quiz');if((c.content?.quiz||[]).length>=5)break;if(c.status==='failed'||i>90)throw new Stop('Motown AI could not write questions from this file.');await wait(2500);}
+      }
+      body.source='study';body.id=id;
+    }
+    say('Preparing your questions…');
+    const draft=await lvCall('drafts',body);
+    if(run!==lvRun||LV.stage!=='preparing')return;
+    LV.draft=draft;lvGo('check');
+  }catch(e){if(run!==lvRun)return;lvGo('settings');lvFail(e);}
+}
+async function lvEdit(body){try{LV.draft=await lvCall(`drafts/${LV.draft.id}/edit`,body);}catch(e){lvFail(e);}lvDraw();}
+function lvHtml(){
+  const seg=(name,list,cur)=>`<div class="lvSeg" role="group">${list.map(([v,l])=>`<button type="button" data-lv="${name}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
+  const g=LV.game,host=g?g.is_host:false;
+  const leave=`<button type="button" class="lvQuiet" data-lv="leave">${LV.leave?'Click again to leave':'Leave'}</button>`;
+  const step=(title,sub,body,next='',back=true)=>`<div class="lvBody"><div class="lvPane"><h1 class="lvTitle">${title}</h1>${sub?`<p class="lvSub">${sub}</p>`:''}${body}</div></div>
+    <footer class="lvFoot">${back===true?`<button type="button" class="lvQuiet" data-lv="back">${icon('chevron-left')}Back</button>`:back||''}<p class="lvErr" aria-live="polite"></p>${next}</footer>`;
+  const next=(to,label='Continue')=>`<button type="button" class="lvCta" data-lv="${to}">${label}</button>`;
+  const bar=(back,title)=>`<header class="lvTop"><button type="button" data-lv="${back}" aria-label="${back==='home'?'Back':'Leave'}">${icon(back==='home'?'chevron-left':'x')}</button><b>${title}</b><span></span></header>`;
+  if(LV.stage==='home')return `<header class="lvTop solo"><b>Live quiz</b></header><form class="lvMid" data-form="join"><h1>Join a quiz</h1>
+    <input class="lvIn code" name="code" maxlength="12" placeholder="Game code" aria-label="Game code" autocomplete="off" spellcheck="false">
+    <p class="lvErr" aria-live="polite"></p><button class="lvBtn">Join</button><button type="button" class="lvBtn alt" data-lv="source">Host a quiz</button></form>`;
+  if(LV.stage==='join'){
+    const s=LV.intro,closed=s.state!=='lobby';
+    return bar('home',esc2(s.title))+`<form class="lvMid" data-form="name"><h1>${closed?'This quiz has already started':'Join the quiz'}</h1>${closed?'<button type="button" class="lvBtn" data-lv="home">Enter another code</button>':(s.signed_in?`<p class="lvSub">Joining as ${esc2(s.name)}</p>`:'<input class="lvIn" name="name" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="off">')+'<p class="lvErr" aria-live="polite"></p><button class="lvBtn">Join</button>'}</form>`;
+  }
+  if(LV.stage==='source'){
+    const src=(k,i,t,x)=>`<button type="button" class="lvSource" data-lv="pickSource" data-v="${k}" aria-pressed="${LV.source===k}">${icon(i)}<span><b>${t}</b><small>${x}</small></span>${icon('chevron-right')}</button>`;
+    return step('What’s the quiz on?','',`<div class="lvSources">${S.doc&&!S.doc.virtual?src('file','file-text','This file',esc2(S.name)):''}${src('topic','bulb','A topic','We write the questions')}${src('paper','list-check','A past paper','Play its own questions')}${src('pick','books','A pack','From your library')}</div>`);
+  }
+  if(LV.stage==='content'){
+    if(LV.source==='topic')return step('What’s the topic?','Say the subject and level for better questions.',`<textarea class="lvInput" rows="4" maxlength="300" aria-label="Topic" placeholder="For example, photosynthesis, SHS biology">${esc2(LV.topic)}</textarea>`,next('toSettings'));
+    if(LV.source==='paper')return step('Add the past paper','Its own questions are used.',`<button type="button" class="lvDrop" data-lv="choose">${icon('file-text')}<b>${LV.file?esc2(LV.file.name):'Choose a PDF, Word file or photo'}</b><small>${LV.file?'Click to change':'Up to 10 MB'}</small></button><input type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*">`,next('toSettings'));
+    const list=LV.sources?.[LV.tab];
+    return step('Pick a pack','',seg('tab',[['quiz','Quiz packs'],['study','Study packs']],LV.tab)+`<div class="lvPacks">${!list?'<div class="lvCentre"><span class="fcSpin" aria-hidden="true"></span></div>':list.map(p=>`<button type="button" data-lv="pack" data-v="${p.id}" aria-pressed="${LV.pick===p.id}">${icon(LV.tab==='quiz'?'list-check':'book')}<span><b>${esc2(p.title)}</b><small>${p.count} questions</small></span>${LV.pick===p.id?icon('check'):''}</button>`).join('')||'<p class="lvSub">No packs with enough quiz questions yet.</p>'}</div>`,next('toSettings'));
+  }
+  if(LV.stage==='settings'){
+    const counts=[[10,'10'],[15,'15'],[20,'20'],[30,'30']];if(LV.source==='pick')counts.push(['all','All']);counts.push(['custom','Custom']);
+    const types=[['mcq','Multiple choice','Four options, one right'],['mixed','Mixed','Both kinds'],['fill_in','Fill-in','Type the missing word']];
+    return step('Set up the questions','',(LV.source==='paper'?'':`<h2>How many?</h2>${seg('count',counts,LV.custom?'custom':LV.count)}${LV.custom?`<input class="lvInput lvNum" type="number" min="10" max="60" value="${+LV.count||20}" aria-label="Number of questions, 10 to 60">`:''}`)
+      +`<h2>What kind?</h2><div class="lvTypes">${types.map(([v,t,x])=>`<button type="button" data-lv="type" data-v="${v}" aria-pressed="${LV.type===v}"><b>${t}</b><small>${x}</small></button>`).join('')}</div>`,next('make','Prepare questions'));
+  }
+  if(LV.stage==='preparing')return step('Preparing your questions',esc2(LV.busy),`<div class="lvCentre"><span class="fcSpin" aria-hidden="true"></span></div>`);
+  if(LV.stage==='check'){
+    const d=LV.draft,secs=cur=>LV_TIMES.map(t=>`<option value="${t}"${t===cur?' selected':''}>${t} s</option>`).join('');
+    const answer=q=>q.type==='fill_in'?(q.blanks||[]).join(', '):(q.options||[]).find(o=>o.letter===q.correct_answer)?.text||'';
+    return step('Check the questions','',`<div class="lvBar"><p><b>${esc2(d.title)}</b><br>${d.questions.length} questions</p><label>Time for every question <select data-sel="all"><option value="">As set</option>${secs()}</select></label></div>
+      <ol class="lvList">${d.questions.map((q,i)=>`<li data-i="${i}"><span class="no">${i+1}</span><div><p>${esc2(q.question)}</p><small>${icon('check')}${esc2(answer(q))}</small></div><select data-sel="one" aria-label="Time for question ${i+1}">${secs(q.seconds)}</select><button type="button" class="lvX" data-lv="remove" aria-label="Remove question ${i+1}" title="Remove">${icon('trash')}</button></li>`).join('')}</ol>`,next('open','Open the lobby'));
+  }
+  if(LV.stage==='lobby'){
+    const n=g.players;
+    const body=`<div class="lvCode"><small>Join at motownai.com/live with code</small><strong>${esc2(g.code)}</strong><button type="button" class="lvQuiet" data-lv="copy">${icon('copy')}Copy invite link</button></div>
+      <h2 aria-live="polite">${n} ${n===1?'player':'players'}</h2>
+      <ul class="lvPlayers">${g.lobby.slice(0,100).map(p=>`<li>${lvAv(p)}<span>${esc2(p.name)}</span>${host&&p.id!==g.me?`<button type="button" class="lvX" data-lv="kick" data-v="${p.id}" aria-label="Remove ${esc2(p.name)}">${icon('x')}</button>`:''}</li>`).join('')}</ul>`;
+    if(host)return step(esc2(g.title),'',body,next('start','Start quiz'),leave);
+    return bar('home',esc2(g.title))+`<div class="lvGuest">${body}<p class="lvSub" role="status">Waiting for the host to start.</p></div>`;
+  }
+  const marker=`<header class="lvHead"><p class="lvMark"><b>Question ${g.index+1}</b> of ${g.total} · Round ${g.round} of ${g.rounds}</p>${LV.stage==='question'?`<span class="lvSecs" aria-label="Seconds left">${Math.ceil(Math.max(0,(LV.end-Date.now())/1000))}</span>`:''}${leave}</header>`;
+  if(LV.stage==='question'){
+    const q=g.question,done=g.answered,count=`<p class="lvSub lvCount" role="status">${g.answered_count} of ${g.players} have answered</p>`;
+    if(q.type==='fill_in')return marker+`<div class="lvMeter"><i></i></div><h2 class="lvQ">${String(q.text).split('___').map(esc2).join('<span class="lvBlank"></span>')}</h2>
+      <form class="lvFill" data-form="fill">${Array.from({length:q.blanks||1},(_,i)=>`<input name="ans" aria-label="Blank ${i+1}" placeholder="Your answer" autocomplete="off" value="${esc2(LV.fill[i]||'')}"${done?' disabled':''}>`).join('')}${done?'':'<button class="lvCta">Submit</button>'}</form>${count}`;
+    return marker+`<div class="lvMeter"><i></i></div><h2 class="lvQ">${esc2(q.text)}</h2>
+      <div class="lvOpts">${q.options.map((o,i)=>`<button type="button" data-lv="answer" data-v="${esc2(o.letter)}" ${done?'disabled':''} class="${done?(LV.sel===o.letter?'sel':'off'):''}"><i>${'ABCDEF'[i]}</i><span>${esc2(o.text)}</span></button>`).join('')}</div>${count}`;
+  }
+  if(LV.stage==='reveal'){
+    const r=g.reveal;if(!r)return marker+'<div class="lvCentre"><h2>Get ready</h2></div>';
+    const k=r.correct?'ok':r.answered?'no':'late';
+    return marker+`<div class="lvCentre"><span class="lvMarkIc ${k}">${icon(k==='ok'?'check':k==='no'?'x':'clock-play')}</span><h2>${k==='ok'?'Correct':k==='no'?'Not quite':'No answer'}</h2>${k==='ok'?`<p class="lvGain">+${+r.points} XP</p>`:`<p class="lvAnswerIs"><small>Correct answer</small>${esc2(r.answer)}</p>`}</div>`;
+  }
+  const board=g.board||[],top=Math.max(1,board[0]?.points||0);
+  const lane=(p,i,rail)=>`<li class="${p.id===g.me?'lvMe':''}"><span class="no">${i+1}</span>${lvAv(p)}<b>${esc2(p.name)}</b>${rail?`<span class="rail"><i style="width:${Math.max(4,p.points/top*100)}%"></i></span>`:''}<em>${+p.points} XP</em></li>`;
+  if(LV.stage==='board')return `<header class="lvHead"><p class="lvMark"><b>Round ${g.round}</b> of ${g.rounds} done</p>${leave}</header><h1 class="lvTitle">Standings</h1><ol class="lvRace">${board.map((p,i)=>lane(p,i,true)).join('')}</ol>`;
+  return `<h1 class="lvTitle">${g.mine?`You finished ${+g.mine.rank} of ${g.players}`:'Final results'}</h1><p class="lvSub">${esc2(g.title)}</p>
+    <div class="lvPodium">${[1,0,2].filter(i=>board[i]).map(i=>`<div class="p${i+1}${board[i].id===g.me?' lvMe':''}">${lvAv(board[i])}<b>${esc2(board[i].name)}</b><small>${+board[i].points} XP</small><span>${i+1}</span></div>`).join('')}</div>
+    ${board.length>3?`<ol class="lvRace small" start="4">${board.slice(3).map((p,i)=>lane(p,i+3)).join('')}</ol>`:''}
+    <div class="lvEnd"><button type="button" class="lvCta" data-lv="home">Done</button></div>`;
+}
+function renderLive(v){
+  const wizard=['source','content','settings','preparing','check'].includes(LV.stage)||(LV.stage==='lobby'&&LV.game?.is_host);
+  const old=v.querySelector(`.lv.${LV.stage} .lvBody`),y=old?old.scrollTop:0;
+  v.innerHTML=`<div class="lvWrap${wizard?' wizard':''}"><div class="lv ${wizard?'steps ':''}${LV.stage}">${lvHtml()}</div></div>`;
+  if(y)v.querySelector('.lvBody').scrollTop=y;
+  const bar=v.querySelector('.lvMeter i');if(bar)bar.style.transform=`scaleX(${Math.max(0,Math.min(1,(LV.end-Date.now())/1000/LV.total))})`;
+}
+function lvDraw(){if(S.screen==='live')renderLive($('view'));}
+async function lvEnter(code){
+  lvStop();LV.code=code;LV.game=null;LV.seen='';
+  try{lvTake(await lvCall('games/'+code));lvPoll();}
+  catch(e){if(e.message==='signin')return problem(e);LV.code='';lvErr(e instanceof Stop?e.message:'No quiz with that code.');}
+}
+$('view').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-lv]');if(!b||S.screen!=='live')return;const a=b.dataset.lv,v=b.dataset.v;
+  if(a==='home')return lvHome();
+  if(a==='source')return lvGo('source');
+  if(a==='pickSource'){LV.source=v;LV.pick=null;if(v!=='pick'&&LV.count==='all')LV.count=10;lvGo(v==='file'?'settings':'content');
+    if(v==='pick'&&!LV.sources)try{LV.sources=await lvCall('sources');lvDraw();}catch(err){lvGo('source');lvFail(err);}return;}
+  if(a==='back'){if(LV.stage==='preparing')lvRun++;return lvGo({source:'home',content:'source',settings:LV.source==='file'?'source':'content',preparing:'settings',check:'settings'}[LV.stage]);}
+  if(a==='toSettings'){
+    if(LV.source==='topic'&&!LV.topic.trim())return lvErr('Type a topic first.');
+    if(LV.source==='paper'&&!LV.file)return lvErr('Choose a file first.');
+    if(LV.source==='pick'&&!LV.pick)return lvErr('Pick a pack first.');
+    return lvGo('settings');
+  }
+  if(a==='tab'){LV.tab=v;LV.pick=null;return lvDraw();}
+  if(a==='pack'){LV.pick=+v;return lvDraw();}
+  if(a==='count'){LV.custom=v==='custom';if(LV.custom){if(LV.count==='all')LV.count=20;}else LV.count=v==='all'?v:+v;return lvDraw();}
+  if(a==='type'){LV.type=v;return lvDraw();}
+  if(a==='choose')return $('view').querySelector('.lv [type=file]').click();
+  if(a==='make')return lvMake();
+  if(a==='remove')return lvEdit({action:'remove',index:+b.closest('li').dataset.i});
+  if(a==='open'){b.disabled=true;try{const r=await lvCall(`drafts/${LV.draft.id}/open`,{});lvEnter(r.url.split('/').filter(Boolean).pop());}catch(err){b.disabled=false;lvFail(err);}return;}
+  if(a==='copy'){navigator.clipboard?.writeText('https://motownai.com/live/'+LV.code).then(()=>toast('Invite link copied'),()=>toast('Could not copy'));return;}
+  if(a==='kick'){try{await lvCall(`games/${LV.code}/kick`,{player:+v});lvPoll();}catch(err){lvFail(err);}return;}
+  if(a==='start'){b.disabled=true;try{await lvCall(`games/${LV.code}/start`,{});lvPoll();}catch(err){b.disabled=false;lvFail(err);}return;}
+  if(a==='answer'){LV.sel=v;b.classList.add('sel');return lvSend({choice:v});}
+  if(a==='leave'){if(!LV.leave){LV.leave=true;return lvDraw();}return lvHome();}
+});
+$('view').addEventListener('input',e=>{if(S.screen!=='live')return;const t=e.target;if(t.matches('textarea.lvInput'))LV.topic=t.value;if(t.matches('.lvNum'))LV.count=+t.value;if(t.name==='ans')LV.fill=[...t.form.querySelectorAll('input')].map(i=>i.value);});
+$('view').addEventListener('change',e=>{
+  if(S.screen!=='live')return;const t=e.target;
+  if(t.type==='file'&&t.files[0]){if(t.files[0].size>10*1024*1024)return lvErr('That file is over 10 MB.');LV.file=t.files[0];lvDraw();}
+  if(t.dataset.sel){if(t.dataset.sel==='all'){if(t.value)lvEdit({action:'all_seconds',seconds:+t.value});}else lvEdit({action:'seconds',index:+t.closest('li').dataset.i,seconds:+t.value});}
+});
+$('view').addEventListener('submit',async e=>{
+  if(S.screen!=='live')return;e.preventDefault();e.stopPropagation();const f=e.target;
+  if(f.dataset.form==='fill'){const text=[...f.querySelectorAll('input')].map(i=>i.value);if(text.join('').trim())lvSend({text});return;}
+  if(f.dataset.form==='name'){const name=f.elements.name?.value.trim();if(f.elements.name&&!name)return lvErr('Type your name first.');
+    try{await lvCall(`games/${LV.code}/join`,{name});LV.seen='';lvPoll();}catch(err){lvFail(err);}return;}
+  const code=f.elements.code.value.replace(/[^a-z0-9]/gi,'').toUpperCase();
+  if(!code)return lvErr('Type the game code first.');
+  lvEnter(code);
+});
+document.addEventListener('keydown',e=>{if(S.screen!=='live'||LV.stage!=='question'||e.ctrlKey||e.metaKey||isOpen()||/INPUT|SELECT/.test(e.target.tagName))return;
+  const i=/^[1-4]$/.test(e.key)?e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(i>=0)$('view').querySelectorAll('.lvOpts button:not([disabled])')[i]?.click();});
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='/__desktop/pdf.worker.js';
 render();
 })();
