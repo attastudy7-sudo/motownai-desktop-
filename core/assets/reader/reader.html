@@ -609,39 +609,6 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make .mkList input:checked{background:var(--text-primary);border-color:var(--text-primary)}
 .make .mkList input:checked::after{opacity:1}
 /* settings */
-#dlg.settings{position:relative;flex-direction:row;gap:0;padding:0;width:min(760px,100%);height:min(540px,calc(100vh - 32px));max-height:none;overflow:hidden;border-radius:16px}
-.settings nav{width:200px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:16px 10px;border-right:1px solid var(--border);overflow:auto}
-.settings nav h2{margin:0 0 12px 10px;font-size:18px;font-weight:600}
-.settings nav button{display:flex;align-items:center;gap:10px;border:0;border-radius:8px;padding:9px 10px;text-align:left;font-size:13px;color:var(--text-secondary);white-space:nowrap}
-.settings nav button .ic{width:18px;height:18px}
-.settings nav button[aria-selected=true]{background:color-mix(in srgb,var(--text-primary) 10%,transparent);color:var(--text-primary);font-weight:600}
-.settings .stClose{position:absolute;z-index:3;top:12px;right:12px;display:grid;place-items:center;width:30px;height:30px;padding:0;color:var(--text-secondary)}
-.stBody{flex:1;min-width:0;overflow:auto;padding:16px 28px 24px;font-size:13px}
-.stBody h3{margin:0 0 8px;font-size:16px;font-weight:600;line-height:30px}
-.stBody form{display:flex;flex-direction:column}
-#dlg.settings .stRow{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:10px 0;border-bottom:1px solid var(--border)}
-.stRow>span:first-child{min-width:0}.stRow b{display:block;font-weight:600;white-space:nowrap}
-.stRow small,.stPlan small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--text-secondary)}
-.stRow>button,.stRow>input[role=switch]{flex-shrink:0}
-.stBody input[type=text]{width:min(260px,55%)}
-.stBody input[role=switch]{appearance:none;width:38px;height:22px;padding:0;border-radius:11px;border:1px solid var(--border);background:var(--bg-secondary);position:relative;cursor:pointer}
-.stBody input[role=switch]::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text-secondary);transition:transform 160ms var(--ease-out)}
-.stBody input[role=switch]:checked{background:var(--text-primary);border-color:var(--text-primary)}
-.stBody input[role=switch]:checked::after{transform:translateX(16px);background:var(--bg-card)}
-.stSeg{display:flex;gap:2px;padding:3px;background:var(--bg-secondary);border-radius:10px}
-.stSeg button{display:flex;align-items:center;gap:6px;border:0;border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text-secondary)}
-.stSeg button .ic{width:15px;height:15px}
-.stSeg button[aria-checked=true]{background:var(--bg-card);color:var(--text-primary);box-shadow:0 1px 3px rgb(0 0 0/.2)}
-.stVoice{display:flex;gap:6px}.stVoice select{width:170px;font-size:13px}.stVoice button{display:grid;place-items:center;width:38px;padding:0}
-.stBody .stSave{align-self:flex-end;margin-top:16px;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card);font-weight:600}
-.stWho{display:flex;align-items:center;gap:14px;padding:4px 0 12px;border-bottom:1px solid var(--border)}
-.stFace{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--bg-secondary);font-size:20px;font-weight:600}
-.stHint{margin:8px 0;font-size:12px;line-height:1.45;color:var(--text-secondary)}.stValue{color:var(--text-secondary)}
-.stPlan{border:1px solid var(--border);border-radius:12px;padding:14px}
-.stPlan div{display:flex;justify-content:space-between;align-items:center}.stPlan span{font-size:11px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--text-secondary)}
-.stPlan .stBar{display:block;height:6px;margin-top:12px;padding:0;border:0;border-radius:3px;background:var(--bg-secondary);overflow:hidden}.stBar i{display:block;height:100%;background:var(--text-primary)}
-#dlg.settings .stPromo .stRow{border:0;min-height:0}.stPromo>div:last-child{display:flex;gap:8px}.stPromo input[type=text]{flex:1;width:auto}
-.stDanger{color:var(--bad)}
 @media (max-width:600px){
   #dlg.settings{flex-direction:column}
   .settings nav{width:auto;flex-direction:row;padding:10px 48px 10px 10px;border-right:0;border-bottom:1px solid var(--border)}
@@ -650,50 +617,7 @@ input,select,textarea{accent-color:var(--text-secondary)}
 }
 /* settings, grouped */
 #dlg:focus{outline:none}
-.stGroup{margin-top:14px}.stGroup h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--text-secondary)}
-.stCard{border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--text-primary) 2%,transparent)}
-#dlg.settings .stCard .stRow{min-height:56px;padding:9px 14px;border:0}
-#dlg.settings .stCard .stRow+.stRow{border-top:1px solid var(--border)}
-#dlg.settings .stWho{justify-content:flex-start;gap:12px;padding:12px 14px;border-bottom:0}
-.stWho>span:nth-child(2){flex:1}
-#dlg.settings .stWho>.stFace{display:grid;width:44px;height:44px;font-size:17px;color:var(--text-primary)}
-.stBody input[role=switch]:not(:checked){background:color-mix(in srgb,var(--text-primary) 14%,transparent);border-color:transparent}
-.stBody .stSave:disabled{opacity:.35}
-#dlg.settings .stCard .stRow>input[type=text]{width:min(240px,55%)}
-.settings .stMe{margin-top:auto;gap:10px;padding:8px}
-.stMe .stFace{width:30px;height:30px;font-size:13px;flex-shrink:0;color:var(--text-primary)}
-.stMe>span:last-child{min-width:0}.stMe b{display:block;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis}.stMe small{display:block;font-size:11px}
-@media (max-width:600px){.settings .stMe{display:none}.stRow b{white-space:normal}}
 /* settings, second pass */
-#dlg.settings{height:min(600px,calc(100vh - 32px))}
-.stBody{padding-top:0}
-.stBody h3{position:sticky;top:0;z-index:2;margin:0;padding:16px 0 6px;background:var(--bg-card)}
-.stBody:not(.now) .stPane{animation:stIn 150ms var(--ease-out)}@keyframes stIn{from{opacity:0;transform:translateY(4px)}}
-.stPane>:first-child,.stPane>form>:first-child{margin-top:8px}
-.stThemes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stThemes button{display:flex;flex-direction:column;gap:8px;padding:6px 6px 8px;border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-secondary)}
-.stThemes button>span:last-child{display:flex;align-items:center;justify-content:center;gap:6px}.stThemes .ic{width:15px;height:15px}
-.stThemes button[aria-checked=true]{border-color:var(--text-primary);color:var(--text-primary);font-weight:600}
-.stShot{display:grid;grid-template-columns:1fr 2.2fr 1.3fr;gap:3px;height:54px;padding:6px;border-radius:7px;border:1px solid rgb(127 127 127/.25)}
-.stShot i{border-radius:3px}
-.stShot.light{background:#eceef2}.stShot.light i{background:#fff}
-.stShot.dark{background:#0e0e0e}.stShot.dark i{background:#242424}
-.stShot.system{background:linear-gradient(115deg,#eceef2 50%,#0e0e0e 50%)}.stShot.system i{background:#8a8a8a}
-.stVoice select{appearance:none;padding-right:30px;background:var(--bg-input) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center/16px;cursor:pointer}
-.stPlan{margin-top:8px;background:color-mix(in srgb,var(--text-primary) 2%,transparent)}
-.stPlan p{margin:14px 0 0;color:var(--text-secondary)}.stPlan strong{font-size:30px;font-weight:600;color:var(--text-primary);margin-right:2px;font-variant-numeric:tabular-nums}
-.stPlan .stBar{margin:8px 0}
-.stBuys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.stBuys div{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--border);border-radius:12px}
-.stBuys .ic{width:18px;height:18px;color:var(--text-secondary);margin-bottom:6px}
-.stBuys strong{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.stBuys small{font-size:11px;line-height:1.3;color:var(--text-secondary)}
-.stCode{display:flex;gap:8px;padding:10px}#dlg.settings .stCode input[type=text]{flex:1;width:auto;min-width:0}
-.stSaveBar{position:sticky;bottom:-24px;display:flex;align-items:center;gap:8px;margin:14px -28px -24px;padding:12px 28px;border-top:1px solid var(--border);background:var(--bg-card)}
-.stSaveBar[hidden]{display:none}.stSaveBar span{margin-right:auto;color:var(--text-secondary)}
-.stBody .stSaveBar .stSave{margin:0}
-@media (max-width:600px){.stBuys{grid-template-columns:repeat(2,1fr)}.stSaveBar{margin:14px -16px -20px;padding:10px 16px;bottom:-20px}}
-.stBody{display:flex;flex-direction:column}.stBody h3{flex-shrink:0}.stPane{display:flex;flex-direction:column;flex:1 0 auto}
-.stProfile{flex:1}.stSaveBar{margin-top:auto}.stPane>.stProfile>.stGroup:last-of-type{margin-bottom:14px}
 /* mastery dots, shared by the three study screens */
 .dot.unfamiliar{background:#9ca3af}.dot.learning{background:#f59e0b}.dot.familiar{background:#60a5fa}.dot.mastered{background:var(--ok)}
 /* flashcards */
@@ -856,6 +780,71 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 <style>
 /* start screen: one drop card, then the files you had open */
 #view .start{margin:auto;width:100%;max-width:560px;display:flex;flex-direction:column;gap:22px}
+/* settings: a full window, grouped sidebar, one centred column */
+#veil:has(>#dlg.settings){padding:0;background:var(--bg-page)}
+#veil #dlg.settings{position:relative;display:flex;flex-direction:row;gap:0;width:100%;height:100%;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--bg-page);transform:none}
+.settings nav{width:264px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:16px 12px;background:var(--bg-card);border-right:1px solid var(--border);overflow:auto;scrollbar-width:none}
+.settings nav button{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border:0;border-radius:8px;text-align:left;font-size:13px;color:var(--text-secondary);white-space:nowrap}
+.settings nav button .ic{width:18px;height:18px;flex-shrink:0}
+.settings nav button:hover{color:var(--text-primary)}
+.settings nav button[aria-selected=true]{background:color-mix(in srgb,var(--text-primary) 9%,transparent);color:var(--text-primary);font-weight:600}
+.settings nav .stClose{align-self:flex-start;margin-bottom:12px}
+.settings nav h4{margin:20px 10px 6px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.settings nav .stMe{gap:12px;min-height:52px;padding:6px 8px;margin-bottom:12px}
+.stFace{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:50%;background:var(--bg-secondary);font-size:17px;font-weight:600;color:var(--text-primary)}
+.stMe .stFace{width:36px;height:36px;font-size:14px}.stMe>span:last-child{min-width:0}.stMe b{display:block;font-size:13px;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis}.stMe small{display:block;font-size:12px}
+#dlg.settings .stFind{display:flex;flex-direction:row;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-input);color:var(--text-secondary)}
+.stFind:focus-within{border-color:var(--text-secondary)!important}.stFind .ic{width:16px;height:16px;flex-shrink:0}
+#dlg.settings .stFind input{flex:1;min-width:0;border:0;background:none;padding:0;margin:0;outline:0;font-size:13px}
+.stBody{flex:1;min-width:0;overflow:auto;font-size:14px}
+.stCol{display:flex;flex-direction:column;box-sizing:border-box;max-width:760px;min-height:100%;margin:0 auto;padding:48px 40px 64px}
+.stHead{margin-bottom:8px}.stHead h3{margin:0;font-size:24px;font-weight:600;line-height:32px;letter-spacing:-.015em}.stHead p{margin:4px 0 0;font-size:13px;color:var(--text-secondary)}
+.stPane{display:flex;flex-direction:column;flex:1 0 auto}.stPane form{display:flex;flex-direction:column}
+.stBody:not(.now) .stPane{animation:stIn 150ms var(--ease-out)}@keyframes stIn{from{opacity:0;transform:translateY(4px)}}
+.stGroup{margin-top:32px}.stGroup h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--text-primary)}
+.stCard{border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}
+#dlg.settings .stRow{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;min-height:68px;margin:0;padding:14px 20px;box-sizing:border-box}
+#dlg.settings .stRow+.stRow{border-top:1px solid var(--border)}
+.stRow>span:first-child{min-width:0}.stRow b{display:block;font-size:14px;font-weight:500}
+.stRow small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--text-secondary)}
+.stRow>button,.stRow>input[role=switch],.stSeg,.stDots{flex-shrink:0}
+.stBody input[type=text]{width:min(280px,55%);height:36px;box-sizing:border-box}
+.stBody input[role=switch]{appearance:none;width:40px;height:22px;margin:0;padding:0;border-radius:11px;border:0;background:color-mix(in srgb,var(--text-primary) 16%,transparent);position:relative;cursor:pointer}
+.stBody input[role=switch]::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--text-secondary);transition:transform 160ms var(--ease-out)}
+.stBody input[role=switch]:checked{background:var(--text-primary)}
+.stBody input[role=switch]:checked::after{transform:translateX(18px);background:var(--bg-card)}
+.stSeg{display:flex;gap:2px;padding:3px;background:var(--bg-secondary);border-radius:10px}
+.stSeg button{min-width:64px;height:30px;padding:0 12px;border:0;border-radius:8px;font-size:13px;color:var(--text-secondary)}
+.stSeg button[aria-checked=true]{background:var(--bg-card);color:var(--text-primary);box-shadow:0 1px 3px rgb(0 0 0/.2)}
+.stDots{display:flex;gap:6px}.stDots button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid transparent;border-radius:50%;background:none}
+.stDots button span{width:18px;height:18px;border-radius:50%;background:var(--c)}.stDots button[aria-checked=true]{border-color:var(--text-primary)}
+.stThemes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stThemes button{display:flex;flex-direction:column;gap:10px;padding:8px 8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);font-size:13px;color:var(--text-secondary)}
+.stThemes button>span:last-child{display:flex;align-items:center;justify-content:center;gap:6px}.stThemes .ic{width:16px;height:16px}
+.stThemes button[aria-checked=true]{border-color:var(--text-primary);color:var(--text-primary);font-weight:600}
+.stShot{display:grid;grid-template-columns:1fr 2.2fr 1.3fr;gap:4px;height:92px;padding:8px;border-radius:8px;border:1px solid rgb(127 127 127/.25)}.stShot i{border-radius:4px}
+.stShot.light{background:#eceef2}.stShot.light i{background:#fff}.stShot.dark{background:#0e0e0e}.stShot.dark i{background:#242424}.stShot.system{background:linear-gradient(115deg,#eceef2 50%,#0e0e0e 50%)}.stShot.system i{background:#8a8a8a}
+.stKey{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.stKey button[data-bind]{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:120px;height:32px;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;font-size:13px;color:var(--text-secondary)}
+.stKey button[data-bind]:hover{border-color:var(--border)}.stKey button.rec{border-color:var(--text-primary)!important;justify-content:center;color:var(--text-primary)}
+.stKey kbd{min-width:14px;padding:3px 7px;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;background:var(--bg-secondary);font:inherit;font-size:12px;text-align:center;color:var(--text-primary)}
+.stKey .flat{display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--text-secondary);opacity:0}.stRow:hover .stKey .flat,.stKey .flat:focus-visible{opacity:1}
+#dlg.settings .stKeys .stRow{min-height:52px;padding-top:8px;padding-bottom:8px}.stKeys .stRow b{font-weight:400}
+#dlg.settings .stWho{justify-content:flex-start;gap:14px}.stWho>span:nth-child(2){flex:1}
+.stHint{margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--text-secondary)}.stValue{color:var(--text-secondary)}
+.stPlan{margin-top:32px;padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}
+.stPlan div{display:flex;justify-content:space-between;align-items:center}.stPlan span{font-size:11px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--text-secondary)}
+.stPlan small{display:block;margin-top:2px;font-size:13px;color:var(--text-secondary)}
+.stPlan p{margin:16px 0 0;color:var(--text-secondary)}.stPlan strong{font-size:32px;font-weight:600;color:var(--text-primary);margin-right:2px;font-variant-numeric:tabular-nums}
+.stPlan .stBar{display:block;height:6px;margin:10px 0 0;padding:0;border:0;border-radius:3px;background:var(--bg-secondary);overflow:hidden}.stBar i{display:block;height:100%;background:var(--text-primary)}
+.stBuys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stBuys div{display:flex;flex-direction:column;gap:2px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}
+.stBuys .ic{width:18px;height:18px;color:var(--text-secondary);margin-bottom:8px}.stBuys strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.stBuys small{font-size:12px;line-height:1.3;color:var(--text-secondary)}
+.stCode{display:flex;gap:8px;padding:16px 20px}#dlg.settings .stCode input[type=text]{flex:1;width:auto;min-width:0}
+.stDanger{color:var(--bad)}
+.stBody .stSave{align-self:flex-end;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card);font-weight:600}.stBody .stSave:disabled{opacity:.35}
+.stProfile{flex:1}.stSaveBar{position:sticky;bottom:16px;display:flex;align-items:center;gap:8px;margin-top:auto;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.stSaveBar[hidden]{display:none}.stSaveBar span{margin-right:auto;color:var(--text-secondary)}.stPane>.stProfile>.stGroup:last-of-type{margin-bottom:24px}
+@media(max-width:820px){.settings nav{width:200px}.stCol{padding:32px 20px 48px}#dlg.settings .stRow{gap:12px;padding:12px 14px}.stBuys{grid-template-columns:repeat(2,1fr)}.stSeg button{min-width:0;padding:0 8px}}
 .stDrop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 24px 32px;text-align:center;border:1px dashed color-mix(in srgb,var(--text-primary) 22%,transparent);border-radius:20px;background:var(--bg-card);transition:border-color 150ms ease,background-color 150ms ease}
 body.dragging .stDrop{border-style:solid;border-color:var(--text-primary);background:var(--bg-secondary)}
 .stDrop>.ic{width:32px;height:32px;margin-bottom:8px;color:var(--text-secondary)}
@@ -908,10 +897,6 @@ body.paperWarm #pages canvas,body.paperWarm #pages img{filter:sepia(.3) brightne
 body.paperWarm #pages>*{background:#f7f0df}body.paperDim #pages>*{background:#d2d2d2}
 body.noBar #docbar{display:none}
 body.calm *,body.calm *::before,body.calm *::after{transition:none!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
-#dlg.settings .stRow select{width:170px;font-size:13px}
-.stKey{display:flex;gap:6px;align-items:center}.stKey button{font-size:12px;padding:5px 10px;border-radius:8px;min-width:96px}.stKey button.rec{border-color:var(--text-primary)}.stKey button.none{color:var(--text-secondary)}
-.stKey .flat{min-width:0;width:28px;padding:5px;display:grid;place-items:center}
-#dlg.settings .stCard.keys .stRow{min-height:44px;padding-top:5px;padding-bottom:5px}.stKeys b{font-weight:500}
 </style>
 </head>
 <body>
@@ -2788,7 +2773,9 @@ $('tabNotes').addEventListener('click',endVoice);$('chatX').addEventListener('cl
 /* ---------- settings: as designed, filled from the signed-in account ---------- */
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
 darkQuery.addEventListener('change',()=>{if(prefs.theme==='system')applyTheme();});
-const PANES=[['account','Profile','user'],['preferences','Preferences','adjustments'],['reading','Reading and layout','layout-sidebar-right'],['shortcuts','Shortcuts','keyboard'],['plan','Plan and credits','credit-card'],['privacy','Privacy and data','shield-lock']];
+const PANES=[['account','Profile','user','Account','How you appear, and what you study.'],['plan','Plan and credits','credit-card','Account','What you have left and what it can make.'],['privacy','Privacy and data','shield-lock','Account','What is kept, and where.'],
+  ['appearance','Appearance','adjustments','App','Theme, chat and window.'],['reading','Reading','file-text','App','How files open and look.'],['study','Study','cards','App','Flashcards, quizzes and chat.'],['shortcuts','Shortcuts','keyboard','App','Click a shortcut, then press the new keys.']];
+let stQ='';
 let ME=null,CREDITS=null,meState='loading';
 const num=x=>+(+x||0).toFixed(1);
 /* The website has no profile API, so read its own settings window from the dashboard page. */
@@ -2814,26 +2801,32 @@ async function loadMe(){
   }catch(e){meState=navigator.onLine?'error':'offline';}
 }
 const left=()=>CREDITS?.total_remaining;
-function settings(at='preferences'){
+function settings(at='appearance'){
   dialog('Settings','',null,null,'settings');
   const d=$('dlg');
-  d.innerHTML=`<nav role="tablist" aria-label="Settings sections" aria-orientation="vertical"><h2>Settings</h2>${PANES.map(([k,t,i])=>`<button role="tab" data-pane="${k}">${icon(i)}<span>${t}</span></button>`).join('')}<button class="stMe" aria-label="Plan and credits"><span class="stFace" aria-hidden="true"></span><span><b></b><small></small></span></button></nav>
-    <div class="stBody" role="tabpanel"></div><button class="flat stClose" aria-label="Close settings" title="Close">${icon('x')}</button>`;
+  stQ='';
+  const group=g=>`<h4>${g}</h4>`+PANES.filter(p=>p[3]===g).map(([k,t,i])=>`<button role="tab" data-pane="${k}">${icon(i)}<span>${t}</span></button>`).join('');
+  d.innerHTML=`<nav role="tablist" aria-label="Settings sections" aria-orientation="vertical"><button class="stClose" aria-label="Close settings">${icon('chevron-left')}<span>Back to app</span></button>
+      <button class="stMe" aria-label="Profile"><span class="stFace" aria-hidden="true"></span><span><b></b><small></small></span></button>
+      <label class="stFind">${icon('search')}<input type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off"></label>${group('App')}${group('Account')}</nav>
+    <div class="stBody" role="tabpanel"></div>`;
   d.querySelector('.stClose').onclick=shut;
-  d.querySelector('.stMe').onclick=()=>pane('plan');
+  d.querySelector('.stMe').onclick=()=>pane('account');
+  let last=at;
+  d.querySelector('.stFind input').oninput=e=>{stQ=e.target.value.trim().toLowerCase();pane(last);};
   const tabs=[...d.querySelectorAll('[data-pane]')];
-  tabs.forEach((b,i)=>{b.onclick=()=>pane(b.dataset.pane);b.onkeydown=e=>{const step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!step)return;e.preventDefault();const n=tabs[(i+step+tabs.length)%tabs.length];n.focus();n.click();};});
+  tabs.forEach((b,i)=>{b.onclick=()=>{stQ='';d.querySelector('.stFind input').value='';pane(last=b.dataset.pane);};b.onkeydown=e=>{const step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!step)return;e.preventDefault();const n=tabs[(i+step+tabs.length)%tabs.length];n.focus();n.click();};});
   meState='loading';pane(at);
   if(byKey)d.querySelector('[aria-selected=true]').focus();else{d.tabIndex=-1;d.focus();}
-  loadMe().then(()=>{const on=$('dlg').querySelector('[data-pane][aria-selected=true]');if(isOpen()&&on)pane(on.dataset.pane);});
+  loadMe().then(()=>{const on=$('dlg').querySelector('[data-pane][aria-selected=true]');if(isOpen()&&$('dlg').className==='settings')pane(on?on.dataset.pane:last);});
 }
 const stRow=(title,hint,control,tag='div')=>`<${tag} class="stRow"><span><b>${title}</b>${hint?`<small>${hint}</small>`:''}</span>${control}</${tag}>`;
 const stGroup=(title,rows)=>`<section class="stGroup">${title?`<h4>${title}</h4>`:''}<div class="stCard">${rows}</div></section>`;
 const stSwitch=(key,label)=>`<input type="checkbox" role="switch" data-pref="${key}" aria-label="${label}" ${prefs[key]!==false?'checked':''}>`;
-const stPick=(key,label,hint,options,def)=>stRow(label,hint,`<select data-pick-pref="${key}" aria-label="${label}">${options.map(([v,t])=>`<option value="${v}"${String(prefs[key]??def)===String(v)?' selected':''}>${t}</option>`).join('')}</select>`,'label');
+const stSeg=(key,label,hint,options,def)=>stRow(label,hint,`<span class="stSeg" role="radiogroup" aria-label="${label}">${options.map(([v,t])=>{const on=String(prefs[key]??def)===String(v);return `<button role="radio" data-seg="${key}" data-v="${v}" aria-checked="${on}" tabindex="${on?0:-1}">${t}</button>`;}).join('')}</span>`);
 const LOOK=['chatSide','chatWidth','chatText','paper','toolbar','motion','fit','zoom','resume','hl'];
 let recording=null;
-function keyRow([id,label]){const k=keyOf(id);return stRow(label,'',`<span class="stKey"><button data-bind="${id}" class="${recording===id?'rec':k?'':'none'}" aria-label="Change shortcut for ${label}">${recording===id?'Press keys…':k?shown(k):'Add'}</button><button class="flat" data-unbind="${id}" aria-label="Remove shortcut for ${label}" title="Remove"${k?'':' style="visibility:hidden"'}>${icon('x')}</button></span>`);}
+function keyRow([id,label]){const k=keyOf(id);return stRow(label,'',`<span class="stKey"><button data-bind="${id}" class="${recording===id?'rec':k?'':'none'}" aria-label="Change shortcut for ${label}">${recording===id?'Press keys…':k?(MAC?[shown(k)]:k.split('+')).map(p=>`<kbd>${p}</kbd>`).join(''):'Add'}</button><button class="flat" data-unbind="${id}" aria-label="Remove shortcut for ${label}" title="Remove"${k?'':' style="visibility:hidden"'}>${icon('x')}</button></span>`);}
 function setKey(id,k){
   const keys={...prefs.keys},card=CARDKEYS.includes(id);
   const taken=k&&KEYS.find(([o])=>o!==id&&CARDKEYS.includes(o)===card&&keyOf(o)===k);
@@ -2860,37 +2853,37 @@ const face=()=>ME?.photo&&!ME.photo.includes('default')?`<img src="${esc2(ME.pho
 function stWait(){
   if(meState==='loading')return '<p class="stHint">Loading your account…</p>';
   if(meState==='out')return stGroup('',stRow('You’re not signed in','Sign in to see your profile and credits.','<button data-st="signin">Sign in</button>'));
-  return stGroup('',stRow(meState==='offline'?'You’re offline':'Can’t reach your account','This part needs the internet. Preferences still work.','<button data-st="retry">Try again</button>'));
+  return stGroup('',stRow(meState==='offline'?'You’re offline':'Can’t reach your account','This part needs the internet. App settings still work.','<button data-st="retry">Try again</button>'));
 }
 function pane(key){
-  const d=$('dlg'),box=d.querySelector('.stBody');if(!box)return;const [,title]=PANES.find(p=>p[0]===key),ok=meState==='in';
-  d.querySelectorAll('[data-pane]').forEach(b=>{const on=b.dataset.pane===key;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+  const d=$('dlg'),box=d.querySelector('.stBody');if(!box)return;const [,title,,,sub]=PANES.find(p=>p[0]===key),ok=meState==='in';
+  d.querySelectorAll('[data-pane]').forEach(b=>{const on=!stQ&&b.dataset.pane===key;b.setAttribute('aria-selected',on);b.tabIndex=on||stQ&&b.dataset.pane===key?0:-1;});
   d.querySelector('.stMe b').textContent=ok?ME.name||ME.username:meState==='out'?'Not signed in':'Your account';
   d.querySelector('.stMe small').textContent=ok?`${ME.plan} plan${left()!=null?` · ${num(left())} credits`:''}`:'';
   d.querySelector('.stMe .stFace').innerHTML=ok?face():'?';
   const theme=prefs.theme||S.theme;
-  box.classList.toggle('now',byKey);box.innerHTML=`<h3>${title}</h3><div class="stPane">`+{
+  box.classList.toggle('now',byKey);const views={
     account:()=>!ok?stWait():`<form class="stProfile">${stGroup('',`<div class="stRow stWho"><span class="stFace" aria-hidden="true">${face()}</span><span><b>${esc2(ME.name||ME.username)}</b><small>${esc2(ME.email)}</small></span><button type="button" data-st="photo">Change photo</button></div>`
         +stField('name','Full name','Your name')+stRow('Username','Can change once every 30 days.',`<input type="text" data-field="username" value="${esc2(ME.username)}" aria-label="Username" pattern="[A-Za-z0-9_]{3,32}" maxlength="32" required title="3 to 32 letters, numbers or underscores">`,'label'))}
       ${stGroup('Studies',stField('school','School','School or university')+stField('programme','Programme','Programme or course'))}<div class="stSaveBar" hidden><span>Unsaved changes</span><button type="button" data-st="discard">Discard</button><button class="stSave">Save changes</button></div></form><input type="file" id="stPhoto" accept="image/png,image/jpeg,image/gif" hidden>`,
-    preferences:()=>`<section class="stGroup"><h4>Theme</h4><div class="stThemes" role="radiogroup" aria-label="Theme">${[['light','Light','sun'],['dark','Dark','moon'],['system','System','device-desktop']].map(([v,t,i])=>`<button role="radio" data-theme-set="${v}" aria-checked="${theme===v}" tabindex="${theme===v?0:-1}"><span class="stShot ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span>${icon(i)}${t}</span></button>`).join('')}</div></section>`
-      +stGroup('Files and study',stRow('Open files with chat','Show the chat beside a file when you open it.',stSwitch('chat','Open files with chat'),'label')
-        +stRow('Card motion','Flip and slide flashcards. Off uses a quick fade.',stSwitch('flip','Card motion'),'label')
-        +stRow('Quiz timer','Counts down and submits the quiz when time runs out.',stSwitch('timer','Quiz timer'),'label')),
-    reading:()=>stGroup('Pages',stPick('fit','Fit pages to','When a file opens.',[['width','Width'],['page','Whole page']],'width')
-        +stPick('zoom','Starting zoom','',[[80,'80%'],[100,'100%'],[125,'125%'],[150,'150%']],100)
-        +stPick('paper','Page colour','Softer pages for long reading.',[['white','White'],['warm','Warm'],['dim','Dim']],'white')
-        +stRow('Continue where you left off','Reopen a file on the last page you read.',stSwitch('resume','Continue where you left off'),'label')
-        +stPick('hl','Highlight colour','',Object.keys(COLOURS).map(c=>[c,c[0].toUpperCase()+c.slice(1)]),'yellow'))
-      +stGroup('Chat',stPick('chatSide','Side','',[['right','Right'],['left','Left']],'right')
-        +stPick('chatWidth','Width','',[['narrow','Narrow'],['standard','Standard'],['wide','Wide']],'standard')
-        +stPick('chatText','Text size','',[['small','Small'],['standard','Standard'],['large','Large']],'standard'))
+    appearance:()=>`<section class="stGroup"><h4>Theme</h4><div class="stThemes" role="radiogroup" aria-label="Theme">${[['light','Light','sun'],['dark','Dark','moon'],['system','System','device-desktop']].map(([v,t,i])=>`<button role="radio" data-theme-set="${v}" aria-checked="${theme===v}" tabindex="${theme===v?0:-1}"><span class="stShot ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span>${icon(i)}${t}</span></button>`).join('')}</div></section>`
+      +stGroup('Chat',stSeg('chatSide','Side','',[['left','Left'],['right','Right']],'right')
+        +stSeg('chatWidth','Width','',[['narrow','Narrow'],['standard','Standard'],['wide','Wide']],'standard')
+        +stSeg('chatText','Text size','',[['small','Small'],['standard','Standard'],['large','Large']],'standard'))
       +stGroup('Window',stRow('Reading toolbar','Pages, zoom and find above the file.',stSwitch('toolbar','Reading toolbar'),'label')
         +stRow('Focus timer in the menu bar','',`<input type="checkbox" role="switch" data-st-timer aria-label="Focus timer in the menu bar" ${window.focusTimer.isShown()?'checked':''}>`,'label')
         +stRow('Animations','Turn off to make everything change at once.',stSwitch('motion','Animations'),'label'))
-      +stGroup('',stRow('Reset this page','Puts reading and layout back to how they came.','<button data-reset="look">Reset</button>')),
-    shortcuts:()=>KEYGROUPS.map(([title,ids])=>`<section class="stGroup stKeys"><h4>${title}</h4><div class="stCard keys">${ids.map(id=>keyRow(KEYS.find(k=>k[0]===id))).join('')}</div></section>`).join('')
-      +`<p class="stHint">Click a shortcut, then press the new keys. Esc cancels. Arrow keys, Enter and Esc always do what they normally do.</p>`
+      +stGroup('',stRow('Reset appearance and reading','Puts them back to how they came. Theme is kept.','<button data-reset="look">Reset</button>')),
+    reading:()=>stGroup('Opening a file',stSeg('fit','Fit pages to','',[['width','Width'],['page','Whole page']],'width')
+        +stSeg('zoom','Starting zoom','',[[80,'80%'],[100,'100%'],[125,'125%'],[150,'150%']],100)
+        +stRow('Continue where you left off','Reopen a file on the last page you read.',stSwitch('resume','Continue where you left off'),'label'))
+      +stGroup('Pages',stSeg('paper','Page colour','Softer pages for long reading.',[['white','White'],['warm','Warm'],['dim','Dim']],'white')
+        +stRow('Highlight colour','',`<span class="stDots" role="radiogroup" aria-label="Highlight colour">${Object.entries(COLOURS).map(([n,c])=>`<button role="radio" data-seg="hl" data-v="${n}" aria-checked="${(prefs.hl||'yellow')===n}" aria-label="${n}" title="${n[0].toUpperCase()+n.slice(1)}"><span style="--c:${c}"></span></button>`).join('')}</span>`)),
+    study:()=>stGroup('While reading',stRow('Open files with chat','Show the chat beside a file when you open it.',stSwitch('chat','Open files with chat'),'label'))
+      +stGroup('Practice',stRow('Card motion','Flip and slide flashcards. Off uses a quick fade.',stSwitch('flip','Card motion'),'label')
+        +stRow('Quiz timer','Counts down and submits the quiz when time runs out.',stSwitch('timer','Quiz timer'),'label')),
+    shortcuts:()=>KEYGROUPS.map(([title,ids])=>`<section class="stGroup stKeys"><h4>${title}</h4><div class="stCard">${ids.map(id=>keyRow(KEYS.find(k=>k[0]===id))).join('')}</div></section>`).join('')
+      +`<p class="stHint">Esc cancels. Arrow keys, Enter and Esc always do what they normally do.</p>`
       +stGroup('',stRow('Reset shortcuts','Puts every shortcut back to how it came.','<button data-reset="keys">Reset</button>')),
     plan:()=>{if(!ok)return stWait();
       const c=CREDITS,daily=c.daily_remaining!=null&&c.daily_allowance>0,all=left();
@@ -2901,10 +2894,23 @@ function pane(key){
     privacy:()=>stGroup('Your data',(ok?stRow('Export your data','Notes, flashcards, quizzes, chats, uploads and audio, as a ZIP file. Opens in your browser.','<button data-st="export">Export</button>'):'')
         +stRow('Saved on this computer','Study sets and solve history kept for offline use.','<button data-st="clear">Remove…</button>'))
       +(ok?stGroup('Danger zone',stRow('Delete account','Closes your account for good. Email support@motownai.com first if you want your study content erased, and cancel any renewing plan.','<button class="stDanger" data-st="delete">Delete…</button>')):stWait())
-  }[key]()+'</div>';
+  };
+  /* searching shows every app setting that matches, under its own group */
+  const html=stQ?['appearance','reading','study','shortcuts'].map(k=>views[k]()).join(''):views[key]();
+  box.innerHTML=`<div class="stCol"><div class="stHead"><h3>${stQ?'Search results':title}</h3><p>${stQ?'':sub}</p></div><div class="stPane">${html}</div></div>`;
+  if(stQ){
+    box.querySelectorAll('.stGroup').forEach(g=>{
+      if(g.querySelector('h4')?.textContent.toLowerCase().includes(stQ))return;
+      const rows=[...g.querySelectorAll('.stRow')];rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(stQ)?'':'none');
+      if(rows.length?rows.every(r=>r.style.display):!g.textContent.toLowerCase().includes(stQ))g.remove();});
+    box.querySelectorAll('.stHint,[data-reset]').forEach(x=>(x.closest('.stGroup')||x).remove());
+    if(!box.querySelector('.stGroup'))box.querySelector('.stPane').innerHTML='<p class="stHint">No settings match. Try another word.</p>';
+  }
   box.scrollTop=0;
-  box.querySelectorAll('[data-pick-pref]').forEach(x=>x.onchange=()=>{const k=x.dataset.pickPref;prefs[k]=k==='zoom'?+x.value:x.value;keepPrefs();
-    if(k==='hl')colour=x.value;if(k==='fit')S.fit=x.value;if(k==='zoom')S.zoom=x.value/100;applyTheme();render();});
+  box.querySelectorAll('[data-seg]').forEach(x=>{
+    x.onclick=()=>{const k=x.dataset.seg,v=x.dataset.v;prefs[k]=k==='zoom'?+v:v;keepPrefs();
+      if(k==='hl')colour=v;if(k==='fit')S.fit=v;if(k==='zoom')S.zoom=v/100;applyTheme();render();repane(key,`[data-seg="${k}"][data-v="${v}"]`);};
+    x.onkeydown=e=>{const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!step)return;e.preventDefault();const all=[...x.parentElement.children];all[(all.indexOf(x)+step+all.length)%all.length].click();};});
   box.querySelectorAll('[data-st-timer]').forEach(x=>x.onchange=()=>window.focusTimer.toggleChip());
   box.querySelectorAll('[data-bind]').forEach(b=>b.onclick=()=>{recording=b.dataset.bind;repane(key,`[data-bind="${recording}"]`);});
   box.querySelectorAll('[data-unbind]').forEach(b=>b.onclick=()=>{recording=null;setKey(b.dataset.unbind,'');repane(key,`[data-bind="${b.dataset.unbind}"]`);});
