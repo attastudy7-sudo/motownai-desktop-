@@ -1690,7 +1690,7 @@ function makeCard(tool,n){
   const amount=()=>!auto?n:found?Math.min(15,Math.max(5,3*(topics.length||found))):10;
   dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('file-text')}<span>${esc2(S.name)}</span></p>
     <div class="mkTopics" hidden></div>
-    <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span><small id="split" aria-live="polite"></small></span><span class="mkAuto">Auto <input type="checkbox" role="switch" id="auto" aria-label="Choose the number of ${k.noun} for me" checked></span></label>
+    <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span></span><span class="mkAuto">Auto <input type="checkbox" role="switch" id="auto" aria-label="Choose the number of ${k.noun} for me" checked></span></label>
     <div class="mkCount" role="group" aria-labelledby="countLabel" hidden>${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
     ${tool==='quiz'?`<label class="mkLine"><span>Timer<small>Submits the quiz when time runs out</small></span><input type="checkbox" role="switch" id="timer" ${quizTimed()?'checked':''}></label>`:''}
     ${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,
@@ -1701,7 +1701,6 @@ function makeCard(tool,n){
     const m=amount();
     d.dataset.limit=auto?15:n;
     d.querySelector('.mkCount').hidden=auto;
-    $('split').textContent=auto?`${m}, to suit the topics`:topics.length>1?`Shared over ${topics.length} topics`:'';
     $('cost').textContent=`${+(m*RATES[tool][0]).toFixed(1)} credits`;
     d.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===n));
   };
