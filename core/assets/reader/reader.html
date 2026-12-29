@@ -853,6 +853,23 @@ body.dragging .stDrop{border-style:solid;border-color:var(--text-primary);backgr
 </style>
 <style>
 /* chat replies */
+#log>*{flex-shrink:0}
+#log::after{content:'';flex:0 0 var(--room,0px)}
+@media(min-width:721px){#chat{position:relative}}
+.acts{display:flex;gap:2px;margin:-8px 0 0 -6px;opacity:0;transition:opacity 150ms}.acts.mine{align-self:flex-end;margin:-6px -4px 0 0}
+.acts button{border:0;background:none;padding:5px;border-radius:8px;color:var(--text-secondary);display:flex}.acts button:hover{background:var(--bg-secondary);color:var(--text-primary)}.acts .ic{width:15px;height:15px}
+.me:hover+.acts,.ai:hover+.acts,.acts:hover,.acts:focus-within{opacity:1}.acts[hidden]{display:none}
+@media(hover:none){.acts{opacity:1}}
+.sugs{display:flex;flex-wrap:wrap;gap:8px}.sugs .chip{font-size:13px;padding:8px 12px;border-radius:999px}
+.think{display:flex;align-items:center;gap:8px}
+.think i{position:relative;width:28px;height:28px;flex-shrink:0}
+.think i::before{content:'';position:absolute;inset:8px;background:var(--text-primary);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:thPulse 1.6s ease-in-out infinite}
+.think i::after{content:'';position:absolute;inset:3px;border-radius:50%;border:1.5px solid var(--border);border-top-color:var(--text-secondary);animation:thTurn 1.9s linear infinite}
+.think span{font-size:14px;font-weight:500;color:transparent;background:linear-gradient(90deg,var(--text-secondary),var(--text-primary),var(--text-secondary)) 0/200% auto;-webkit-background-clip:text;background-clip:text;animation:thShine 3s linear infinite}
+.blockIn{animation:blockIn 240ms ease}
+@keyframes blockIn{from{opacity:0}}@keyframes thPulse{50%{transform:scale(1.35)}}@keyframes thTurn{to{transform:rotate(360deg)}}@keyframes thShine{to{background-position:-200% 0}}
+#toEnd{position:absolute;right:18px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#000;box-shadow:0 2px 8px #0004}#toEnd[hidden]{display:none}
+aside.notes #toEnd,aside.voice #toEnd{display:none}
 #log .ai{line-height:1.6;overflow-wrap:anywhere}#log .ai>*{margin:0 0 8px}#log .ai h4{margin-top:6px;font-size:14px}#log .ai ul,#log .ai ol{padding-left:20px}
 #log .ai pre{overflow:auto;padding:10px 12px;border-radius:10px;background:var(--bg-secondary)}#log .ai code{font-size:13px}
 #log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me small{display:block;color:var(--text-secondary)}
@@ -878,6 +895,7 @@ body.dragging .stDrop{border-style:solid;border-color:var(--text-primary);backgr
       <div id="hello"><h2>Hi, how can I help?</h2><p>Ask about the file you have open.</p>
         <button class="chip">Summarize the main points on this page</button><button class="chip">Explain this page in simple terms</button></div>
     </div>
+    <button type="button" id="toEnd" aria-label="Scroll to newest response" hidden></button>
     <form id="ask"><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
     <div id="notes">
       <div id="fmt" role="toolbar" aria-label="Formatting"><button class="flat" data-cmd="heading" aria-label="Heading" title="Heading"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10" /><path d="M7 5v14" /><path d="M17 5v14" /><path d="M15 19h4" /><path d="M15 5h4" /><path d="M5 19h4" /><path d="M5 5h4" /></svg></button><button class="flat" data-cmd="bold" aria-label="Bold (Ctrl+B)" title="Bold (Ctrl+B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6z" /><path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7" /></svg></button><button class="flat" data-cmd="italic" aria-label="Italic (Ctrl+I)" title="Italic (Ctrl+I)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l6 0" /><path d="M7 19l6 0" /><path d="M14 5l-4 14" /></svg></button><button class="flat" data-cmd="underline" aria-label="Underline (Ctrl+U)" title="Underline (Ctrl+U)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v5a5 5 0 0 0 10 0v-5" /><path d="M5 19h14" /></svg></button><button class="flat" data-cmd="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><button class="flat" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" /></svg></button><span class="gap"></span></div>
@@ -1263,8 +1281,85 @@ function md(t){
   }
   close();return out;
 }
-const atEnd=()=>{const l=$('log');return l.scrollHeight-l.scrollTop-l.clientHeight<60;};
-function bubble(cls){$('hello').hidden=true;const d=document.createElement('div');d.className=cls;$('log').append(d);$('log').scrollTop=1e9;return d;}
+/* the chat behaves as it does on the website: a sent message goes to the top, the reply
+   types in underneath it, and from then on only the reader moves the view */
+let pinned=null,chatTurn=0;
+const logEnd=()=>{const l=$('log'),last=l.lastElementChild;return last?last.getBoundingClientRect().bottom-l.getBoundingClientRect().top+l.scrollTop:0;};
+const pinTop=el=>{const l=$('log');return Math.max(0,el.getBoundingClientRect().top-l.getBoundingClientRect().top+l.scrollTop-14);};
+let pinAt=null;
+/* blank room under the last message so the sent one can reach the top; the reply grows into it */
+function room(){
+  const l=$('log');
+  if(!pinAt?.isConnected||!l.clientHeight){if(!pinAt?.isConnected)l.style.removeProperty('--room');return toEndState();}
+  l.style.setProperty('--room',Math.max(0,Math.ceil(pinTop(pinAt)+l.clientHeight-logEnd())-10)+'px');
+  if(pinned)l.scrollTop=pinTop(pinned);
+  toEndState();
+}
+const belowFold=()=>{const l=$('log');return logEnd()+12-l.clientHeight-l.scrollTop;};
+function toEndState(){const l=$('log'),b=$('toEnd');b.hidden=!l.clientHeight||belowFold()<=24;if(!b.hidden)b.style.top=(l.offsetTop+l.offsetHeight-42)+'px';}
+function bubble(cls){$('hello').hidden=true;const d=document.createElement('div');d.className=cls;$('log').append(d);return d;}
+function actions(mine){
+  const a=document.createElement('div');a.className='acts'+(mine?' mine':'');
+  a.innerHTML=`<button type="button" data-act="copy" aria-label="Copy" title="Copy">${icon('copy')}</button>${mine?`<button type="button" data-act="edit" aria-label="Edit" title="Edit">${icon('pencil')}</button>`:''}`;
+  $('log').append(a);return a;
+}
+function chatAction(b){
+  const acts=b.parentElement,msg=acts.previousElementSibling;
+  if(b.dataset.act==='copy'){navigator.clipboard?.writeText(msg._raw||msg.textContent).then(()=>{b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),1500);},()=>toast('Could not copy'));return;}
+  if(busy)return;
+  const at=history_.indexOf(msg._entry);if(msg._entry&&at>=0)history_.splice(at,2);
+  chatTurn++;
+  let n=acts.nextElementSibling;
+  while(n&&!n.classList.contains('me')){const x=n;n=n.nextElementSibling;x.remove();}
+  acts.remove();msg.remove();pinned=pinAt=null;room();
+  if($('log').children.length===1)$('hello').hidden=false;
+  $('q').value=msg.dataset.q;$('q').focus();
+}
+/* shows the reply at a steady pace that speeds up as text piles up */
+function reveal(box){
+  let target='',shown=0,ended=false,stopped=false,timer=null,waiting=[];
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function paint(){
+    const done=ended&&shown>=target.length;
+    let part=target.slice(0,shown);
+    if(!done){if((part.split('**').length-1)%2)part=part.replace(/\*\*(?![\s\S]*\*\*)/,'');part=part.replace(/\*+$/,'');}
+    const t=document.createElement('template');t.innerHTML=md(part);
+    const next=[...t.content.children];
+    if(box.firstElementChild?.classList.contains('think'))box.replaceChildren();
+    next.forEach((node,i)=>{const old=box.children[i];
+      if(!old){if(!still)node.classList.add('blockIn');box.append(node);}
+      else if(old.tagName!==node.tagName||old.innerHTML!==node.innerHTML)old.replaceWith(node);});
+    while(box.children.length>next.length)box.lastElementChild.remove();
+    room();
+    if(done)waiting.splice(0).forEach(f=>f());
+  }
+  function tick(){
+    timer=null;if(stopped)return;
+    const backlog=target.length-shown;
+    if(still||document.hidden)shown=target.length;
+    else if(backlog>0){shown+=Math.min(backlog,Math.max(3,Math.ceil(backlog/(ended?6:12))));const rest=target.slice(shown,shown+20).search(/\s/);if(rest>0)shown+=rest;}
+    paint();if(shown<target.length)plan();
+  }
+  function plan(){if(!timer&&!stopped)timer=setTimeout(tick,33);}
+  return {
+    push(d){target+=d;plan();},
+    finish(final){if(stopped)return Promise.resolve();if(final!=null)target=final;ended=true;shown=Math.min(shown,target.length);const p=new Promise(f=>waiting.push(f));plan();return p;},
+    flush(){if(stopped)return;clearTimeout(timer);timer=null;ended=true;shown=target.length;paint();waiting.splice(0).forEach(f=>f());},
+    cancel(){stopped=true;clearTimeout(timer);waiting.splice(0).forEach(f=>f());},
+    text:()=>target
+  };
+}
+/* the website's suggestions after a reply; the ones that make something open the desktop screens */
+function suggest(reply){
+  const guide=['Open study guide',()=>openNotes()],ask=(a,b)=>[a,()=>send(b)];
+  const list=history_.length<=2?[['Quiz me on this',()=>startTool('quiz')],['Make flashcards',()=>startTool('cards')],guide,ask('Explain a concept','Pick the most important concept from this topic and explain it simply.')]
+   :/explain|because|means/i.test(reply)?[ask('Give me an example','Give me a concrete example of what you just explained.'),ask('Test my understanding','Ask me a question to check if I understood this.'),guide,['Fill-in exercises',()=>startTool('fill')]]
+   :/quiz|question|test|try|answer/i.test(reply)?[ask('Another question','Give me another question on this topic.'),ask('Explain in more depth','Explain the reasoning behind the correct answer in more detail.'),ask('Next topic','What should I study next based on what I know?'),['Make flashcards',()=>startTool('cards')]]
+   :[ask('Tell me more','Tell me more about this topic.'),ask('Give an example','Give me a real-world example to help me understand.'),guide,ask("What's next",'What should I focus on next?')];
+  const box=document.createElement('div');box.className='sugs';
+  for(const [label,run] of list){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=label;b.onclick=()=>{if(busy)return;box.remove();run();};box.append(b);}
+  $('log').append(box);room();
+}
 async function pageText(p){
   const d=S.doc;
   if(d.text!==undefined)return d.text;
@@ -1302,38 +1397,48 @@ async function send(q,opt={}){
   if(busy)return toast('Wait for the reply to finish');
   if(!S.doc)return;
   if(!S.chat){S.chat=true;render();}
+  const my=++chatTurn;
+  $('log').querySelectorAll('.sugs').forEach(e=>e.remove());
   const mine=bubble('me');mine.textContent=q;mine.dataset.q=q;
   if(opt.quote){const s=document.createElement('q');s.textContent=opt.quote.length>160?opt.quote.slice(0,160)+'…':opt.quote;mine.prepend(s);}
   if(attached){const s=document.createElement('small');s.textContent=attached.name;mine.append(s);}
-  const out=bubble('ai');out.innerHTML='<p class="muted">Thinking…</p>';
+  mine._raw=q;actions(true);
+  const out=bubble('ai');
+  const wait_=label=>out.innerHTML=`<div class="think"><i aria-hidden="true"></i><span>${label}</span></div>`;
+  wait_(attached?.type.startsWith('image/')||S.doc.img?'Extracting text from your image...':'Thinking...');
+  const acts=actions(false);acts.hidden=true;
+  pinned=pinAt=mine;requestAnimationFrame(room);
+  const live=reveal(out);
   const stop=busy=new AbortController();sendButton();
+  stop.signal.addEventListener('abort',()=>live.flush());
   let text='';
-  const show=()=>{const stick=atEnd();out.innerHTML=md(text);if(stick)$('log').scrollTop=1e9;};
   try{
     const body=await compose(q,opt);
     const t=await fetch('/api/csrf-token',{headers:{'X-Requested-With':'XMLHttpRequest'}}).then(r=>r.json()).then(j=>j.csrf_token);
     /* plain_chat: a chat message never starts a tool or a pack that spends credits */
     const res=await fetch('/api/ai/chat',{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json','X-CSRFToken':t,'X-Requested-With':'XMLHttpRequest'},
       body:JSON.stringify({...body,history:history_.slice(-12),tool_hint:'plain_chat'})});
-    if(res.status===401)return signIn(out);
-    if(res.headers.get('x-motown-offline'))return void(out.innerHTML='<p>You’re offline. Chat needs the internet.</p>');
+    if(res.status===401){live.cancel();return signIn(out);}
+    if(res.headers.get('x-motown-offline'))return live.cancel(),void(out.innerHTML='<p>You’re offline. Chat needs the internet.</p>');
     let result=null;
     if((res.headers.get('Content-Type')||'').includes('text/event-stream')){
       const r=res.body.getReader(),dec=new TextDecoder();let buf='';
       for(;;){const {value,done}=await r.read();if(done)break;buf+=dec.decode(value,{stream:true});
         const parts=buf.split('\n\n');buf=parts.pop();
         for(const part of parts){if(!part.startsWith('data: '))continue;let e;try{e=JSON.parse(part.slice(6));}catch(_){continue;}
-          if(e.type==='token'){text+=e.token||'';show();}else if(e.type==='result')result=e;}}
+          if(e.type==='token'){text+=e.token||'';live.push(e.token||'');}else if(e.type==='result')result=e;}}
     }else result=await res.json();
     const reply=result&&(result.reply||result.answer||result.error);
     if(reply)text=String(reply);
     if(!text)throw 0;
-    show();
-    if(res.ok&&!result?.error){history_.push({role:'user',content:body.message},{role:'assistant',content:text});attached=null;attachState();}
+    const done=live.finish(text);if(stop.signal.aborted)live.flush();await done;
+    out._raw=text;acts.hidden=false;
+    if(res.ok&&!result?.error){const entry={role:'user',content:body.message};mine._entry=entry;history_.push(entry,{role:'assistant',content:text});attached=null;attachState();
+      setTimeout(()=>{if(my===chatTurn&&!busy&&mine.isConnected)suggest(text);},250);}
   }catch(e){
-    if(stop.signal.aborted){if(!text)out.innerHTML='<p class="muted">Stopped.</p>';}
-    else out.innerHTML='<p>No reply came back. Check your internet connection and try again.</p>';
-  }finally{if(busy===stop){busy=null;sendButton();}}
+    if(stop.signal.aborted){if(!live.text())out.innerHTML='<p class="muted">Stopped.</p>';else{live.flush();out._raw=live.text();acts.hidden=false;}live.cancel();}
+    else{live.cancel();out.innerHTML='<p>No reply came back. Check your internet connection and try again.</p>';}
+  }finally{if(busy===stop){busy=null;sendButton();}room();}
 }
 let sendIcon='';
 function sendButton(){const b=$('ask').querySelector('button:last-child');sendIcon||=b.innerHTML;b.innerHTML=busy?icon('player-stop'):sendIcon;b.setAttribute('aria-label',busy?'Stop':'Send');b.type=busy?'button':'submit';b.onclick=busy?e=>{e.preventDefault();busy.abort();}:null;}
@@ -1343,9 +1448,16 @@ function newChat(){
   const first=$('log').querySelector('.me');
   if(first)chats.unshift({title:first.dataset.q,els:[...$('log').children].filter(el=>el.id!=='hello'),history:history_});
   history_=[];attached=null;attachState();$('log').replaceChildren($('hello'));$('hello').hidden=false;
+  chatTurn++;pinned=pinAt=null;$('log').style.removeProperty('--room');$('log').scrollTop=0;toEndState();
 }
 const toggleChat=()=>{if(!S.doc)return toast('Open a file first');S.chat=!S.chat;prefs.chat=S.chat;keepPrefs();render();};
 document.addEventListener('submit',e=>{if(e.target.id!=='ask')return;e.preventDefault();const t=$('q').value.trim();if(t&&!busy){$('q').value='';send(t);}});
+for(const type of ['wheel','touchstart','pointerdown','keydown'])$('log').addEventListener(type,()=>pinned=null,{passive:true});
+$('log').addEventListener('click',e=>{const b=e.target.closest('.acts button');if(b)chatAction(b);});
+$('log').addEventListener('scroll',()=>requestAnimationFrame(toEndState),{passive:true});
+new ResizeObserver(()=>room()).observe($('log'));
+$('toEnd').innerHTML=icon('chevron-down');
+$('toEnd').onclick=()=>{pinned=null;$('log').scrollBy({top:belowFold(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
 $('chatFab').onclick=()=>{toggleChat();$('q').focus({preventScroll:true});};$('chatX').onclick=toggleChat;
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>send(c.textContent));
 $('newchat').onclick=()=>{newChat();$('q').focus();};
