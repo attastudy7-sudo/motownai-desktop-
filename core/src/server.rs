@@ -25,6 +25,12 @@ const INJECT_JS: &str = include_str!("../assets/inject.js");
 const INJECT_CSS: &str = include_str!("../assets/inject.css");
 const OFFLINE_HTML: &str = include_str!("../assets/offline.html");
 const WELCOME_HTML: &str = include_str!("../assets/welcome.html");
+// The desktop reader and the PDF library it draws with, shipped in the app.
+const READER_HTML: &str = include_str!("../assets/reader/reader.html");
+const PDF_JS: &str = include_str!("../assets/reader/pdf.min.js");
+const MATH_JS: &str = include_str!("../assets/reader/mathjax.js");
+const PDF_WORKER_JS: &str = include_str!("../assets/reader/pdf.worker.min.js");
+const HOME: &str = "/__desktop/reader";
 const GATE_COOKIE: &str = "motown_desktop";
 const MAX_BODY: usize = 64 * 1024 * 1024;
 
@@ -35,11 +41,11 @@ pub struct Started {
 }
 
 pub async fn serve(app: Arc<App>, port: u16) -> anyhow::Result<Started> {
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
+    let listener = bind(&app, port).await?;
     let addr = listener.local_addr()?;
     let boot_url = match &app.secret {
         Some(s) => format!("http://{addr}/__desktop/boot?k={s}"),
-        None => format!("http://{addr}/dashboard"),
+        None => format!("http://{addr}{HOME}"),
     };
     let router = Router::new().fallback(handle).with_state(app);
     tokio::spawn(async move {
@@ -49,6 +55,27 @@ pub async fn serve(app: Arc<App>, port: u16) -> anyhow::Result<Started> {
     });
     tracing::info!("listening on http://{addr}");
     Ok(Started { addr, boot_url })
+}
+
+/// The window's storage (the site's settings, which tutorials were seen, the website's own
+/// offline data) belongs to the page's address, port included. So the app keeps the same port
+/// from one launch to the next: the one it used last time, or a free one picked once and
+/// remembered. Only if that port is taken by something else does it move.
+async fn bind(app: &App, port: u16) -> anyhow::Result<tokio::net::TcpListener> {
+    if port != 0 {
+        return Ok(tokio::net::TcpListener::bind(("127.0.0.1", port)).await?);
+    }
+    let file = app.data_dir.join("port");
+    let remembered = std::fs::read_to_string(&file).ok().and_then(|s| s.trim().parse::<u16>().ok());
+    if let Some(p) = remembered {
+        if let Ok(l) = tokio::net::TcpListener::bind(("127.0.0.1", p)).await {
+            return Ok(l);
+        }
+        tracing::warn!("port {p} is in use; picking another (site settings in the window start fresh)");
+    }
+    let l = tokio::net::TcpListener::bind(("127.0.0.1", 0)).await?;
+    let _ = std::fs::write(&file, l.local_addr()?.port().to_string());
+    Ok(l)
 }
 
 async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
@@ -64,6 +91,10 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
     match path.as_str() {
         "/__desktop/inject.js" => return asset(INJECT_JS, "application/javascript; charset=utf-8"),
         "/__desktop/inject.css" => return asset(INJECT_CSS, "text/css; charset=utf-8"),
+        HOME => return asset(READER_HTML, "text/html; charset=utf-8"),
+        "/__desktop/pdf.js" => return asset(PDF_JS, "application/javascript; charset=utf-8"),
+        "/__desktop/mathjax.js" => return asset(MATH_JS, "application/javascript; charset=utf-8"),
+        "/__desktop/pdf.worker.js" => return asset(PDF_WORKER_JS, "application/javascript; charset=utf-8"),
         "/__desktop/status" => return status(&app),
         "/__desktop/open" => return open_outside(req.uri().query().unwrap_or("")),
         // The website's service worker would cache pages on its own and fight this server's
@@ -75,6 +106,8 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
                 "application/javascript",
             )
         }
+        // The website lands on its dashboard after sign-in; in this app that is the reader.
+        "/dashboard" if accepts_html(req.headers()) && req.method() == Method::GET => return redirect_to(HOME),
         _ => {}
     }
 
@@ -95,11 +128,11 @@ fn boot(app: &App, query: &str) -> Response {
     match (&app.secret, k) {
         (Some(s), Some(k)) if *s == k => Response::builder()
             .status(StatusCode::FOUND)
-            .header(header::LOCATION, "/dashboard")
+            .header(header::LOCATION, HOME)
             .header(header::SET_COOKIE, format!("{GATE_COOKIE}={s}; Path=/; HttpOnly; SameSite=Strict"))
             .body(Body::empty())
             .unwrap(),
-        (None, _) => redirect_to("/dashboard"),
+        (None, _) => redirect_to(HOME),
         _ => (StatusCode::FORBIDDEN, "Open Motown AI from the desktop app.").into_response(),
     }
 }
@@ -152,10 +185,20 @@ fn open_outside(query: &str) -> Response {
 /// them through `/__ext/<host>/...`.
 const CDNS: &[&str] = &["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
+/// Where the site keeps students' uploaded files.
+const FILE_HOST: &str = "res.cloudinary.com";
+
+/// Save an uploaded file so its pack opens with its document offline.
+pub async fn save_file(app: Arc<App>, url: &str) {
+    if let Some(rest) = url.strip_prefix(&format!("https://{FILE_HOST}/")) {
+        let _ = external(app, &format!("/__ext/{FILE_HOST}/{rest}")).await;
+    }
+}
+
 async fn external(app: Arc<App>, pq: &str) -> Response {
     let rest = &pq["/__ext/".len()..];
     let (host, tail) = rest.split_once('/').unwrap_or((rest, ""));
-    if !CDNS.contains(&host) {
+    if !CDNS.contains(&host) && host != FILE_HOST {
         return StatusCode::NOT_FOUND.into_response();
     }
     let key = format!("GET {pq}");
@@ -230,6 +273,9 @@ fn savable_type(ct: &str) -> bool {
         || ct.starts_with("text/plain")
 }
 
+/// How old a saved static file can get before it's refreshed in the background.
+const STATIC_REFRESH_SECS: i64 = 5 * 60;
+
 fn is_static(path: &str) -> bool {
     path.starts_with("/static/") || path == "/favicon.ico"
 }
@@ -239,11 +285,11 @@ async fn get(app: Arc<App>, req: Request, pq: String) -> Response {
     let key = cache_key(&pq, req.headers());
     let wants_html = accepts_html(req.headers());
 
-    // Static files rarely change and carry ?v= when they do: serve the saved copy at once and
-    // refresh it in the background now and then.
+    // Static files: serve the saved copy at once, and refresh it in the background so an edit
+    // to a file the site doesn't version (no ?v=) shows up by the next load, not hours later.
     if is_static(&path) {
         if let Some(saved) = app.store.get(&key) {
-            if now() - saved.fetched_at > 6 * 3600 && app.is_online() {
+            if now() - saved.fetched_at > STATIC_REFRESH_SECS && app.is_online() {
                 let (app, pq) = (app.clone(), pq.clone());
                 tokio::spawn(async move {
                     let _ = fetch_and_save(&app, &pq).await;
@@ -251,16 +297,13 @@ async fn get(app: Arc<App>, req: Request, pq: String) -> Response {
             }
             return from_saved(saved, false);
         }
-        // Not saved yet: use the copy that came with the installer, and save the server's
-        // current one in the background.
-        if let Some(r) = bundled(&app, &path) {
-            if app.is_online() {
-                let (app, pq) = (app.clone(), pq.clone());
-                tokio::spawn(async move {
-                    let _ = fetch_and_save(&app, &pq).await;
-                });
+        // Not saved yet. Online, ask the site: the installer's copy is matched by path alone, so
+        // for a new ?v= it would be the old file. Offline, the installer's copy beats nothing
+        // (offline_get falls back to it too, if the request below fails).
+        if !app.is_online() {
+            if let Some(r) = bundled(&app, &path) {
+                return r;
             }
-            return r;
         }
     }
 
@@ -367,6 +410,12 @@ pub async fn fetch_and_save(app: &App, pq: &str) -> anyhow::Result<Option<(Strin
 fn offline_get(app: &App, key: &str, wants_html: bool) -> Response {
     if let Some(saved) = app.store.get(key) {
         return from_saved(saved, true);
+    }
+    // The reader asks for data as XHR; the background save doesn't. The same JSON answers both.
+    if let Some(plain) = key.strip_suffix(" |xhr") {
+        if let Some(saved) = app.store.get(plain).filter(|s| s.content_type.contains("json")) {
+            return from_saved(saved, true);
+        }
     }
     if is_static(key.trim_start_matches("GET ")) {
         if let Some(r) = bundled(app, key.trim_start_matches("GET ")) {

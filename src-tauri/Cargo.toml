@@ -1,6 +1,6 @@
 [package]
 name = "motownai-desktop"
-version = "0.1.1"
+version = "0.2.0"
 description = "Motown AI for Windows and macOS: the web app, with every pack saved on your computer."
 edition = "2021"
 
@@ -15,7 +15,9 @@ tauri-build = { version = "2", features = [] }
 motown-core = { path = "../core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-single-instance = "2"
-tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"

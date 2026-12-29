@@ -17,7 +17,7 @@ use futures_util::{stream, StreamExt};
 use regex::Regex;
 use serde::Deserialize;
 
-use crate::server::fetch_and_save;
+use crate::server::{fetch_and_save, save_file};
 use crate::App;
 
 const EVERY: Duration = Duration::from_secs(10 * 60);
@@ -130,7 +130,7 @@ fn version_str(v: &Option<serde_json::Value>) -> Option<String> {
     }
 }
 
-async fn save_library(app: &App) -> anyhow::Result<()> {
+async fn save_library(app: &Arc<App>) -> anyhow::Result<()> {
     // The pages that list packs, so the library opens offline with everything in it.
     let mut pages = Vec::new();
     for page in ["/dashboard", "/library", "/chat"] {
@@ -157,6 +157,17 @@ async fn save_library(app: &App) -> anyhow::Result<()> {
             None => true,
         })
         .collect();
+
+    // Quiz packs and folders, which the library lists beside the study packs.
+    let _ = fetch_and_save(app, "/api/folders").await;
+    if let Ok(Some((_, body))) = fetch_and_save(app, "/api/solve/packs").await {
+        for id in quiz_ids(&body) {
+            let key = format!("GET /api/solve/packs/{id}");
+            if !app.store.has(&key) {
+                let _ = fetch_and_save(app, &format!("/api/solve/packs/{id}")).await;
+            }
+        }
+    }
 
     // Files the pages need (CSS, JS, fonts, icons), so they render offline too.
     let mut statics: HashSet<String> = pages.iter().flat_map(|p| static_refs(p)).collect();
@@ -242,7 +253,7 @@ async fn owned_packs(
 
 /// Save one pack: its study room page and the data each tab loads. Returns the static files
 /// its page needs.
-async fn save_pack(app: &App, id: i64) -> anyhow::Result<Vec<String>> {
+async fn save_pack(app: &Arc<App>, id: i64) -> anyhow::Result<Vec<String>> {
     let mut refs = Vec::new();
     match fetch_and_save(app, &format!("/library/pack/{id}")).await? {
         Some((ct, body)) if ct.starts_with("text/html") => refs.extend(static_refs(&String::from_utf8_lossy(&body))),
@@ -288,10 +299,27 @@ async fn save_pack(app: &App, id: i64) -> anyhow::Result<Vec<String>> {
             _ => {}
         }
     }
+
+    // The document the pack was made from, so it opens beside its cards offline.
+    if let Ok(Some((_, body))) = fetch_and_save(app, &format!("/library/pack/{id}/uploads")).await {
+        if let Some(url) = first_upload(&body) {
+            save_file(app.clone(), &url).await;
+        }
+    }
     Ok(refs)
 }
 
 // ---------- reading pages ----------
+
+fn first_upload(body: &[u8]) -> Option<String> {
+    let json: serde_json::Value = serde_json::from_slice(body).ok()?;
+    json["uploads"][0]["url"].as_str().map(String::from)
+}
+
+fn quiz_ids(body: &[u8]) -> Vec<i64> {
+    let json: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+    json["packs"].as_array().map(|p| p.iter().filter_map(|q| q["id"].as_i64()).collect()).unwrap_or_default()
+}
 
 pub fn static_refs(html: &str) -> Vec<String> {
     static RE: OnceLock<Regex> = OnceLock::new();
@@ -335,5 +363,7 @@ mod tests {
         assert_eq!(pack_ids(html), vec![12, 40]);
         assert_eq!(section_ids(br#"{"ok":true,"sections":[{"id":5},{"id":9}]}"#), vec![5, 9]);
         assert_eq!(resource_id(br#"{"ok":true,"resource_id":77}"#), Some(77));
+        assert_eq!(first_upload(br#"{"uploads":[{"url":"https://res.cloudinary.com/a.pdf"}]}"#).as_deref(), Some("https://res.cloudinary.com/a.pdf"));
+        assert_eq!(quiz_ids(br#"{"ok":true,"packs":[{"id":3},{"id":4}]}"#), vec![3, 4]);
     }
 }
