@@ -198,60 +198,9 @@ aside.voice #hist{display:grid;visibility:hidden}
 .svBox.follow{position:sticky;bottom:0;margin-top:auto}
 @media (max-width:600px){.svAdd span,.svSubject span{display:none}}
 /* library window */
-#dlg.lib{width:min(1080px,100%);height:min(760px,calc(100vh - 40px));max-height:none;padding:20px 22px 0;gap:12px;overflow:hidden}
-.lbHead{display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0;background:none;flex-shrink:0}
-.lbHead h2{margin:0;flex:1;font-size:22px}
 #lbNew{display:flex;align-items:center;gap:7px;border-radius:999px;padding:8px 16px;font-weight:600;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card)}
-.lbIcon{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;padding:0;border:0;background:none;border-radius:50%;color:var(--text-secondary)}
-.lbSearch{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:0 16px;height:46px;border-radius:999px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-secondary)}
-.lbSearch:focus-within{border-color:var(--text-secondary)}
 #lbQ{flex:1;min-width:0;border:0;background:none;padding:0;outline:0;color:var(--text-primary);font:inherit;font-size:15px}
-.lbTools,.lbFolders{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.lbFolders{overflow-x:auto;scrollbar-width:none}
-.lbTop{display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
-.lbTop .lbSearch{flex:1 1 220px;box-sizing:border-box}
-.lbTop .lbSeg{height:46px;box-sizing:border-box;align-items:stretch}
-.lbTools .lbFolders{flex:0 1 auto;min-width:0}
-.lbFMore{position:relative;display:inline-flex;flex-shrink:0;margin-right:auto}
-#dlg .lbFMore .lbPop{position:absolute;top:100%;left:0;right:auto;z-index:5}
-#dlg .lbFolders .lbNewF{border-style:dashed}
-#dlg .lbFolders .lbFName{width:150px;flex:none;margin:0;padding:6px 14px;border-radius:999px;border:1px solid var(--text-muted,#888);background:transparent;color:inherit;font:inherit;box-sizing:border-box}
-#dlg #lbSort{width:auto;flex:none}
-.lbSeg{flex-shrink:0}.lbSeg button{white-space:nowrap}
-.lbSeg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg-secondary)}
-.lbSeg button{border:0;background:none;border-radius:999px;padding:5px 14px;font-size:13px;color:var(--text-secondary)}
-.lbSeg button[aria-pressed=true]{background:var(--bg-card);color:var(--text-primary);font-weight:600;box-shadow:0 1px 3px #0002}
 #lbSort{border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-primary);font:inherit;font-size:13px;padding:6px 10px}
-.lbFolders button{display:flex;align-items:center;gap:7px;flex-shrink:0;border-radius:999px;padding:6px 13px;font-size:13px}
-.lbFolders button[aria-pressed=true]{border-color:var(--text-primary);font-weight:600}
-.lbFolders i{font-style:normal;font-size:11px;color:var(--text-secondary)}
-.lbBody{flex:1;min-height:0;overflow:auto;margin:0 -8px;padding:4px 8px 22px}
-.lbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.lbGrid li{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);transition:border-color 150ms var(--ease-out),background-color 150ms var(--ease-out)}
-@media (hover:hover){.lbGrid li:hover{border-color:var(--text-secondary)}}
-.lbGrid li:focus-within{border-color:var(--text-secondary)}
-#dlg .lbOpen{position:absolute;inset:0;width:100%;border:0;background:none;border-radius:16px;z-index:0}
-.lbGlyph{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:12px;background:var(--bg-secondary);pointer-events:none}
-.lbText{display:flex;flex-direction:column;gap:2px;min-width:0;pointer-events:none}
-.lbText b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;min-height:2.7em}
-.lbText small{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbRename{position:relative;z-index:1;pointer-events:auto;font:inherit;font-weight:600;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--text-secondary);background:var(--bg-input);color:var(--text-primary);min-height:2.7em;box-sizing:border-box}
-.lbProg{display:flex;align-items:center;gap:8px;pointer-events:none}
-.lbProg span{flex:1;height:6px;border-radius:3px;background:var(--bg-secondary);overflow:hidden}
-.lbProg i{display:block;height:100%;border-radius:3px;background:var(--text-primary)}
-.lbProg em{min-width:34px;text-align:right;font-style:normal;font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-#dlg .lbDots{position:absolute;top:12px;right:10px;z-index:1}
-.lbPop{position:absolute;z-index:3;top:48px;right:10px;width:200px;padding:5px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);box-shadow:0 1px 2px #0002,0 12px 32px #0004}
-.lbPop.up{top:auto;bottom:calc(100% - 46px)}
-#dlg .lbPop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;font-size:13px}
-#dlg .lbPop button:hover,#dlg .lbPop button:focus-visible{background:var(--bg-secondary)}
-#dlg .lbPop .danger{color:var(--bad)}
-.lbGrid.list{grid-template-columns:1fr;gap:6px}
-.lbGrid.list li{flex-direction:row;align-items:center;gap:14px;padding:10px 54px 10px 14px}
-.lbGrid.list .lbText{flex:1}.lbGrid.list .lbText b{display:block;min-height:0;white-space:nowrap;text-overflow:ellipsis}
-.lbGrid.list .lbProg{width:200px;flex-shrink:0}
-#dlg .lbGrid.list .lbDots{top:50%;translate:0 -50%}
-.lbEmpty{text-align:center;padding:60px 16px;color:var(--text-secondary)}.lbEmpty h3{margin:0 0 4px;color:var(--text-primary)}
 @media (max-width:600px){#dlg.lib{padding:14px 14px 0;height:calc(100vh - 24px)}.lbGrid.list .lbProg{display:none}}
 /* live quiz pages */
 .lvWrap{width:100%;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -786,7 +735,6 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 </style>
 <style>
 /* start screen: one drop card, then the files you had open */
-#view .start{margin:auto;width:100%;max-width:560px;display:flex;flex-direction:column;gap:22px}
 /* settings: a full window, grouped sidebar, one centred column */
 #veil:has(>#dlg.settings){padding:0;background:var(--bg-page)}
 #veil #dlg.settings{position:relative;display:flex;flex-direction:row;gap:0;width:100%;height:100%;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--bg-page);transform:none}
@@ -852,19 +800,10 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 .stProfile{flex:1}.stSaveBar{position:sticky;bottom:16px;display:flex;align-items:center;gap:8px;margin-top:auto;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 8px 24px rgb(0 0 0/.25)}
 .stSaveBar[hidden]{display:none}.stSaveBar span{margin-right:auto;color:var(--text-secondary)}.stPane>.stProfile>.stGroup:last-of-type{margin-bottom:24px}
 @media(max-width:820px){.settings nav{width:200px}.stCol{padding:32px 20px 48px}#dlg.settings .stRow{gap:12px;padding:12px 14px}.stBuys{grid-template-columns:repeat(2,1fr)}.stSeg button{min-width:0;padding:0 8px}}
-.stDrop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 24px 32px;text-align:center;border:1px dashed color-mix(in srgb,var(--text-primary) 22%,transparent);border-radius:20px;background:var(--bg-card);transition:border-color 150ms ease,background-color 150ms ease}
-body.dragging .stDrop{border-style:solid;border-color:var(--text-primary);background:var(--bg-secondary)}
-.stDrop>.ic{width:32px;height:32px;margin-bottom:8px;color:var(--text-secondary)}
-.stDrop h1{font-size:22px}.stDrop p{margin:0;color:var(--text-secondary);font-size:13px}
 #view .stOpen{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 20px;border-radius:999px;font-weight:600;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card)}
-.stOpen kbd{font:inherit;font-size:11px;font-weight:500;opacity:.6}
-.stRecent h2{font-size:13px;font-weight:600;color:var(--text-secondary);padding:0 12px 6px}
-.stRecent ul{list-style:none;margin:0;padding:0}
-.stRecent li{display:flex;align-items:center;gap:2px;border-radius:12px}
 @media (hover:hover){.stRecent li:hover{background:var(--bg-secondary)}}
 #view .stRecent button{border:0;background:none;border-radius:12px}
 #view .stFile{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left}
-.stFile .ic{color:var(--text-secondary)}.stFile b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stFile small{color:var(--text-secondary);font-size:12px;flex-shrink:0}
 #view .stGone{display:grid;place-items:center;width:32px;height:32px;margin-right:6px;padding:0;color:var(--text-secondary)}
 </style>
 <style>
@@ -904,6 +843,62 @@ body.paperWarm #pages canvas,body.paperWarm #pages img{filter:sepia(.3) brightne
 body.paperWarm #pages>*{background:#f7f0df}body.paperDim #pages>*{background:#d2d2d2}
 body.noBar #docbar{display:none}
 body.calm *,body.calm *::before,body.calm *::after{transition:none!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+/* ---------- home and library ---------- */
+#view.home{padding:0;overflow:hidden;scrollbar-gutter:auto}
+#work:has(#view.home){background:var(--bg-page)}
+.hRail{width:72px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-right:1px solid var(--border)}
+.hRail button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:10px;background:none;font-size:11px;line-height:14px;color:var(--text-secondary)}
+.hRail button:hover{background:var(--bg-card);color:var(--text-primary)}.hRail button[aria-current]{background:var(--bg-secondary);color:var(--text-primary);font-weight:600}.hRail .end{margin-top:auto}
+.hPane{flex:1;min-width:0;overflow:auto;scrollbar-width:none}
+.hWrap{box-sizing:border-box;max-width:1096px;margin:0 auto;padding:32px 32px 64px}
+.hBack{display:flex;align-items:center;gap:6px;max-width:100%;margin:-8px 0 16px -6px;padding:4px 10px 4px 6px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--text-secondary)}.hBack:hover{background:var(--bg-card);color:var(--text-primary)}
+.hBack span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hTitle{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px;margin-bottom:24px}
+.hTitle h1{display:flex;align-items:center;gap:8px;min-width:0;margin:0;font-size:24px;line-height:32px;letter-spacing:-.015em}.hTitle h1 em{font-style:normal;color:var(--text-secondary);margin-left:-8px}
+.hTitle h1 .ic{width:18px;height:18px}.hCrumb{padding:0;border:0;background:none;font:inherit;color:var(--text-secondary)}
+.hNew{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;font-size:13px}
+.hWrap h2{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--text-secondary)}
+.hTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:32px}
+.hTiles button{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);text-align:left}
+.hTiles button:hover:not(:disabled){border-color:var(--text-secondary)}.hTiles button:disabled{opacity:.4;cursor:default}
+.hTiles b{display:block;font-size:13px}.hTiles small{display:block;font-size:12px;color:var(--text-secondary)}
+.hTabs{display:flex;align-items:flex-end;gap:24px;height:44px;border-bottom:1px solid var(--border)}
+.hTabs>button{height:44px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;background:none;color:var(--text-secondary)}
+.hTabs>button[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:600}
+.hSearch{display:flex;align-items:center;gap:8px;width:220px;height:34px;box-sizing:border-box;margin:0 0 5px auto;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg-input);color:var(--text-secondary)}
+.hSearch:focus-within{border-color:var(--text-secondary)}.hSearch input{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;outline:0;font-size:13px}.hSearch .ic{width:16px;height:16px;flex-shrink:0}
+.hList{margin-top:16px}
+.hGrid,.hDirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.hDirs{gap:24px 16px;margin-bottom:24px}
+.hCard{position:relative;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);overflow:hidden;cursor:pointer}.hCard:hover{border-color:var(--text-secondary)}.hCard.off{opacity:.45}
+.hThumb{display:flex;justify-content:center;align-items:flex-end;height:124px;overflow:hidden;border-bottom:1px solid var(--border);background:var(--bg-input)}
+.hPaper{box-sizing:border-box;width:62%;height:104px;padding:12px 12px 0;overflow:hidden;border-radius:6px 6px 0 0;background:var(--bg-secondary);box-shadow:0 0 0 1px var(--border)}
+.hPaper b{display:block;margin-bottom:8px;font-size:8px;line-height:10px;white-space:nowrap;overflow:hidden}.hPaper i{display:block;height:3px;margin-bottom:6px;border-radius:2px;background:color-mix(in srgb,var(--text-primary) 16%,transparent)}
+.hPaper i:nth-of-type(3n){width:70%}.hPaper.quiz i{position:relative;margin-left:12px}.hPaper.quiz i::before{content:'';position:absolute;left:-12px;top:-2px;width:5px;height:5px;border:1px solid var(--text-secondary);border-radius:50%}
+.hShot{width:62%;height:104px;object-fit:cover;object-position:top;border-radius:6px 6px 0 0;background:#fff}
+.hInfo{padding:12px}.hInfo b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hInfo small{display:block;font-size:12px;line-height:16px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hActs{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.hActs button,.hDir button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text-secondary);opacity:0}
+.hActs .ic,.hDir button .ic{width:16px;height:16px}
+.hCard:hover .hActs button,.hCard:focus-within .hActs button,.hActs button[aria-pressed=true],.hDir:hover button,.hDir:focus-within button{opacity:1}
+.hActs button[aria-pressed=true]{color:var(--text-primary)}.hActs button[aria-pressed=true] svg{fill:currentColor}
+@media(hover:none){.hActs button,.hDir button{opacity:1}}
+.hDir{position:relative;height:148px;cursor:pointer}
+.hBackLeaf{position:absolute;inset:14px 0 0;border-radius:0 12px 14px 14px;background:color-mix(in srgb,var(--text-primary) 10%,var(--bg-page))}
+.hBackLeaf::before{content:'';position:absolute;left:0;bottom:100%;width:42%;height:14px;background:inherit;border-radius:10px 10px 0 0;clip-path:polygon(0 0,82% 0,100% 100%,0 100%)}
+.hSheet{position:absolute;left:14px;right:14px;top:26px;height:40px;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--text-primary) 20%,var(--bg-page))}
+.hFront{position:absolute;inset:40px 0 0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);transition:top 160ms var(--ease-out)}
+.hDir:hover .hFront{top:46px;border-color:var(--text-secondary)}.hFront b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:28px}.hFront small{font-size:12px;line-height:16px;color:var(--text-secondary)}
+.hDir button{position:absolute;right:8px;bottom:8px}
+.hName{width:100%;box-sizing:border-box;height:22px;margin:0;padding:0 6px;border:1px solid var(--text-secondary);border-radius:6px;background:var(--bg-input);font:inherit;outline:0}
+.hEmpty{display:flex;flex-direction:column;align-items:center;padding:48px 0;text-align:center;color:var(--text-secondary)}.hEmpty .ic{width:28px;height:28px;margin-bottom:8px}.hEmpty p{margin:0 0 4px}.hEmpty b{color:var(--text-primary)}
+.hEmpty button{margin-top:16px;height:36px;padding:0 18px;border:0;border-radius:999px;background:var(--text-primary);color:var(--bg-card);font-size:13px;font-weight:600}.hEmpty button:hover{background:var(--text-primary);color:var(--bg-card);opacity:.88}
+.hSkel{border:1px solid var(--border);border-radius:12px;background:var(--bg-card);height:178px;animation:hPulse 1.4s ease-in-out infinite}.hDirs .hSkel{height:134px}@keyframes hPulse{50%{opacity:.45}}
+#hCtx{position:fixed;z-index:20;min-width:208px;max-width:260px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 12px 32px rgb(0 0 0/.4)}
+#hCtx button{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:13px;text-align:left;white-space:nowrap}
+#hCtx button:hover,#hCtx button:focus-visible{background:var(--bg-secondary);outline:0}#hCtx span{overflow:hidden;text-overflow:ellipsis}#hCtx .ic{width:16px;height:16px;color:var(--text-secondary)}
+#hCtx kbd{margin-left:auto;font:inherit;font-size:11px;color:var(--text-secondary)}#hCtx hr{margin:6px 4px;border:0;border-top:1px solid var(--border)}#hCtx .danger,#hCtx .danger .ic{color:var(--bad)}
+@media(max-width:760px){.hWrap{padding:24px 16px 48px}.hTiles small{display:none}.hGrid,.hDirs{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.hSearch{width:140px}.hTabs{gap:16px}}
 </style>
 </head>
 <body>
@@ -948,6 +943,7 @@ body.calm *,body.calm *::before,body.calm *::after{transition:none!important;ani
   <div id="pop" role="toolbar" aria-label="Selection" hidden></div>
   <button id="chatFab" aria-label="Open chat" data-tip="Chat" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.303 19.955a9.818 9.818 0 0 1 -3.603 -.955l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.73 1.476 2.665 3.435 2.76 5.433" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M20.2 20.2l1.8 1.8" /></svg></button>
 </div>
+<div id="hCtx" role="menu" hidden></div>
 <div id="toast" role="status"></div>
 <div id="veil"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp">
@@ -997,7 +993,7 @@ MathJax.startup.promise.then(()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ICONS={"player-stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" />", "photo": "<path d=\"M15 8h.01\" /><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\" /><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\" />", "layout-grid": "<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />", "share": "<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M8.7 10.7l6.6 -3.4\" /><path d=\"M8.7 13.3l6.6 3.4\" />", "pencil": "<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M13.5 6.5l4 4\" />", "folder": "<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\" />", "photo-up": "<path d=\"M15 8h.01\" /><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l3.5 3.5\" /><path d=\"M14 14l1 -1c.679 -.653 1.473 -.829 2.214 -.526\" /><path d=\"M19 22v-6\" /><path d=\"M22 19l-3 -3l-3 3\" />", "voice-bars": "<path d=\"M4 10v4\" /><path d=\"M8 6v12\" /><path d=\"M12 3v18\" /><path d=\"M16 7v10\" /><path d=\"M20 10v4\" />", "microphone-off": "<path d=\"M3 3l18 18\" /><path d=\"M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1\" /><path d=\"M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />", "message-circle": "<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\" />", "clock": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 7v5l3 3\" />", "filter": "<path d=\"M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227\" />", "trash": "<path d=\"M4 7l16 0\" /><path d=\"M10 11l0 6\" /><path d=\"M14 11l0 6\" /><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" />", "school": "<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\" /><path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\" />", "moon": "<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />", "user": "<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\" /><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\" />", "adjustments": "<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M6 4v4\" /><path d=\"M6 12v8\" /><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M12 4v10\" /><path d=\"M12 18v2\" /><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M18 4v1\" /><path d=\"M18 9v11\" />", "shield-lock": "<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12l0 2.5\" />", "sun": "<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />", "device-desktop": "<path d=\"M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10\" /><path d=\"M7 20h10\" /><path d=\"M9 16v4\" /><path d=\"M15 16v4\" />", "folder-open": "<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\" />", "history": "<path d=\"M12 8l0 4l2 2\" /><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />", "books": "<path d=\"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M5 8h4\" /><path d=\"M9 16h4\" /><path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z\" /><path d=\"M14 9l4 -1\" /><path d=\"M16 16l3.923 -.98\" />", "brand-youtube": "<path d=\"M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8z\" /><path d=\"M10 9l5 3l-5 3z\" />", "bulb": "<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" /><path d=\"M9.7 17l4.6 0\" />", "copy": "<path d=\"M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z\" /><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\" />", "search": "<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" />", "layout-sidebar-right": "<path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M15 4l0 16\" />", "zoom-in": "<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M10 7l0 6\" /><path d=\"M21 21l-6 -6\" />", "zoom-out": "<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M21 21l-6 -6\" />", "sun-moon": "<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\" /><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\" /><path d=\"M3 12h1\" /><path d=\"M12 3v1\" /><path d=\"M5.6 5.6l.7 .7\" /><path d=\"M3 21l18 -18\" />", "cards": "<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />", "list-check": "<path d=\"M3.5 5.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 11.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 17.5l1.5 1.5l2.5 -2.5\" /><path d=\"M11 6l9 0\" /><path d=\"M11 12l9 0\" /><path d=\"M11 18l9 0\" />", "forms": "<path d=\"M12 3a3 3 0 0 0 -3 3v12a3 3 0 0 0 3 3\" /><path d=\"M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3\" /><path d=\"M13 7h7a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-7\" /><path d=\"M5 7h-1a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1h1\" /><path d=\"M17 12h.01\" /><path d=\"M13 12h.01\" />", "notes": "<path d=\"M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z\" /><path d=\"M9 7l6 0\" /><path d=\"M9 11l6 0\" /><path d=\"M9 15l4 0\" />", "microphone-2": "<path d=\"M15 12.9a5 5 0 1 0 -3.902 -3.9\" /><path d=\"M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z\" />", "volume": "<path d=\"M15 8a5 5 0 0 1 0 8\" /><path d=\"M17.7 5a9 9 0 0 1 0 14\" /><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\" />", "headset": "<path d=\"M4 14v-3a8 8 0 1 1 16 0v3\" /><path d=\"M18 19c0 1.657 -2.686 3 -6 3\" /><path d=\"M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" /><path d=\"M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" />", "math-symbols": "<path d=\"M3 12l18 0\" /><path d=\"M12 3l0 18\" /><path d=\"M16.5 4.5l3 3\" /><path d=\"M19.5 4.5l-3 3\" /><path d=\"M6 4l0 4\" /><path d=\"M4 6l4 0\" /><path d=\"M18 16l.01 0\" /><path d=\"M18 20l.01 0\" /><path d=\"M4 18l4 0\" />", "clock-play": "<path d=\"M12 7v5l2 2\" /><path d=\"M17 22l5 -3l-5 -3z\" /><path d=\"M13.017 20.943a9 9 0 1 1 7.831 -7.292\" />", "broadcast": "<path d=\"M18.364 19.364a9 9 0 1 0 -12.728 0\" /><path d=\"M15.536 16.536a5 5 0 1 0 -7.072 0\" /><path d=\"M12 13m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />", "login-2": "<path d=\"M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2\" /><path d=\"M3 12h13l-3 -3\" /><path d=\"M13 15l3 -3\" />", "users-group": "<path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\" /><path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M17 10h2a2 2 0 0 1 2 2v1\" /><path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\" />", "swords": "<path d=\"M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11z\" /><path d=\"M5 13l6 6\" /><path d=\"M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365\" /><path d=\"M10 5.5l-2 -2.5h-5v5l3 2.5\" />", "trophy": "<path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" /><path d=\"M7 4l10 0\" /><path d=\"M17 4v8a5 5 0 0 1 -10 0v-8\" /><path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />", "compass": "<path d=\"M8 16l2 -6l6 -2l-2 6l-6 2\" /><path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 3l0 2\" /><path d=\"M12 19l0 2\" /><path d=\"M3 12l2 0\" /><path d=\"M19 12l2 0\" />", "credit-card": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /><path d=\"M3 10l18 0\" /><path d=\"M7 15l.01 0\" /><path d=\"M11 15l2 0\" />", "settings": "<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\" /><path d=\"M9 12h12l-3 -3\" /><path d=\"M18 15l3 -3\" />", "keyboard": "<path d=\"M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z\" /><path d=\"M6 10l0 .01\" /><path d=\"M10 10l0 .01\" /><path d=\"M14 10l0 .01\" /><path d=\"M18 10l0 .01\" /><path d=\"M6 14l0 .01\" /><path d=\"M18 14l0 .01\" /><path d=\"M10 14l4 .01\" />", "message-2": "<path d=\"M8 9h8\" /><path d=\"M8 13h6\" /><path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3z\" />", "chevron-left": "<path d=\"M15 6l-6 6l6 6\" />", "chevron-right": "<path d=\"M9 6l6 6l-6 6\" />", "x": "<path d=\"M18 6l-12 12\" /><path d=\"M6 6l12 12\" />", "plus": "<path d=\"M12 5l0 14\" /><path d=\"M5 12l14 0\" />", "minus": "<path d=\"M5 12l14 0\" />", "file-type-pdf": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M17 18h2\" /><path d=\"M20 15h-3v6\" /><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" />", "file-type-ppt": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M11 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M16.5 15h3\" /><path d=\"M18 15v6\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" />", "file-type-docx": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M2 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" /><path d=\"M17 16.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\" /><path d=\"M9.5 15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -3 0v-3a1.5 1.5 0 0 1 1.5 -1.5z\" /><path d=\"M19.5 15l3 6\" /><path d=\"M19.5 21l3 -6\" />", "file-text": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /><path d=\"M9 9l1 0\" /><path d=\"M9 13l6 0\" /><path d=\"M9 17l6 0\" />", "player-pause": "<path d=\"M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" />", "player-play": "<path d=\"M7 4v16l13 -8z\" />", "check": "<path d=\"M5 12l5 5l10 -10\" />", "arrow-back-up": "<path d=\"M9 14l-4 -4l4 -4\" /><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\" />", "send": "<path d=\"M10 14l11 -11\" /><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" />", "user-circle": "<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\" />", "arrow-autofit-width": "<path d=\"M4 12v-6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6\" /><path d=\"M10 18h-7\" /><path d=\"M21 18h-7\" /><path d=\"M6 15l-3 3l3 3\" /><path d=\"M18 15l3 3l-3 3\" />", "arrow-autofit-height": "<path d=\"M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6\" /><path d=\"M18 14v7\" /><path d=\"M18 3v7\" /><path d=\"M15 18l3 3l3 -3\" /><path d=\"M15 6l3 -3l3 3\" />", "menu-2": "<path d=\"M4 6l16 0\" /><path d=\"M4 12l16 0\" /><path d=\"M4 18l16 0\" />", "dots": "<path d=\"M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />", "highlight": "<path d=\"M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M12.5 5.5l4 4\" /><path d=\"M4.5 13.5l4 4\" /><path d=\"M21 15v4h-8l4 -4z\" />", "list": "<path d=\"M9 6l11 0\" /><path d=\"M9 12l11 0\" /><path d=\"M9 18l11 0\" /><path d=\"M5 6l0 .01\" /><path d=\"M5 12l0 .01\" /><path d=\"M5 18l0 .01\" />", "rotate-clockwise": "<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\" />", "chevron-up": "<path d=\"M6 15l6 -6l6 6\" />", "chevron-down": "<path d=\"M6 9l6 6l6 -6\" />", "eraser": "<path d=\"M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3\" /><path d=\"M18 13.3l-6.3 -6.3\" />", "sparkles": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\" />", "player-track-prev": "<path d=\"M21 5v14l-8 -7z\" /><path d=\"M10 5v14l-8 -7z\" />", "player-track-next": "<path d=\"M3 5v14l8 -7z\" /><path d=\"M14 5v14l8 -7z\" />", "bold": "<path d=\"M7 5h6a3.5 3.5 0 0 1 0 7h-6z\" /><path d=\"M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7\" />", "italic": "<path d=\"M11 5l6 0\" /><path d=\"M7 19l6 0\" /><path d=\"M14 5l-4 14\" />", "underline": "<path d=\"M7 5v5a5 5 0 0 0 10 0v-5\" /><path d=\"M5 19h14\" />", "heading": "<path d=\"M7 12h10\" /><path d=\"M7 5v14\" /><path d=\"M17 5v14\" /><path d=\"M15 19h4\" /><path d=\"M15 5h4\" /><path d=\"M5 19h4\" /><path d=\"M5 5h4\" />", "list-numbers": "<path d=\"M11 6h9\" /><path d=\"M11 12h9\" /><path d=\"M12 18h8\" /><path d=\"M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4\" /><path d=\"M6 10v-6l-2 2\" />", "arrows-diagonal": "<path d=\"M16 4l4 0l0 4\" /><path d=\"M14 10l6 -6\" /><path d=\"M8 20l-4 0l0 -4\" /><path d=\"M4 20l6 -6\" />", "arrows-diagonal-minimize-2": "<path d=\"M18 10h-4v-4\" /><path d=\"M20 4l-6 6\" /><path d=\"M6 14h4v4\" /><path d=\"M10 14l-6 6\" />", "book": "<path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" />", "refresh": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />", "microphone": "<path d=\"M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z\" /><path d=\"M5 10a7 7 0 0 0 14 0\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />", "wifi-off": "<path d=\"M3 3l18 18\"/><path d=\"M8.5 16.5a5 5 0 0 1 7 0\"/><path d=\"M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-3-2\"/><path d=\"M12 20h.01\"/>", "alert": "<path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/><path d=\"M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z\"/>", "file-x": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"m10 12 4 4m0-4-4 4\"/>"};
+const ICONS={"player-stop":"<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" />","photo":"<path d=\"M15 8h.01\" /><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\" /><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\" />","layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M8.7 10.7l6.6 -3.4\" /><path d=\"M8.7 13.3l6.6 3.4\" />","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M13.5 6.5l4 4\" />","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\" />","photo-up":"<path d=\"M15 8h.01\" /><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l3.5 3.5\" /><path d=\"M14 14l1 -1c.679 -.653 1.473 -.829 2.214 -.526\" /><path d=\"M19 22v-6\" /><path d=\"M22 19l-3 -3l-3 3\" />","voice-bars":"<path d=\"M4 10v4\" /><path d=\"M8 6v12\" /><path d=\"M12 3v18\" /><path d=\"M16 7v10\" /><path d=\"M20 10v4\" />","microphone-off":"<path d=\"M3 3l18 18\" /><path d=\"M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1\" /><path d=\"M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />","message-circle":"<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\" />","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 7v5l3 3\" />","filter":"<path d=\"M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227\" />","trash":"<path d=\"M4 7l16 0\" /><path d=\"M10 11l0 6\" /><path d=\"M14 11l0 6\" /><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" />","school":"<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\" /><path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\" />","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />","user":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\" /><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\" />","adjustments":"<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M6 4v4\" /><path d=\"M6 12v8\" /><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M12 4v10\" /><path d=\"M12 18v2\" /><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M18 4v1\" /><path d=\"M18 9v11\" />","shield-lock":"<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12l0 2.5\" />","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","device-desktop":"<path d=\"M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10\" /><path d=\"M7 20h10\" /><path d=\"M9 16v4\" /><path d=\"M15 16v4\" />","folder-open":"<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\" />","history":"<path d=\"M12 8l0 4l2 2\" /><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />","books":"<path d=\"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M5 8h4\" /><path d=\"M9 16h4\" /><path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z\" /><path d=\"M14 9l4 -1\" /><path d=\"M16 16l3.923 -.98\" />","brand-youtube":"<path d=\"M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8z\" /><path d=\"M10 9l5 3l-5 3z\" />","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" /><path d=\"M9.7 17l4.6 0\" />","copy":"<path d=\"M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z\" /><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\" />","search":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" />","layout-sidebar-right":"<path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M15 4l0 16\" />","zoom-in":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M10 7l0 6\" /><path d=\"M21 21l-6 -6\" />","zoom-out":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M21 21l-6 -6\" />","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\" /><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\" /><path d=\"M3 12h1\" /><path d=\"M12 3v1\" /><path d=\"M5.6 5.6l.7 .7\" /><path d=\"M3 21l18 -18\" />","cards":"<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />","list-check":"<path d=\"M3.5 5.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 11.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 17.5l1.5 1.5l2.5 -2.5\" /><path d=\"M11 6l9 0\" /><path d=\"M11 12l9 0\" /><path d=\"M11 18l9 0\" />","forms":"<path d=\"M12 3a3 3 0 0 0 -3 3v12a3 3 0 0 0 3 3\" /><path d=\"M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3\" /><path d=\"M13 7h7a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-7\" /><path d=\"M5 7h-1a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1h1\" /><path d=\"M17 12h.01\" /><path d=\"M13 12h.01\" />","notes":"<path d=\"M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z\" /><path d=\"M9 7l6 0\" /><path d=\"M9 11l6 0\" /><path d=\"M9 15l4 0\" />","microphone-2":"<path d=\"M15 12.9a5 5 0 1 0 -3.902 -3.9\" /><path d=\"M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z\" />","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\" /><path d=\"M17.7 5a9 9 0 0 1 0 14\" /><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\" />","headset":"<path d=\"M4 14v-3a8 8 0 1 1 16 0v3\" /><path d=\"M18 19c0 1.657 -2.686 3 -6 3\" /><path d=\"M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" /><path d=\"M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" />","math-symbols":"<path d=\"M3 12l18 0\" /><path d=\"M12 3l0 18\" /><path d=\"M16.5 4.5l3 3\" /><path d=\"M19.5 4.5l-3 3\" /><path d=\"M6 4l0 4\" /><path d=\"M4 6l4 0\" /><path d=\"M18 16l.01 0\" /><path d=\"M18 20l.01 0\" /><path d=\"M4 18l4 0\" />","clock-play":"<path d=\"M12 7v5l2 2\" /><path d=\"M17 22l5 -3l-5 -3z\" /><path d=\"M13.017 20.943a9 9 0 1 1 7.831 -7.292\" />","broadcast":"<path d=\"M18.364 19.364a9 9 0 1 0 -12.728 0\" /><path d=\"M15.536 16.536a5 5 0 1 0 -7.072 0\" /><path d=\"M12 13m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","login-2":"<path d=\"M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2\" /><path d=\"M3 12h13l-3 -3\" /><path d=\"M13 15l3 -3\" />","users-group":"<path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\" /><path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M17 10h2a2 2 0 0 1 2 2v1\" /><path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\" />","swords":"<path d=\"M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11z\" /><path d=\"M5 13l6 6\" /><path d=\"M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365\" /><path d=\"M10 5.5l-2 -2.5h-5v5l3 2.5\" />","trophy":"<path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" /><path d=\"M7 4l10 0\" /><path d=\"M17 4v8a5 5 0 0 1 -10 0v-8\" /><path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />","compass":"<path d=\"M8 16l2 -6l6 -2l-2 6l-6 2\" /><path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 3l0 2\" /><path d=\"M12 19l0 2\" /><path d=\"M3 12l2 0\" /><path d=\"M19 12l2 0\" />","credit-card":"<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /><path d=\"M3 10l18 0\" /><path d=\"M7 15l.01 0\" /><path d=\"M11 15l2 0\" />","settings":"<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />","logout":"<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\" /><path d=\"M9 12h12l-3 -3\" /><path d=\"M18 15l3 -3\" />","keyboard":"<path d=\"M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z\" /><path d=\"M6 10l0 .01\" /><path d=\"M10 10l0 .01\" /><path d=\"M14 10l0 .01\" /><path d=\"M18 10l0 .01\" /><path d=\"M6 14l0 .01\" /><path d=\"M18 14l0 .01\" /><path d=\"M10 14l4 .01\" />","message-2":"<path d=\"M8 9h8\" /><path d=\"M8 13h6\" /><path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3z\" />","chevron-left":"<path d=\"M15 6l-6 6l6 6\" />","chevron-right":"<path d=\"M9 6l6 6l-6 6\" />","x":"<path d=\"M18 6l-12 12\" /><path d=\"M6 6l12 12\" />","plus":"<path d=\"M12 5l0 14\" /><path d=\"M5 12l14 0\" />","minus":"<path d=\"M5 12l14 0\" />","file-type-pdf":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M17 18h2\" /><path d=\"M20 15h-3v6\" /><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" />","file-type-ppt":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M11 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M16.5 15h3\" /><path d=\"M18 15v6\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" />","file-type-docx":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M2 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" /><path d=\"M17 16.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\" /><path d=\"M9.5 15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -3 0v-3a1.5 1.5 0 0 1 1.5 -1.5z\" /><path d=\"M19.5 15l3 6\" /><path d=\"M19.5 21l3 -6\" />","file-text":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /><path d=\"M9 9l1 0\" /><path d=\"M9 13l6 0\" /><path d=\"M9 17l6 0\" />","player-pause":"<path d=\"M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" />","player-play":"<path d=\"M7 4v16l13 -8z\" />","check":"<path d=\"M5 12l5 5l10 -10\" />","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\" /><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\" />","send":"<path d=\"M10 14l11 -11\" /><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" />","user-circle":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\" />","arrow-autofit-width":"<path d=\"M4 12v-6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6\" /><path d=\"M10 18h-7\" /><path d=\"M21 18h-7\" /><path d=\"M6 15l-3 3l3 3\" /><path d=\"M18 15l3 3l-3 3\" />","arrow-autofit-height":"<path d=\"M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6\" /><path d=\"M18 14v7\" /><path d=\"M18 3v7\" /><path d=\"M15 18l3 3l3 -3\" /><path d=\"M15 6l3 -3l3 3\" />","menu-2":"<path d=\"M4 6l16 0\" /><path d=\"M4 12l16 0\" /><path d=\"M4 18l16 0\" />","dots":"<path d=\"M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","highlight":"<path d=\"M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M12.5 5.5l4 4\" /><path d=\"M4.5 13.5l4 4\" /><path d=\"M21 15v4h-8l4 -4z\" />","list":"<path d=\"M9 6l11 0\" /><path d=\"M9 12l11 0\" /><path d=\"M9 18l11 0\" /><path d=\"M5 6l0 .01\" /><path d=\"M5 12l0 .01\" /><path d=\"M5 18l0 .01\" />","rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\" />","chevron-up":"<path d=\"M6 15l6 -6l6 6\" />","chevron-down":"<path d=\"M6 9l6 6l6 -6\" />","eraser":"<path d=\"M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3\" /><path d=\"M18 13.3l-6.3 -6.3\" />","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\" />","player-track-prev":"<path d=\"M21 5v14l-8 -7z\" /><path d=\"M10 5v14l-8 -7z\" />","player-track-next":"<path d=\"M3 5v14l8 -7z\" /><path d=\"M14 5v14l8 -7z\" />","bold":"<path d=\"M7 5h6a3.5 3.5 0 0 1 0 7h-6z\" /><path d=\"M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7\" />","italic":"<path d=\"M11 5l6 0\" /><path d=\"M7 19l6 0\" /><path d=\"M14 5l-4 14\" />","underline":"<path d=\"M7 5v5a5 5 0 0 0 10 0v-5\" /><path d=\"M5 19h14\" />","heading":"<path d=\"M7 12h10\" /><path d=\"M7 5v14\" /><path d=\"M17 5v14\" /><path d=\"M15 19h4\" /><path d=\"M15 5h4\" /><path d=\"M5 19h4\" /><path d=\"M5 5h4\" />","list-numbers":"<path d=\"M11 6h9\" /><path d=\"M11 12h9\" /><path d=\"M12 18h8\" /><path d=\"M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4\" /><path d=\"M6 10v-6l-2 2\" />","arrows-diagonal":"<path d=\"M16 4l4 0l0 4\" /><path d=\"M14 10l6 -6\" /><path d=\"M8 20l-4 0l0 -4\" /><path d=\"M4 20l6 -6\" />","arrows-diagonal-minimize-2":"<path d=\"M18 10h-4v-4\" /><path d=\"M20 4l-6 6\" /><path d=\"M6 14h4v4\" /><path d=\"M10 14l-6 6\" />","book":"<path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" />","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />","microphone":"<path d=\"M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z\" /><path d=\"M5 10a7 7 0 0 0 14 0\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />","wifi-off":"<path d=\"M3 3l18 18\"/><path d=\"M8.5 16.5a5 5 0 0 1 7 0\"/><path d=\"M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-3-2\"/><path d=\"M12 20h.01\"/>","alert":"<path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/><path d=\"M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z\"/>","file-x":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"m10 12 4 4m0-4-4 4\"/>","home":"<path d=\"M5 12H3l9-9 9 9h-2\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/><path d=\"M10 21v-6h4v6\"/>","help":"<path d=\"M9 8a3 3 0 1 1 4 3c-1 .5-1 1-1 2\"/><path d=\"M12 17h.01\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","pin":"<path d=\"M9 4h6l-1 6 3 3v2H7v-2l3-3z\"/><path d=\"M12 15v5\"/>"};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const S={screen:'doc',panel:'chat',topics:null,tier:null,chat:true,zoom:1,fit:'width',page:0,theme:'dark',name:'',doc:null};
 let prefs={theme:null};try{Object.assign(prefs,JSON.parse(localStorage.getItem('mt-prefs'))||{});}catch(_){}
@@ -1035,6 +1031,10 @@ function render(){
   applyTheme();
   const d=S.doc,v=$('view');
   document.title=d?S.name+' — Motown AI':'Motown AI';
+  $('hCtx').hidden=true;
+  const home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
+  v.classList.toggle('home',home);
+  if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;$('tabs').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
   const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
   if(d?.virtual&&S.screen==='doc')S.screen='cards';
   if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
@@ -1156,27 +1156,31 @@ function build(box){
 }
 const pageCount=()=>S.doc?S.doc.pages:0;
 
-/* Recent files are copies kept on this computer: a web page can't reopen a file by its path */
-const KEEP=8,BIG=60*1024*1024;
+/* Recent files are copies kept on this computer: a web page can't reopen a file by its path.
+   A very large one is remembered by name only, and is chosen again to open it. */
+const KEEP=30,BIG=60*1024*1024;
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('motown-reader',1);r.onupgradeneeded=()=>r.result.createObjectStore('recent',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('recent',mode),r=fn(t.objectStore('recent'));t.oncomplete=()=>{d.close();ok(r?.result);};t.onerror=t.onabort=()=>{d.close();no(t.error);};});};
 const recent=async()=>{try{return (await tx('readonly',s=>s.getAll())).sort((a,b)=>b.at-a.at);}catch(_){return [];}};
-async function remember(f){
-  if(f.size>BIG)return;
-  try{await tx('readwrite',s=>{s.put({id:f.name+':'+f.size,name:f.name,at:Date.now(),file:f});});
-    for(const old of (await recent()).slice(KEEP))await tx('readwrite',s=>{s.delete(old.id);});}catch(_){}
+async function thumbOf(doc){
+  try{
+    const c=document.createElement('canvas');
+    if(doc.pdf){const p=await doc.pdf.getPage(1),v=p.getViewport({scale:1}),vp=p.getViewport({scale:240/v.width});c.width=240;c.height=Math.min(vp.height,200);await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;}
+    else if(doc.img){const i=new Image();i.src=doc.img;await i.decode();c.width=240;c.height=Math.min(200,Math.round(240*i.height/i.width));c.getContext('2d').drawImage(i,0,0,240,240*i.height/i.width);}
+    else return '';
+    return c.toDataURL('image/jpeg',.7);
+  }catch(_){return '';}
 }
-const reopen=x=>load(new File([x.file],x.name));
+async function remember(f,doc){
+  const id=f.name+':'+f.size,big=f.size>BIG,thumb=await thumbOf(doc);
+  try{await tx('readwrite',s=>{s.put({id,name:f.name,at:Date.now(),thumb,...(big?{big:true}:{file:f})});});
+    const pinned=pins();for(const old of (await recent()).filter(x=>!pinned.has('f:'+x.id)).slice(KEEP))await tx('readwrite',s=>{s.delete(old.id);});}catch(_){}
+  if(S.screen==='home')drawHome();
+}
+const reopen=x=>{if(x.file)return load(new File([x.file],x.name));toast('Choose the file again to open it');openFile();};
 const when=at=>{const day=t=>new Date(t).setHours(0,0,0,0),n=Math.round((day(Date.now())-day(at))/864e5);return n<1?'Today':n===1?'Yesterday':new Date(at).toLocaleDateString(undefined,{day:'numeric',month:'short'});};
 const fileIcon=n=>/\.(png|jpe?g|webp)$/i.test(n)?'photo':'file-text';
-async function start(){
-  const list=await recent();if(S.doc)return;
-  const v=$('view');
-  v.innerHTML=`<div class="start"><div class="stDrop">${icon('folder-open')}<h1>Open a file</h1><p>Drop it here, or choose one. PDF, image or text.</p><button type="button" class="stOpen">Choose file <kbd>Ctrl O</kbd></button></div>${list.length?`<section class="stRecent"><h2>Recent</h2><ul>${list.map((x,i)=>`<li><button type="button" class="stFile" data-i="${i}">${icon(fileIcon(x.name))}<b title="${esc(x.name)}">${esc(x.name)}</b><small>${when(x.at)}</small></button><button type="button" class="stGone" data-gone="${i}" aria-label="Remove ${esc(x.name)} from recent" title="Remove from recent">${icon('x')}</button></li>`).join('')}</ul></section>`:''}</div>`;
-  v.querySelector('.stOpen').onclick=openFile;
-  v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>reopen(list[b.dataset.i]));
-  v.querySelectorAll('[data-gone]').forEach(b=>b.onclick=async()=>{try{await tx('readwrite',s=>{s.delete(list[b.dataset.gone].id);});}catch(_){}start();});
-}
+async function start(){drawHome();}
 async function openRecent(){
   const list=await recent();
   if(!list.length)return dialog('Open recent','<p>Files you open will show here.</p>');
@@ -1208,6 +1212,7 @@ function toggleToc(){if(!S.doc)return;$('toc').classList.toggle('now',byKey);toc
 function zoom(d){if(!S.doc||S.screen!=='doc')return;S.zoom=Math.min(3,Math.max(.5,Math.round((S.zoom+d)*10)/10));render();}
 function turn(d){if(!S.doc||S.screen!=='doc')return;S.page=Math.min(pageCount()-1,Math.max(0,S.page+d));jump(S.page);status();markToc();}
 const openFile=()=>$('file').click();
+const goHome=(at='home')=>{Object.assign(H,{at,tab:at==='lib'?'study':'recent',folder:'',q:'',naming:null});S.screen='home';render();if(at==='lib')refreshLibrary();};
 
 const broken=()=>{shut();gate('file');};
 async function load(f){
@@ -1223,13 +1228,13 @@ async function load(f){
   if(mine!==loading)return;
   if(S.doc?.img)URL.revokeObjectURL(S.doc.img);
   S.doc?.pdf?.destroy();
-  remember(f);shut();closeGate();endVoice();doc.id=Date.now();doc.key=f.name+':'+f.size;doc.file=f;S.doc=doc;S.name=f.name;S.zoom=(prefs.zoom||100)/100;S.fit=prefs.fit||'width';S.page=prefs.resume===false?0:Math.min(places()[doc.key]||0,(doc.pages||1)-1);S.screen='doc';S.qzKeep=null;shownGuide=null;fillSets();render();
+  shut();closeGate();endVoice();doc.id=Date.now();doc.key=f.name+':'+f.size;doc.file=f;S.doc=doc;remember(f,doc);S.name=f.name;S.zoom=(prefs.zoom||100)/100;S.fit=prefs.fit||'width';S.page=prefs.resume===false?0:Math.min(places()[doc.key]||0,(doc.pages||1)-1);S.screen='doc';S.qzKeep=null;shownGuide=null;fillSets();render();
 }
 
 const later=name=>()=>dialog(name,'<p>This part is not built yet.</p>');
 /* [label, shortcut, action]; no action = a later batch */
 const MENUS={
- File:[['Open file…','Ctrl+O',openFile],['Open recent','',openRecent],['Your library','Ctrl+L',()=>library()],['Add YouTube link…',''],['Start from a topic…',''],['Settings','Ctrl+,',()=>settings()]],
+ File:[['Home','',()=>goHome()],['Open file…','Ctrl+O',openFile],['Open recent','',openRecent],['Your library','Ctrl+L',()=>goHome('lib')],['Add YouTube link…',''],['Start from a topic…',''],['Settings','Ctrl+,',()=>settings()]],
  Edit:[['Copy','Ctrl+C',()=>{const t=String(getSelection());if(!t)return toast('Select some text first');navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Could not copy'));}],['Find in file…','Ctrl+F',()=>openFind()]],
  View:[['Show or hide chat','Ctrl+J',()=>toggleChat()],['Zoom in','Ctrl+=',()=>zoom(.1)],['Zoom out','Ctrl+-',()=>zoom(-.1)],['Contents','',()=>toggleToc()],['Rotate pages','',()=>rotate()],['Light or dark theme','',toggleTheme],['Focus timer in the menu bar','',()=>window.focusTimer.toggleChip()]],
  Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Read aloud',''],['Voice tutor','',()=>startVoice()],['Solve a problem','',()=>openSolve()]],
@@ -1238,7 +1243,7 @@ const MENUS={
  Me:[['Profile','',()=>settings('account')],['Plan and credits','',()=>settings('plan')],['Settings','Ctrl+,',()=>settings()],['Sign out','',()=>signOut()]],
  Help:[['Keyboard shortcuts','',()=>settings('shortcuts')],['Send feedback…','']]
 };
-const MENUICON={"Profile": "user", "Focus timer in the menu bar": "clock-play", "Study guide": "file-text", "Contents": "list", "Rotate pages": "rotate-clockwise", "Open file…": "folder-open", "Open recent": "history", "Your library": "books", "Add YouTube link…": "brand-youtube", "Start from a topic…": "bulb", "Copy": "copy", "Find in file…": "search", "Show or hide chat": "layout-sidebar-right", "Zoom in": "zoom-in", "Zoom out": "zoom-out", "Light or dark theme": "sun-moon", "Flashcards…": "cards", "Quiz…": "list-check", "Fill-ins…": "forms", "Study notes": "notes", "Read aloud": "volume", "Voice tutor": "voice-bars", "Solve a problem": "math-symbols", "Pomodoro timer": "clock-play", "Host a live quiz…": "broadcast", "Join with a code…": "login-2", "Groups": "users-group", "Challenges": "swords", "Leaderboard": "trophy", "Discover": "compass", "Plan and credits": "credit-card", "Settings": "settings", "Sign out": "logout", "Keyboard shortcuts": "keyboard", "Send feedback…": "message-2"};
+const MENUICON={"Home": "home", "Profile": "user", "Focus timer in the menu bar": "clock-play", "Study guide": "file-text", "Contents": "list", "Rotate pages": "rotate-clockwise", "Open file…": "folder-open", "Open recent": "history", "Your library": "books", "Add YouTube link…": "brand-youtube", "Start from a topic…": "bulb", "Copy": "copy", "Find in file…": "search", "Show or hide chat": "layout-sidebar-right", "Zoom in": "zoom-in", "Zoom out": "zoom-out", "Light or dark theme": "sun-moon", "Flashcards…": "cards", "Quiz…": "list-check", "Fill-ins…": "forms", "Study notes": "notes", "Read aloud": "volume", "Voice tutor": "voice-bars", "Solve a problem": "math-symbols", "Pomodoro timer": "clock-play", "Host a live quiz…": "broadcast", "Join with a code…": "login-2", "Groups": "users-group", "Challenges": "swords", "Leaderboard": "trophy", "Discover": "compass", "Plan and credits": "credit-card", "Settings": "settings", "Sign out": "logout", "Keyboard shortcuts": "keyboard", "Send feedback…": "message-2"};
 const MENUKEY={'Open file…':'open','Your library':'library','Find in file…':'find','Show or hide chat':'chat','Zoom in':'zoomIn','Zoom out':'zoomOut','Contents':'contents','Rotate pages':'rotate','Light or dark theme':'theme','Flashcards…':'cards','Quiz…':'quiz','Fill-ins…':'fill','Study guide':'guide','Solve a problem':'solve','Voice tutor':'voice','Settings':'settings'};
 const GROUP_END=new Set(['Your library','Study guide','Solve a problem…','Settings']);
 let open=null;
@@ -1277,7 +1282,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!$('pop').hidden)return hidePop();if(!$('findbox').hidden)return closeFind();if(open){const t=document.querySelector(`[data-menu=${open}]`);menu(null);t.focus();}else shut();return;}
   if(isOpen())return;
   if(e.ctrlKey||e.metaKey||e.altKey||/^F\d+$/.test(e.key)){
-    const RUN={open:openFile,library,find:openFind,settings:()=>settings(),chat:toggleChat,contents:toggleToc,zoomIn:()=>zoom(.1),zoomOut:()=>zoom(-.1),zoomReset:()=>{S.zoom=1;render();},rotate,theme:toggleTheme,
+    const RUN={open:openFile,library:()=>goHome('lib'),find:openFind,settings:()=>settings(),chat:toggleChat,contents:toggleToc,zoomIn:()=>zoom(.1),zoomOut:()=>zoom(-.1),zoomReset:()=>{S.zoom=1;render();},rotate,theme:toggleTheme,
       cards:()=>startTool('cards'),quiz:()=>startTool('quiz'),fill:()=>startTool('fill'),guide:openNotes,solve:()=>openSolve(),voice:()=>startVoice()};
     const id=actionFor(e,false);
     if(id){e.preventDefault();RUN[id]();}
@@ -2250,7 +2255,6 @@ $('view').addEventListener('dragleave',e=>{if(!$('view').contains(e.relatedTarge
 
 /* the library: the design's window, filled from the person's library on motownai.com */
 let PACKS=[],FOLDERS=[];
-const LB={q:'',folder:'All',quiz:false,sort:'Recent',list:false,menu:null,step:null,renaming:null,naming:null,fmenu:null,state:''};
 /* the website has no list of packs as data, so the cards are read off the dashboard page */
 async function loadLibrary(){
   const res=await fetch('/dashboard',{headers:{'X-Requested-With':'XMLHttpRequest'}});
@@ -2265,98 +2269,195 @@ async function loadLibrary(){
   FOLDERS=(Array.isArray(folders)?Object.values(folders).filter(f=>f&&f.id):[]).map(f=>({id:f.id,name:f.name}));
   PACKS=[...seen.values(),...quizzes.packs.map(q=>({id:q.id,t:q.title||'Quiz',i:'list-check',f:q.folder_id||null,pct:0,note:(q.question_count||0)+' questions',quiz:true}))];
 }
-async function library(){
-  Object.assign(LB,{q:'',menu:null,step:null,renaming:null,naming:null,fmenu:null,state:'Loading your library…'});
-  dialog('Your library','',null,null,'lib');
-  $('dlg').innerHTML=`<header class="lbHead"><h2>Your library</h2><button type="button" id="lbNew">${icon('plus')}New pack</button><button type="button" class="lbIcon" id="no" aria-label="Close">${icon('x')}</button></header>
-    <div class="lbTop"><div class="lbSearch">${icon('search')}<input type="search" id="lbQ" placeholder="Search your packs" aria-label="Search your packs" autocomplete="off"></div><div class="lbSeg" role="group" aria-label="Kind"><button type="button" data-kind="">Study packs</button><button type="button" data-kind="1">Quiz packs</button></div></div>
-    <div class="lbTools"><div class="lbFolders" role="group" aria-label="Folders"></div><span class="lbFMore"></span>
-      <select id="lbSort" aria-label="Sort by">${['Recent','Name','Progress'].map(x=>`<option${x===LB.sort?' selected':''}>${x}</option>`).join('')}</select>
-      <button type="button" class="lbIcon" id="lbView"></button></div>
-    <div class="lbBody"></div>`;
-  $('no').onclick=shut;$('lbNew').onclick=()=>{shut();openFile();};
-  $('lbQ').oninput=e=>{LB.q=e.target.value;LB.menu=null;lbDraw();};
-  $('lbSort').onchange=e=>{LB.sort=e.target.value;lbDraw();};
-  $('lbView').onclick=()=>{LB.list=!LB.list;lbDraw();};
-  $('dlg').onclick=lbClick;
-  lbDraw();$('lbQ').focus();
-  try{await loadLibrary();LB.state='';}catch(e){if(e.message==='signin'){shut();return problem(e);}LB.state=e instanceof Stop?e.message:'Could not load your library.';}
-  if($('dlg').classList.contains('lib'))lbDraw();
+/* ---------- home and library ---------- */
+const H={at:'home',tab:'recent',folder:'',q:'',naming:null,state:'',files:[],seen:false};
+const stored=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+const pins=()=>new Set(stored('mt-pins',[]));
+const keyFor=x=>x.kind==='file'?'f:'+x.id:`p:${x.quiz?'quiz':'study'}:${x.id}`;
+const togglePin=x=>{const p=pins(),k=keyFor(x);p.delete(k)||p.add(k);keep('mt-pins',[...p]);};
+const folderKey=x=>FOLDERS.some(f=>f.id===x.f)?x.f:0;
+const fileRows=()=>H.files.map(x=>({kind:'file',id:x.id,name:x.name,at:x.at,big:x.big,thumb:x.thumb,rec:x}));
+const packRows=()=>{const opened=stored('mt-opened',{});return PACKS.map(p=>({kind:'pack',id:p.id,quiz:!!p.quiz,name:p.t,note:p.note,f:p.f,at:opened[`p:${p.quiz?'quiz':'study'}:${p.id}`]||0,pack:p}));};
+const signedOut=()=>meState==='out';
+const offLine=()=>!navigator.onLine;
+
+/* the last library read is kept, so it can be shown before the next one arrives */
+function libraryFromDisk(){if(PACKS.length)return;const l=stored('mt-lib',null);if(l){PACKS=l.packs;FOLDERS=l.folders;}}
+async function refreshLibrary(){
+  if(offLine()||signedOut()){H.state='';return drawHome();}
+  H.state=PACKS.length?'':'loading';drawHome();
+  try{await loadLibrary();H.state='';H.seen=true;keep('mt-lib',{packs:PACKS,folders:FOLDERS});}
+  catch(e){if(e.message==='signin'){meState='out';paintAcct();H.state='';}else H.state=PACKS.length?'':'error';}
+  drawHome();
 }
-function lbShown(){
-  const q=LB.q.trim().toLowerCase();
-  return PACKS.filter(x=>!!x.quiz===LB.quiz&&(LB.folder==='All'||x.f===LB.folder)&&(x.t+' '+folderName(x.f)).toLowerCase().includes(q))
-    .sort((a,b)=>LB.sort==='Name'?a.t.localeCompare(b.t):LB.sort==='Progress'?b.pct-a.pct:0);
+async function drawHome(){
+  if(S.screen!=='home'&&S.doc)return;
+  H.files=await recent();if(S.screen!=='home'&&S.doc)return;
+  const v=$('view');if(!v.classList.contains('home'))return;
+  libraryFromDisk();
+  if(!v.querySelector('.hRail'))buildHome(v);
+  const lib=H.at==='lib',out=signedOut(),off=offLine(),q=H.q.toLowerCase(),pinned=pins(),who=whoKept();
+  v.querySelectorAll('.hRail [data-at]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.at===H.at));
+  const back=v.querySelector('.hBack');back.hidden=!S.doc;if(S.doc)back.querySelector('span').textContent='Back to '+S.name;
+  const h=new Date().getHours();
+  v.querySelector('.hTitle h1').innerHTML=lib?(H.folder!==''?`<button class="hCrumb">Library</button>${icon('chevron-right')}<span>${H.folder?esc2(folderName(H.folder)):'Unsorted'}</span>`:'Library')
+    :`Good ${h<12?'morning':h<18?'afternoon':'evening'}${who?`<em>, ${esc2(who.name.split(' ')[0])}</em>`:''}`;
+  v.querySelector('.hNew').hidden=!lib||H.folder!==''||out||off||H.state!=='';
+  v.querySelector('.hStart').hidden=lib;
+  v.querySelectorAll('[data-go]').forEach(b=>b.disabled=b.dataset.go==='solve'&&(out||off));
+  v.querySelectorAll('[data-tab]').forEach(b=>{b.hidden=lib!==(b.dataset.tab==='study'||b.dataset.tab==='quiz');b.setAttribute('aria-selected',b.dataset.tab===H.tab);});
+  const packs=out?[]:packRows(),files=fileRows();
+  let rows;
+  if(H.tab==='recent')rows=[...files,...packs.filter(x=>x.at)].sort((a,b)=>b.at-a.at);
+  else if(H.tab==='pin')rows=[...files,...packs].filter(x=>pinned.has(keyFor(x))).sort((a,b)=>b.at-a.at);
+  else rows=packs.filter(x=>x.quiz===(H.tab==='quiz')&&(H.folder!==''?folderKey(x.pack)===H.folder:!!q));
+  rows=rows.filter(x=>x.name.toLowerCase().includes(q));
+  const inDir=id=>packs.filter(x=>x.quiz===(H.tab==='quiz')&&folderKey(x.pack)===id).length;
+  const dirs=lib&&H.folder===''&&!out&&!off&&!H.state?[...FOLDERS,...(inDir(0)?[{id:0,name:'Unsorted'}]:[])].filter(f=>f.name.toLowerCase().includes(q)):[];
+  const said=(i,t,p,btn='')=>`<div class="hEmpty">${icon(i)}<p><b>${t}</b></p><p>${p}</p>${btn}</div>`;
+  const list=v.querySelector('.hList'),typing=list.querySelector('.hName');
+  if(typing&&H.naming)H.naming.value=typing.value;
+  if(lib&&out)list.innerHTML=said('user','Sign in to see your library','Your study packs and folders are saved to your account.','<button data-go="signin">Sign in</button>');
+  else if(lib&&off)list.innerHTML=said('wifi-off','You’re offline','Your packs need the internet. Your files are on Home.');
+  else if(lib&&H.state==='loading')list.innerHTML=`<div class="hDirs" aria-busy="true" aria-label="Loading">${'<div class="hSkel"></div>'.repeat(4)}</div>`;
+  else if(lib&&H.state==='error')list.innerHTML=said('help','Couldn’t load your library','Try again in a moment.','<button data-go="retry">Try again</button>');
+  else if(!rows.length&&!dirs.length)list.innerHTML=q?said('search','Nothing matches','Try another word.'):H.tab==='pin'?said('pin','Nothing pinned','Pin a file or pack to keep it here.')
+    :H.tab==='recent'?said('folder-open','No files yet','Open a file, or drop one anywhere in this window.','<button data-go="open">Open a file</button>')
+    :H.folder!==''?said('folder','No packs here yet','Move a pack into this folder from its ⋯ menu.'):said('books','Nothing here yet','Study sets you make from a file are kept here.','<button data-go="open">Open a file</button>');
+  else list.innerHTML=(dirs.length?`<div class="hDirs">${dirs.map(f=>{const n=inDir(f.id);return `<div class="hDir" tabindex="0" data-dir="${f.id}" aria-label="${esc2(f.name)}, ${n} ${n===1?'pack':'packs'}"><span class="hBackLeaf"></span>${n?'<span class="hSheet"></span>':''}<span class="hFront">${H.naming?.dir===f.id?nameBox(f.name):`<b>${esc2(f.name)}</b>`}<small>${n} ${n===1?'pack':'packs'}</small></span>${f.id?`<button aria-label="More for ${esc2(f.name)}" data-more>${icon('dots')}</button>`:''}</div>`;}).join('')}</div>`:'')
+    +(rows.length?`<div class="hGrid">${rows.map(x=>hCard(x,pinned,off)).join('')}</div>`:'');
+  if(H.naming&&H.naming.dir===null&&!list.querySelector('.hName'))list.insertAdjacentHTML('afterbegin',`<div class="hDirs"><div class="hDir"><span class="hBackLeaf"></span><span class="hFront">${nameBox('')}<small>0 packs</small></span></div></div>`);
+  H.rows=rows;
+  const box=list.querySelector('.hName');
+  if(box){box.focus();box.select();box.onclick=e=>e.stopPropagation();box.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')named(box.value);if(e.key==='Escape')named(null);};box.onblur=()=>setTimeout(()=>{if(box.isConnected)named(box.value);},0);}
 }
-function lbMenu(x){
-  if(LB.step==='folder')return [...FOLDERS,{id:'',name:'No folder'}].map(f=>`<button type="button" data-move="${f.id}">${icon((x.f||'')===f.id?'check':'folder')}${esc2(f.name)}</button>`).join('')+`<button type="button" data-do="newfolder">${icon('plus')}New folder</button>`;
-  return `<button type="button" data-do="rename">${icon('pencil')}Rename</button><button type="button" data-do="folder">${icon('folder')}Add to folder</button>${x.quiz?'':`<button type="button" data-do="share">${icon('share')}Share</button>`}<button type="button" class="danger" data-do="delete">${icon('trash')}${LB.step==='delete'?'Click again to delete':'Delete'}</button>`;
+const nameBox=v=>`<input class="hName" value="${esc2(H.naming?.value??v)}" maxlength="40" aria-label="Name" placeholder="Name">`;
+function hCard(x,pinned,off){
+  const key=keyFor(x),dead=off&&x.kind==='pack',isPin=pinned.has(key);
+  const cover=x.thumb?`<img class="hShot" src="${x.thumb}" alt="">`:`<div class="hPaper${x.quiz?' quiz':''}"><b>${esc2(x.name.replace(/\.\w+$/,''))}</b>${'<i></i>'.repeat(9)}</div>`;
+  const line=dead?'Needs the internet':x.kind==='file'?(x.big?'Choose it again to open':when(x.at)):x.note.split(' · ')[0];
+  return `<article class="hCard${dead?' off':''}" tabindex="0" data-k="${esc2(key)}" aria-label="${esc2(x.name)}"><div class="hThumb">${cover}</div><div class="hInfo">${H.naming?.key===key?nameBox(x.name):`<b title="${esc2(x.name)}">${esc2(x.name)}</b>`}<small>${esc2(line)}</small></div>
+    <div class="hActs"><button data-pin aria-pressed="${isPin}" aria-label="${isPin?'Unpin':'Pin'} ${esc2(x.name)}" title="${isPin?'Unpin':'Pin on this computer'}">${icon('pin')}</button><button data-more aria-label="More for ${esc2(x.name)}">${icon('dots')}</button></div></article>`;
 }
-function lbDraw(){
-  const d=$('dlg'),list=lbShown();
-  d.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.kind===LB.quiz));
-  const chip=f=>`<button type="button" data-folder="${f}" aria-pressed="${f===LB.folder}">${f==='All'?'':icon('folder')}${f==='All'?'All packs':esc2(folderName(f))}<i>${PACKS.filter(x=>!!x.quiz===LB.quiz&&(f==='All'||x.f===f)).length}</i></button>`;
-  const ed=LB.naming,box=v=>`<input class="lbFName" aria-label="Folder name" placeholder="Folder name" maxlength="40" value="${esc2(v)}">`;
-  d.querySelector('.lbFolders').innerHTML=['All',...FOLDERS.map(f=>f.id)].map(f=>ed&&ed.old===f?box(folderName(f)):chip(f)).join('')+(ed&&!ed.old?box(''):`<button type="button" class="lbNewF" data-nf>${icon('plus')}New folder</button>`);
-  d.querySelector('.lbFMore').innerHTML=LB.folder!=='All'&&!ed?`<button type="button" class="lbIcon" data-fm aria-label="Folder options" data-tip="Folder options" aria-expanded="${!!LB.fmenu}">${icon('dots')}</button>${LB.fmenu?`<div class="lbPop"><button type="button" data-fdo="rename">${icon('pencil')}Rename folder</button><button type="button" class="danger" data-fdo="delete">${icon('trash')}${LB.fmenu==='delete'?'Click again to delete':'Delete folder'}</button></div>`:''}`:'';
-  $('lbView').innerHTML=icon(LB.list?'layout-grid':'list');$('lbView').setAttribute('aria-label',LB.list?'Show as grid':'Show as list');$('lbView').dataset.tip=LB.list?'Grid':'List';
-  d.querySelector('.lbBody').innerHTML=list.length?`<ul class="lbGrid${LB.list?' list':''}">${list.map(x=>{const id=PACKS.indexOf(x);return `<li data-id="${id}">
-      <button type="button" class="lbOpen" aria-label="Open ${esc2(x.t)}"></button>
-      <span class="lbGlyph">${icon(x.i)}</span>
-      <div class="lbText">${LB.renaming===id?`<input class="lbRename" aria-label="Pack name" value="${esc2(x.t)}">`:`<b>${esc2(x.t)}</b>`}<small>${folderName(x.f)?esc2(folderName(x.f))+' · ':''}${esc2(x.note)}</small></div>
-      <div class="lbProg"><span role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.pct}"><i style="width:${x.pct}%"></i></span><em>${x.pct?x.pct+'%':'New'}</em></div>
-      <button type="button" class="lbIcon lbDots" aria-label="More for ${esc2(x.t)}" aria-expanded="${LB.menu===id}">${icon('dots')}</button>
-      ${LB.menu===id?`<div class="lbPop">${lbMenu(x)}</div>`:''}</li>`;}).join('')}</ul>`
-    :LB.state?`<div class="lbEmpty"><h3>${esc2(LB.state)}</h3></div>`:`<div class="lbEmpty"><h3>${LB.q?'No matching packs':'Nothing here yet'}</h3><p>${LB.q?'Try a different word, or clear the search.':'To add a pack, open its ⋯ menu and choose Add to folder.'}</p>${LB.q?'<button type="button" id="lbClear">Clear search</button>':''}</div>`;
-  const r=d.querySelector('.lbRename');
-  if(r){r.focus();r.select();const done=save=>{const id=LB.renaming;if(id===null)return;LB.renaming=null;const x=PACKS[id],v=r.value.trim();if(save&&v&&v!==x.t)change(async()=>{await api(apiOf(x)+'/rename',{method:'PATCH',json:{name:v}});x.t=v;});else lbDraw();};
-    r.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();done(e.key==='Enter');}};r.onblur=()=>setTimeout(()=>{if(r.isConnected)done(true);},0);}
-  const n=d.querySelector('.lbFName');
-  if(n){n.focus();n.select();n.scrollIntoView({block:'nearest',inline:'nearest'});const done=save=>{const e=LB.naming;if(!e)return;LB.naming=null;const v=n.value.trim();
-      if(!save||!v||/^all( packs)?$/i.test(v))return lbDraw();
-      change(async()=>{
-        if(e.old){await api('/api/folders/'+e.old,{method:'PATCH',json:{name:v}});FOLDERS.find(f=>f.id===e.old).name=v;return;}
-        const made=await api('/api/folders',{method:'POST',json:{name:v}});
-        if(!FOLDERS.some(f=>f.id===made.id))FOLDERS.push({id:made.id,name:made.name});
-        if(e.pack)await move(e.pack,made.id);else LB.folder=made.id;
-      });};
-    n.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();done(e.key==='Enter');}};n.onblur=()=>setTimeout(()=>{if(n.isConnected)done(true);},0);}
-  const pop=d.querySelector('.lbBody .lbPop');
-  if(pop){const li=pop.closest('li'),body=d.querySelector('.lbBody');pop.classList.toggle('up',li.getBoundingClientRect().top+48+pop.offsetHeight>body.getBoundingClientRect().bottom);}
+function buildHome(v){
+  const rail=(at,t,i,c='')=>`<button ${at?`data-at="${at}"`:`data-go="${i==='settings'?'settings':'open'}"`} class="${c}">${icon(i)}${t}</button>`;
+  v.innerHTML=`<nav class="hRail" aria-label="Home">${rail('home','Home','home')}${rail('lib','Library','books')}${rail('','Open','folder-open')}${rail('','Settings','settings','end')}</nav>
+    <div class="hPane"><div class="hWrap"><button class="hBack" data-go="back">${icon('chevron-left')}<span></span></button>
+    <div class="hTitle"><h1></h1><button class="hNew" data-go="folder">${icon('plus')}New folder</button></div>
+    <section class="hStart"><h2>Start something</h2><div class="hTiles">${[['open','folder-open','Open a file','PDF, image, text'],['solve','help','Solve a problem','Step by step'],['live','broadcast','Live quiz','Host or join']].map(([g,i,t,d])=>`<button data-go="${g}">${icon(i)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></section>
+    <div class="hTabs" role="tablist">${[['recent','Recent'],['pin','Pinned'],['study','Study packs'],['quiz','Quiz packs']].map(([k,t])=>`<button role="tab" data-tab="${k}">${t}</button>`).join('')}<label class="hSearch">${icon('search')}<input placeholder="Search" aria-label="Search" autocomplete="off"></label></div>
+    <div class="hList"></div></div></div>`;
+  const input=v.querySelector('.hSearch input');input.value=H.q;input.oninput=()=>{H.q=input.value.trim();drawHome();};
+  v.querySelector('.hPane').addEventListener('scroll',closeCtx);
 }
-function lbClick(e){
-  if(!$('dlg').classList.contains('lib'))return;
-  const b=e.target.closest('button');
-  if(!b){if((LB.menu!==null||LB.fmenu)&&!e.target.closest('.lbPop')){LB.menu=LB.fmenu=null;lbDraw();}return;}
-  if(b.id==='no'||b.id==='lbNew'||b.id==='lbView')return;
-  if(b.id==='lbClear'){LB.q='';$('lbQ').value='';lbDraw();return $('lbQ').focus();}
-  if(b.dataset.kind!==undefined){LB.quiz=!!b.dataset.kind;LB.menu=null;return lbDraw();}
-  if(b.dataset.folder){LB.folder=b.dataset.folder==='All'?'All':+b.dataset.folder;LB.menu=LB.fmenu=null;return lbDraw();}
-  if(b.dataset.nf!==undefined){LB.menu=LB.fmenu=null;LB.naming={};return lbDraw();}
-  if(b.dataset.fm!==undefined){LB.menu=null;LB.fmenu=LB.fmenu?null:'open';return lbDraw();}
-  if(b.dataset.fdo==='rename'){LB.fmenu=null;LB.naming={old:LB.folder};return lbDraw();}
-  if(b.dataset.fdo==='delete'){if(LB.fmenu!=='delete'){LB.fmenu='delete';return lbDraw();}
-    const f=LB.folder;LB.fmenu=null;return change(async()=>{await api('/api/folders/'+f,{method:'DELETE'});PACKS.forEach(x=>{if(x.f===f)x.f=null;});FOLDERS=FOLDERS.filter(y=>y.id!==f);LB.folder='All';},'Folder deleted. Your packs are kept');}
-  LB.fmenu=null;
-  const id=+b.closest('li')?.dataset.id,x=PACKS[id];if(!x)return;
-  if(b.classList.contains('lbDots')){LB.menu=LB.menu===id?null:id;LB.step=null;return lbDraw();}
-  if(b.classList.contains('lbOpen')){shut();return lbOpen(x);}
-  if(b.dataset.move!==undefined){LB.menu=null;const f=+b.dataset.move||null;return change(()=>move(x,f),f?'Moved to '+folderName(f):'Removed from folder');}
-  const a=b.dataset.do;
-  if(a==='folder'){LB.step='folder';return lbDraw();}
-  if(a==='newfolder'){LB.menu=null;LB.naming={pack:x};return lbDraw();}
-  if(a==='delete'&&LB.step!=='delete'){LB.step='delete';return lbDraw();}
-  LB.menu=null;
-  if(a==='rename')LB.renaming=id;
-  if(a==='share')change(async()=>{const j=await api(`/library/pack/${x.id}/share-link`,{method:'POST',json:{}});await navigator.clipboard.writeText(j.url);},'Link copied. Anyone with it can open this pack');
-  if(a==='delete')return change(async()=>{await api(apiOf(x),{method:'DELETE'});PACKS.splice(PACKS.indexOf(x),1);for(const k in packs)if(packs[k]===x.id&&!x.quiz)delete packs[k];save_('mt-packs',packs);},'Pack deleted');
-  lbDraw();
+const atKey=key=>H.rows?.find(x=>keyFor(x)===key);
+async function openRow(x){
+  if(x.kind==='file')return reopen(x.rec);
+  if(offLine())return toast('Packs need the internet');
+  const opened=stored('mt-opened',{});opened[keyFor(x)]=Date.now();
+  keep('mt-opened',Object.fromEntries(Object.entries(opened).sort((a,b)=>b[1]-a[1]).slice(0,30)));
+  S.screen='doc';render();await lbOpen(x.pack);
 }
+function go_(what){
+  if(what==='open')return openFile();
+  if(what==='solve')return openSolve();
+  if(what==='live')return liveStart();
+  if(what==='settings')return settings();
+  if(what==='signin')return gate('signin');
+  if(what==='retry')return refreshLibrary();
+  if(what==='back'){S.screen='doc';return render();}
+  if(what==='folder'){H.naming={dir:null};return drawHome();}
+}
+function named(v){
+  const n=H.naming;if(!n)return;H.naming=null;v=v?.trim();
+  if(n.key){const x=atKey(n.key);if(x&&v&&v!==x.name)return change(async()=>{await api(apiOf(x.pack)+'/rename',{method:'PATCH',json:{name:v}});x.pack.t=v;keep('mt-lib',{packs:PACKS,folders:FOLDERS});});return drawHome();}
+  if(!v||/^(all( packs)?|unsorted)$/i.test(v)||n.dir&&v===folderName(n.dir))return drawHome();
+  change(async()=>{
+    if(n.dir){await api('/api/folders/'+n.dir,{method:'PATCH',json:{name:v}});FOLDERS.find(f=>f.id===n.dir).name=v;}
+    else{const made=await api('/api/folders',{method:'POST',json:{name:v}});if(!FOLDERS.some(f=>f.id===made.id))FOLDERS.push({id:made.id,name:made.name});}
+    keep('mt-lib',{packs:PACKS,folders:FOLDERS});
+  });
+}
+/* ---------- the menu on right-click and on the three dots ---------- */
+let ctx=null,ctxFrom=null;
+const ctxItem=(a,i,t,key='',cls='')=>`<button role="menuitem" data-a="${a}" class="${cls}">${icon(i)}<span>${t}</span>${key?`<kbd>${key}</kbd>`:''}</button>`;
+function ctxHtml(){
+  const {x,dir,step}=ctx,del=t=>ctxItem('delete','trash',step==='delete'?'Click again to delete':t,'Del','danger');
+  if(step==='move')return ctxItem('back','chevron-left','Move to')+'<hr>'+[...FOLDERS,{id:0,name:'Unsorted'}].map(f=>ctxItem('to:'+f.id,folderKey(x.pack)===f.id?'check':'folder',esc2(f.name))).join('');
+  if(dir!==undefined)return ctxItem('open','folder-open','Open','Enter')+(dir?ctxItem('rename','pencil','Rename','F2')+'<hr>'+del('Delete folder'):'');
+  if(!x)return H.at==='lib'?ctxItem('newfolder','plus','New folder'):ctxItem('openfile','folder-open','Open file…',shown(keyOf('open')));
+  const pin=ctxItem('pin','pin',pins().has(keyFor(x))?'Unpin':'Pin');
+  if(x.kind==='file')return ctxItem('open','folder-open',x.big?'Choose file again…':'Open','Enter')+pin+'<hr>'+ctxItem('forget','x','Remove from Recent','Del');
+  return ctxItem('open','folder-open','Open','Enter')+pin+'<hr>'+ctxItem('rename','pencil','Rename','F2')+ctxItem('move','folder','Move to folder…')+(x.quiz?'':ctxItem('share','share','Share'))+'<hr>'+del('Delete');
+}
+function showCtx(at){
+  const m=$('hCtx');m.innerHTML=ctxHtml();m.hidden=false;ctx.at=at;
+  const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(at.x,innerWidth-w-8))+'px';m.style.top=Math.max(8,at.y+h>innerHeight-8?at.y-h:at.y)+'px';
+  m.querySelector('button').focus({preventScroll:true});
+}
+const closeCtx=()=>{const m=$('hCtx');if(m.hidden)return;m.hidden=true;ctxFrom?.isConnected&&ctxFrom.focus({preventScroll:true});};
+function ctxFor(el){
+  const d=el.closest('[data-dir]'),c=el.closest('[data-k]');ctxFrom=d||c;
+  if(d)return {dir:+d.dataset.dir};
+  return {x:c?atKey(c.dataset.k):null};
+}
+/* the menus and lists only answer while home is on screen */
+$('view').addEventListener('contextmenu',e=>{
+  if(!$('view').classList.contains('home')||!e.target.closest('.hPane')||e.target.closest('input'))return;
+  e.preventDefault();ctx=ctxFor(e.target);if(!ctx.x&&ctx.dir===undefined&&(signedOut()||offLine())&&H.at==='lib')return;
+  const r=ctxFrom?.getBoundingClientRect(),keys=!e.clientX&&!e.clientY;showCtx(keys&&r?{x:r.left+24,y:r.top+24}:{x:e.clientX,y:e.clientY});
+});
+$('view').addEventListener('click',e=>{
+  if(!$('view').classList.contains('home'))return;
+  const t=e.target,at=t.closest('[data-at]'),go=t.closest('[data-go]'),tab=t.closest('[data-tab]'),more=t.closest('[data-more]'),pin=t.closest('[data-pin]'),dir=t.closest('[data-dir]'),card=t.closest('[data-k]');
+  if(at)return goHome(at.dataset.at);
+  if(go)return go_(go.dataset.go);
+  if(tab){H.tab=tab.dataset.tab;H.folder='';H.naming=null;return drawHome();}
+  if(t.closest('.hCrumb')){H.folder='';return drawHome();}
+  if(more){ctx=ctxFor(more);const r=more.getBoundingClientRect();return showCtx({x:r.left,y:r.bottom+4});}
+  if(pin){togglePin(atKey(card.dataset.k));return drawHome();}
+  if(t.closest('.hName'))return;
+  if(dir){H.folder=+dir.dataset.dir;H.q='';$('view').querySelector('.hSearch input').value='';return drawHome();}
+  if(card){const x=atKey(card.dataset.k);if(x)openRow(x);}
+});
+$('view').addEventListener('keydown',e=>{
+  if(!$('view').classList.contains('home'))return;
+  const el=e.target.closest('[data-dir],[data-k]');if(!el||e.target!==el)return;
+  if(e.key==='Enter'){e.preventDefault();el.click();}
+  if(e.key==='F2'){e.preventDefault();ctx=ctxFor(el);ctxAct('rename');}
+  if(e.key==='Delete'){e.preventDefault();ctx=ctxFor(el);if(ctx.dir===0)return;if(ctx.x?.kind==='file')return ctxAct('forget');ctx.step='delete';const r=el.getBoundingClientRect();showCtx({x:r.left+24,y:r.top+24});}
+});
+async function ctxAct(a){
+  const {x,dir}=ctx;
+  if(a==='move'||a==='back'){ctx.step=a==='move'?'move':'';return showCtx(ctx.at);}
+  if(a==='delete'&&ctx.step!=='delete'){ctx.step='delete';return showCtx(ctx.at);}
+  $('hCtx').hidden=true;
+  if(a==='open'){if(dir!==undefined){H.folder=dir;return drawHome();}return openRow(x);}
+  if(a==='openfile')return openFile();
+  if(a==='newfolder'){H.folder='';H.naming={dir:null};return drawHome();}
+  if(a==='pin'){togglePin(x);return drawHome();}
+  if(a==='rename'){if(dir){H.naming={dir};}else if(x?.kind==='pack')H.naming={key:keyFor(x)};return drawHome();}
+  if(a==='forget'){if(pins().has(keyFor(x)))togglePin(x);try{await tx('readwrite',s=>{s.delete(x.id);});}catch(_){}return drawHome();}
+  const saved=()=>keep('mt-lib',{packs:PACKS,folders:FOLDERS});
+  if(a.startsWith('to:')){const f=+a.slice(3)||null;return change(async()=>{await move(x.pack,f);saved();},f?'Moved to '+folderName(f):'Removed from folder');}
+  if(a==='share')return change(async()=>{const j=await api(`/library/pack/${x.id}/share-link`,{method:'POST',json:{}});await navigator.clipboard.writeText(j.url);},'Link copied. Anyone with it can open this pack');
+  if(a==='delete'){
+    if(dir)return change(async()=>{await api('/api/folders/'+dir,{method:'DELETE'});PACKS.forEach(p=>{if(p.f===dir)p.f=null;});FOLDERS=FOLDERS.filter(f=>f.id!==dir);saved();},'Folder deleted. Your packs are kept');
+    return change(async()=>{await api(apiOf(x.pack),{method:'DELETE'});PACKS.splice(PACKS.indexOf(x.pack),1);for(const k in packs)if(packs[k]===x.id&&!x.quiz)delete packs[k];save_('mt-packs',packs);saved();},'Pack deleted');
+  }
+}
+$('hCtx').onclick=e=>{const b=e.target.closest('[data-a]');if(b){e.stopPropagation();ctxAct(b.dataset.a);}};
+$('hCtx').onkeydown=e=>{const all=[...$('hCtx').querySelectorAll('button')],i=all.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();all[(i+(e.key==='ArrowDown'?1:all.length-1))%all.length].focus();}
+  if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();closeCtx();}};
+addEventListener('pointerdown',e=>{if(!e.target.closest('#hCtx'))$('hCtx').hidden=true;},true);
+addEventListener('resize',closeCtx);
 async function move(x,folder){await api(`/api/pack/${x.id}/move`,{method:'PATCH',json:{folder_id:folder,type:x.quiz?'solve':'study'}});x.f=folder;}
 const folderName=id=>FOLDERS.find(f=>f.id===id)?.name||'';
 const apiOf=x=>x.quiz?`/api/solve/packs/${x.id}`:`/api/packs/${x.id}`;
 /* every change goes to the website first; the window shows it once it is saved there */
-async function change(work,msg){try{await work();if(msg)toast(msg);}catch(e){if(e.message==='signin'){shut();return problem(e);}toast(e instanceof Stop?e.message:'That did not save. Try again.');}if($('dlg').classList.contains('lib'))lbDraw();}
+async function change(work,msg){try{await work();if(msg)toast(msg);}catch(e){if(e.message==='signin')return problem(e);toast(e instanceof Stop?e.message:'That did not save. Try again.');}if(S.screen==='home')drawHome();}
 async function lbOpen(x){
   toast('Opening…');
   try{
@@ -2643,7 +2744,7 @@ function signOut(){
       const res=await fetch('/auth/logout',{method:'POST',body:new URLSearchParams({csrf_token:token})});
       if(res.headers.get('x-motown-offline')&&!res.ok)throw new Stop('You’re offline. This needs the internet.');
     }catch(e){return problem(e);}
-    for(const k of ['mt-packs','mt-study','mt-guide','mt-solved'])localStorage.removeItem(k);
+    for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened'])localStorage.removeItem(k);
     localStorage.removeItem('mt-who');localStorage.setItem('mt-welcomed','1');location.href='/__desktop/reader';
   });
 }
@@ -2834,6 +2935,7 @@ const whoHead=()=>{const w=whoKept();return w?`<div class="who"><span class="stF
 function paintAcct(){
   if(meState==='in')try{localStorage.setItem('mt-who',JSON.stringify({name:ME.name||ME.username,email:ME.email,plan:ME.plan,credits:left()==null?null:num(left())}));}catch(_){}
   if(meState==='out')localStorage.removeItem('mt-who');
+  redrawHome();
   const b=$('acct'),w=whoKept();
   if(!w&&meState!=='out'){b.hidden=true;return;}
   b.hidden=false;b.className=w?'in':'out';
@@ -2842,7 +2944,9 @@ function paintAcct(){
 }
 $('acct').addEventListener('click',()=>{if($('acct').className==='out')gate('signin');});
 const refreshAcct=()=>loadMe().then(paintAcct);
-function online(){const off=!navigator.onLine;$('offChip').hidden=!off;$('offChip').innerHTML=icon('wifi-off')+'Offline';if(off)toast('You’re offline. Your files still open.');else if(meState!=='in')refreshAcct();}
+/* home shows the name, the packs and what needs the internet, so it follows these too */
+function redrawHome(){if($('view').classList.contains('home')){drawHome();if(H.at==='lib'&&navigator.onLine&&meState==='in'&&!H.seen)refreshLibrary();}}
+function online(){const off=!navigator.onLine;$('offChip').hidden=!off;$('offChip').innerHTML=icon('wifi-off')+'Offline';if(off)toast('You’re offline. Your files still open.');else if(meState!=='in')refreshAcct();redrawHome();}
 addEventListener('online',online);addEventListener('offline',online);
 paintAcct();refreshAcct();if(!navigator.onLine)online();
 const stRow=(title,hint,control,tag='div')=>`<${tag} class="stRow"><span><b>${title}</b>${hint?`<small>${hint}</small>`:''}</span>${control}</${tag}>`;
@@ -2964,7 +3068,7 @@ function pane(key){
     delete:deleteAccount
   })[b.dataset.st]());
 }
-const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved'])localStorage.removeItem(k);};
+const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened'])localStorage.removeItem(k);};
 const csrf=async()=>(await api('/api/csrf-token')).csrf_token;
 async function saveProfile(changed,picture){
   const bar=$('dlg').querySelector('.stSave');if(bar)bar.disabled=true;
