@@ -544,11 +544,10 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make .mkList b{white-space:nowrap}
 .make label:has(>input[type=radio]:checked){background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
 .make label:has(>:focus-visible){outline:2px solid var(--text-primary);outline-offset:-2px}
-#dlg.make .mkTopics>b{display:block;font-size:13px;margin-bottom:6px}.make .mkTopics[hidden]{display:none}
-#dlg.make .mkTopics>div{max-height:min(230px,30vh);overflow:auto;scrollbar-width:none}
-#dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px;padding-right:8px;border-radius:8px;cursor:pointer;font-size:14px}
+#dlg.make .mkTopics>b{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;margin-bottom:6px}.make .mkTopics[hidden]{display:none}
+#dlg.make .mkTopics>div{max-height:min(230px,30vh);overflow:auto;scrollbar-width:none;margin:0 -10px}
+#dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:12px;padding:9px 10px;margin:0;border-radius:8px;cursor:pointer;font-size:14px}
 #dlg.make .mkTopics label:hover{background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
-.make .mkTopics small{display:block;font-size:12px;color:var(--text-secondary)}
 #dlg.make .mkTopics input{appearance:none;width:18px;height:18px;flex-shrink:0;margin:0;padding:0;border:1.5px solid color-mix(in srgb,var(--text-primary) 35%,transparent);border-radius:50%;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .12s,border-color .12s}
 #dlg.make .mkTopics input:checked{background:var(--text-primary);border-color:var(--text-primary)}
 #dlg.make .mkTopics input:checked::after{content:'';width:4px;height:8px;margin-top:-2px;border:solid var(--bg-page);border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -556,6 +555,8 @@ input,select,textarea{accent-color:var(--text-secondary)}
 #dlg.make .mkTopics input:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
 .make .mkTopics .muted{display:flex;align-items:center;gap:8px;margin:0}
 .fcTools .spinning .ic{animation:spinIt 1s linear infinite}@keyframes spinIt{to{transform:rotate(360deg)}}
+.make .mkTopics>b small{font-size:12px;font-weight:400;color:var(--text-secondary)}
+.make .mkLine>span:first-child small{display:block;font-weight:400;color:var(--text-secondary)}
 #dlg.make .mkLine{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600}
 .make .mkLine small{font-weight:400}
 .make .mkCount{display:flex;gap:6px}
@@ -1666,36 +1667,49 @@ async function listTopics(pick){
     const id=await ensurePack(()=>wait_('Reading topics…'));
     const list=(await api(`/library/pack/${id}/topics`)).topics||[];
     if(!list.length)return show('');
-    const row=(v,label,level=1,hint='')=>`<label style="padding-left:${level*12-2}px"><input type="checkbox" value="${esc2(v)}" ${v?'':'checked'}><span>${esc2(label)}${hint?`<small>${hint}</small>`:''}</span></label>`;
-    show(`<b id="topicLabel">Topics</b><div role="group" aria-labelledby="topicLabel">${row('','Auto detect',1,'Motown AI picks for you')}${list.map(t=>row(t.title,t.title,Math.min(t.level||1,3))).join('')}</div>`);
+    const row=(v,label)=>`<label><input type="checkbox" value="${esc2(v)}"><span>${esc2(label)}</span></label>`;
+    show(`<b id="topicLabel">Topics<small>Auto detect if none are ticked</small></b><div role="group" aria-labelledby="topicLabel">${list.map(t=>row(t.title,t.title)).join('')}</div>`);
     if(!el)return;
-    const auto=el.querySelector('input[value=""]'),rest=[...el.querySelectorAll('input')].filter(x=>x!==auto);
+    const boxes=[...el.querySelectorAll('input')];
     /* every ticked topic needs at least one item of its own */
-    const limit=()=>+$('dlg').querySelector('[data-n][aria-pressed=true]').dataset.n;
-    const sync=changed=>{
-      if(changed===auto&&auto.checked)rest.forEach(x=>x.checked=false);
-      let on=rest.filter(x=>x.checked);
+    const limit=()=>+$('dlg').dataset.limit;
+    const sync=()=>{
+      let on=boxes.filter(x=>x.checked);
       on.splice(limit()).forEach(x=>x.checked=false);
-      auto.checked=!on.length;rest.forEach(x=>x.disabled=!x.checked&&on.length>=limit());
-      pick(on.map(x=>x.value));
+      boxes.forEach(x=>x.disabled=!x.checked&&on.length>=limit());
+      pick(on.map(x=>x.value),boxes.length,sync);
     };
-    el.onchange=e=>sync(e.target);
-    $('dlg').querySelectorAll('[data-n]').forEach(x=>x.addEventListener('click',()=>sync()));
+    el.onchange=sync;
+    sync();
   }catch(e){show('');}
 }
 function makeCard(tool,n){
   const k=KINDS[tool],adding=allItems(tool).length>0;
-  let topics=[];
+  let topics=[],found=0,auto=true,timed=quizTimed(),resync=()=>{};
+  /* Auto: about three for each topic, never fewer than 5 or more than 15 */
+  const amount=()=>!auto?n:found?Math.min(15,Math.max(5,3*(topics.length||found))):10;
   dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('file-text')}<span>${esc2(S.name)}</span></p>
     <div class="mkTopics" hidden></div>
-    <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span></span></label>
-    <div class="mkCount" role="group" aria-labelledby="countLabel">${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
+    <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span><small id="split" aria-live="polite"></small></span><span class="mkAuto">Auto <input type="checkbox" role="switch" id="auto" aria-label="Choose the number of ${k.noun} for me" checked></span></label>
+    <div class="mkCount" role="group" aria-labelledby="countLabel" hidden>${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
+    ${tool==='quiz'?`<label class="mkLine"><span>Timer<small>Submits the quiz when time runs out</small></span><input type="checkbox" role="switch" id="timer" ${quizTimed()?'checked':''}></label>`:''}
     ${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,
-    (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{S.tier=S.topics=null;go(tool);generate(tool,n,topics);},'make');
-  listTopics(t=>topics=t);
+    (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{if(tool==='quiz'){prefs.timer=timed;keepPrefs();}S.tier=S.topics=null;go(tool);generate(tool,amount(),topics);},'make');
   const d=$('dlg');
-  d.querySelector('.row.end').insertAdjacentHTML('afterbegin',`<span id="cost">${+(n*RATES[tool][0]).toFixed(1)} credits</span>`);
-  d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;d.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('cost').textContent=`${+(n*RATES[tool][0]).toFixed(1)} credits`;});
+  d.querySelector('.row.end').insertAdjacentHTML('afterbegin','<span id="cost" aria-live="polite"></span>');
+  const update=()=>{
+    const m=amount();
+    d.dataset.limit=auto?15:n;
+    d.querySelector('.mkCount').hidden=auto;
+    $('split').textContent=auto?`${m}, to suit the topics`:topics.length>1?`Shared over ${topics.length} topics`:'';
+    $('cost').textContent=`${+(m*RATES[tool][0]).toFixed(1)} credits`;
+    d.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===n));
+  };
+  $('auto').onchange=e=>{auto=e.target.checked;update();resync();update();};
+  if($('timer'))$('timer').onchange=e=>timed=e.target.checked;
+  d.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{n=+x.dataset.n;update();resync();update();});
+  update();
+  listTopics((t,total,again)=>{topics=t;found=total;resync=again;update();});
 }
 function filterBar(){
   const items=allItems(S.screen),names=[...topicList()];items.forEach(x=>names.includes(topicOf(x))||names.push(topicOf(x)));
