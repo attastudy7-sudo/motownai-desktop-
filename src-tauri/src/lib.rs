@@ -2,6 +2,8 @@
 //! from it. Everything else, saving packs and working offline, happens in the core.
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+use tauri_plugin_updater::UpdaterExt;
 
 pub fn run() {
     tracing_subscriber::fmt()
@@ -16,7 +18,20 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            // Updates are switched on by the release build, which adds the signing key to the
+            // config (see "Automatic updates" in the README). Without it there is nothing to check.
+            if app.config().plugins.0.contains_key("updater") {
+                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = update(handle).await {
+                        tracing::warn!("update check failed: {e}");
+                    }
+                });
+            }
+
             let data_dir = app.path().app_data_dir()?;
             let secret = motown_core::random_secret();
             // The site's CSS, JS, fonts and images, shipped inside the installer.
@@ -40,12 +55,34 @@ pub fn run() {
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
+                // Let the page receive dropped files itself.
+                .disable_drag_drop_handler()
                 .on_navigation(move |url| navigate(&handle, url, &local_origin, &upstream))
                 .build()?;
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running Motown AI");
+}
+
+/// Look for a newer release once, at launch. Nothing is installed until the student says yes.
+async fn update(app: tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(update) = app.updater()?.check().await? else {
+        return Ok(());
+    };
+    let (answer, asked) = tokio::sync::oneshot::channel();
+    app.dialog()
+        .message(format!("Motown AI {} is ready. Install it now? The app will restart.", update.version))
+        .title("Update available")
+        .buttons(MessageDialogButtons::OkCancelCustom("Install".into(), "Later".into()))
+        .show(move |yes| {
+            let _ = answer.send(yes);
+        });
+    if asked.await.unwrap_or(false) {
+        update.download_and_install(|_, _| {}, || {}).await?;
+        app.restart();
+    }
+    Ok(())
 }
 
 /// Where the window may go. The app itself stays on the local server; the site's own absolute
