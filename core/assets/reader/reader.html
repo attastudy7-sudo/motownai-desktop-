@@ -901,6 +901,17 @@ aside.notes #toEnd,aside.voice #toEnd{display:none}
 #log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me small{display:block;color:var(--text-secondary)}
 .chead b{font-size:13px;font-weight:600}
 #attach[aria-pressed=true]{background:var(--bg-secondary)}
+body.chatLeft #chat{order:-1}body.chatLeft #work:has(>#chat:not([hidden]))>main{margin:6px 6px 6px 0}body.chatLeft #chatFab{left:28px;right:auto}
+body.chatNarrow #chat{width:320px;flex-basis:320px}body.chatWide #chat{width:520px;flex-basis:520px}
+body.textSmall #log{font-size:13px}body.textLarge #log{font-size:16px}
+body.paperWarm #pages canvas,body.paperWarm #pages img{filter:sepia(.3) brightness(.96)}body.paperDim #pages canvas,body.paperDim #pages img{filter:brightness(.82)}
+body.paperWarm #pages>*{background:#f7f0df}body.paperDim #pages>*{background:#d2d2d2}
+body.noBar #docbar{display:none}
+body.calm *,body.calm *::before,body.calm *::after{transition:none!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+#dlg.settings .stRow select{width:170px;font-size:13px}
+.stKey{display:flex;gap:6px;align-items:center}.stKey button{font-size:12px;padding:5px 10px;border-radius:8px;min-width:96px}.stKey button.rec{border-color:var(--text-primary)}.stKey button.none{color:var(--text-secondary)}
+.stKey .flat{min-width:0;width:28px;padding:5px;display:grid;place-items:center}
+#dlg.settings .stCard.keys .stRow{min-height:44px;padding-top:5px;padding-bottom:5px}.stKeys b{font-weight:500}
 </style>
 </head>
 <body>
@@ -943,7 +954,7 @@ aside.notes #toEnd,aside.voice #toEnd{display:none}
     <input type="file" id="attachFile" hidden accept="image/*,.pdf,.txt,.md">
   </aside>
   <div id="pop" role="toolbar" aria-label="Selection" hidden></div>
-  <button id="chatFab" aria-label="Open chat" data-tip="Chat" data-key="Ctrl J" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.303 19.955a9.818 9.818 0 0 1 -3.603 -.955l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.73 1.476 2.665 3.435 2.76 5.433" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M20.2 20.2l1.8 1.8" /></svg></button>
+  <button id="chatFab" aria-label="Open chat" data-tip="Chat" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.303 19.955a9.818 9.818 0 0 1 -3.603 -.955l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.73 1.476 2.665 3.435 2.76 5.433" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M20.2 20.2l1.8 1.8" /></svg></button>
 </div>
 <div id="toast" role="status"></div>
 <div id="veil"><div id="dlg" role="dialog" aria-modal="true"></div></div>
@@ -1001,8 +1012,30 @@ let prefs={theme:null};try{Object.assign(prefs,JSON.parse(localStorage.getItem('
 
 let ratio=16/9,sizing,tocOpen=false,found=[],cur=0,seq=0,loading=0;
 
-function applyTheme(){const t=prefs.theme||'dark';S.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.dataset.theme=S.theme;document.documentElement.classList.toggle('fcPlain',prefs.flip===false);}
+function applyTheme(){applyLook();const t=prefs.theme||'dark';S.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.dataset.theme=S.theme;document.documentElement.classList.toggle('fcPlain',prefs.flip===false);}
 
+function applyLook(){const b=document.body.classList;
+  b.toggle('chatLeft',prefs.chatSide==='left');b.toggle('chatNarrow',prefs.chatWidth==='narrow');b.toggle('chatWide',prefs.chatWidth==='wide');
+  b.toggle('textSmall',prefs.chatText==='small');b.toggle('textLarge',prefs.chatText==='large');
+  b.toggle('paperWarm',prefs.paper==='warm');b.toggle('paperDim',prefs.paper==='dim');b.toggle('noBar',prefs.toolbar===false);b.toggle('calm',prefs.motion===false);}
+/* ---------- shortcuts: defaults here, the person's changes in prefs.keys ('' = none) ---------- */
+const KEYS=[
+  ['open','Open file','Ctrl+O'],['library','Your library','Ctrl+L'],['find','Find in file','Ctrl+F'],['settings','Settings','Ctrl+,'],
+  ['chat','Show or hide chat','Ctrl+J'],['contents','Contents',''],['zoomIn','Zoom in','Ctrl+='],['zoomOut','Zoom out','Ctrl+-'],['zoomReset','Actual size','Ctrl+0'],['rotate','Rotate pages',''],['theme','Light or dark theme',''],
+  ['cards','Flashcards','Ctrl+1'],['quiz','Quiz','Ctrl+2'],['fill','Fill-ins','Ctrl+3'],['guide','Study guide','Ctrl+4'],['solve','Solve a problem',''],['voice','Voice tutor',''],
+  ['flip','Flip card','Space'],['miss','Didn’t know','D'],['got','Got it','K']];
+const KEYGROUPS=[['General',['open','library','find','settings']],['Reading',['chat','contents','zoomIn','zoomOut','zoomReset','rotate','theme']],['Study tools',['cards','quiz','fill','guide','solve','voice']],['Flashcards',['flip','miss','got']]];
+const CARDKEYS=['flip','miss','got'];
+const keyOf=id=>prefs.keys?.[id]??KEYS.find(k=>k[0]===id)[2];
+const MAC=/Mac/.test(navigator.platform);
+const shown=k=>MAC?k.replace('Ctrl+','⌘').replace('Alt+','⌥').replace('Shift+','⇧'):k;
+function combo(e){
+  if(['Control','Shift','Alt','Meta'].includes(e.key))return '';
+  const k=/^Digit\d$/.test(e.code)?e.code.slice(5):e.key===' '?'Space':e.key==='+'?'=':e.key.length===1?e.key.toUpperCase():e.key;
+  const mod=e.ctrlKey||e.metaKey;
+  return (mod?'Ctrl+':'')+(e.altKey?'Alt+':'')+(e.shiftKey&&k!=='='&&(mod||e.altKey||k.length>1)?'Shift+':'')+k;
+}
+const actionFor=(e,card)=>{const c=combo(e);return c&&KEYS.find(([id])=>CARDKEYS.includes(id)===card&&keyOf(id)===c)?.[0];};
 const keepPrefs=()=>{try{localStorage.setItem('mt-prefs',JSON.stringify(prefs));}catch(_){}};
 function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();applyTheme();}
 
@@ -1063,8 +1096,11 @@ function track(){
   if(!$('pages'))return;
   const mid=$('view').getBoundingClientRect().top+$('view').clientHeight/2,all=[...$('pages').children];
   const n=all.findIndex(el=>el.getBoundingClientRect().bottom>mid);
-  S.page=n<0?Math.max(0,all.length-1):n;status();markToc();
+  S.page=n<0?Math.max(0,all.length-1):n;status();markToc();keepPlace();
 }
+const places=()=>{try{return JSON.parse(localStorage.getItem('mt-places'))||{};}catch(_){return {};}};
+let placeT;
+function keepPlace(){const d=S.doc,p=S.page;if(!d?.key||d.virtual||prefs.resume===false)return;clearTimeout(placeT);placeT=setTimeout(()=>{const all=places();delete all[d.key];all[d.key]=p;const keys=Object.keys(all);keys.slice(0,Math.max(0,keys.length-100)).forEach(k=>delete all[k]);try{localStorage.setItem('mt-places',JSON.stringify(all));}catch(_){}},300);}
 function dialog(title,body,ok,done,kind){
   $('dlg').className=kind||'';$('dlg').onkeydown=null;
   $('dlg').innerHTML=`<h2>${title}</h2>${body}<div class="row end"><button id="no">${ok?'Cancel':'Close'}</button>${ok?`<button class="primary" id="yes">${ok}</button>`:''}</div>`;
@@ -1195,7 +1231,7 @@ async function load(f){
   if(mine!==loading)return;
   if(S.doc?.img)URL.revokeObjectURL(S.doc.img);
   S.doc?.pdf?.destroy();
-  remember(f);shut();closeGate();endVoice();doc.id=Date.now();doc.key=f.name+':'+f.size;doc.file=f;S.doc=doc;S.name=f.name;S.page=0;S.zoom=1;S.screen='doc';S.qzKeep=null;shownGuide=null;fillSets();render();
+  remember(f);shut();closeGate();endVoice();doc.id=Date.now();doc.key=f.name+':'+f.size;doc.file=f;S.doc=doc;S.name=f.name;S.zoom=(prefs.zoom||100)/100;S.fit=prefs.fit||'width';S.page=prefs.resume===false?0:Math.min(places()[doc.key]||0,(doc.pages||1)-1);S.screen='doc';S.qzKeep=null;shownGuide=null;fillSets();render();
 }
 
 const later=name=>()=>dialog(name,'<p>This part is not built yet.</p>');
@@ -1208,14 +1244,15 @@ const MENUS={
  Live:[['Host a live quiz…','',()=>liveStart()],['Join with a code…','',()=>liveStart(true)]],
  Community:[['Groups',''],['Challenges',''],['Leaderboard','']],
  Account:[['Plan and credits','',()=>settings('plan')],['Settings','Ctrl+,',()=>settings()],['Sign out','',()=>signOut()]],
- Help:[['Keyboard shortcuts','',()=>dialog('Keyboard shortcuts',rows([['Open file','Ctrl+O'],['Find in file','Ctrl+F'],['Chat','Ctrl+J'],['Zoom','Ctrl + and Ctrl -'],['Turn page','Left and right arrows']],'','keyboard'))],['Send feedback…','']]
+ Help:[['Keyboard shortcuts','',()=>settings('shortcuts')],['Send feedback…','']]
 };
 const MENUICON={"Focus timer in the menu bar": "clock-play", "Study guide": "file-text", "Contents": "list", "Rotate pages": "rotate-clockwise", "Open file…": "folder-open", "Open recent": "history", "Your library": "books", "Add YouTube link…": "brand-youtube", "Start from a topic…": "bulb", "Copy": "copy", "Find in file…": "search", "Show or hide chat": "layout-sidebar-right", "Zoom in": "zoom-in", "Zoom out": "zoom-out", "Light or dark theme": "sun-moon", "Flashcards…": "cards", "Quiz…": "list-check", "Fill-ins…": "forms", "Study notes": "notes", "Read aloud": "volume", "Voice tutor": "voice-bars", "Solve a problem": "math-symbols", "Pomodoro timer": "clock-play", "Host a live quiz…": "broadcast", "Join with a code…": "login-2", "Groups": "users-group", "Challenges": "swords", "Leaderboard": "trophy", "Discover": "compass", "Plan and credits": "credit-card", "Settings": "settings", "Sign out": "logout", "Keyboard shortcuts": "keyboard", "Send feedback…": "message-2"};
+const MENUKEY={'Open file…':'open','Your library':'library','Find in file…':'find','Show or hide chat':'chat','Zoom in':'zoomIn','Zoom out':'zoomOut','Contents':'contents','Rotate pages':'rotate','Light or dark theme':'theme','Flashcards…':'cards','Quiz…':'quiz','Fill-ins…':'fill','Study guide':'guide','Solve a problem':'solve','Voice tutor':'voice','Settings':'settings'};
 const GROUP_END=new Set(['Your library','Study guide','Solve a problem…','Settings']);
 let open=null;
 function menu(name,btn){const was=open;open=name;const m=$('menu');document.querySelectorAll('[data-menu]').forEach(b=>{b.classList.toggle('on',b.dataset.menu===name);b.setAttribute('aria-expanded',b.dataset.menu===name);});
   if(!name){m.classList.toggle('now',byKey);m.classList.remove('on');return;}
-  m.innerHTML=MENUS[name].map((x,i)=>`<button class="flat" role="menuitem" data-i="${i}"><span class="lab">${icon(MENUICON[x[0]])}${x[0]}</span><span class="muted">${x[1]}</span></button>${GROUP_END.has(x[0])?'<hr>':''}`).join('');
+  m.innerHTML=MENUS[name].map((x,i)=>`<button class="flat" role="menuitem" data-i="${i}"><span class="lab">${icon(MENUICON[x[0]])}${x[0]}</span><span class="muted">${MENUKEY[x[0]]?shown(keyOf(MENUKEY[x[0]])):x[1]}</span></button>${GROUP_END.has(x[0])?'<hr>':''}`).join('');
   const r=btn.getBoundingClientRect(),left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-4));m.style.top=r.bottom+2+'px';m.style.left=left+'px';m.style.setProperty('--origin',(r.left-left+r.width/2)+'px 0');
   /* instant from the keyboard, and when sliding between menus */
   m.classList.toggle('now',byKey||!!was);m.classList.add('on');if(byKey)m.querySelector('button').focus();}
@@ -1247,13 +1284,18 @@ document.addEventListener('keydown',e=>{
     all[e.key==='Home'?0:e.key==='End'?all.length-1:at<0?(e.key==='ArrowDown'?0:all.length-1):(at+(e.key==='ArrowDown'?1:all.length-1))%all.length].focus();return;}
   if(e.key==='Escape'){if(!$('pop').hidden)return hidePop();if(!$('findbox').hidden)return closeFind();if(open){const t=document.querySelector(`[data-menu=${open}]`);menu(null);t.focus();}else shut();return;}
   if(isOpen())return;
-  if(e.ctrlKey||e.metaKey){
-    const k=e.key.toLowerCase(),map={',':()=>settings(),f:openFind,j:toggleChat,'1':()=>startTool('cards'),'2':()=>startTool('quiz'),'3':()=>startTool('fill'),'4':openNotes,o:openFile,l:library,'=':()=>zoom(.1),'+':()=>zoom(.1),'0':()=>{S.zoom=1;render();},'-':()=>zoom(-.1),p:()=>{},r:()=>{}};
-    if(map[k]){e.preventDefault();map[k]();}return;}
+  if(e.ctrlKey||e.metaKey||e.altKey||/^F\d+$/.test(e.key)){
+    const RUN={open:openFile,library,find:openFind,settings:()=>settings(),chat:toggleChat,contents:toggleToc,zoomIn:()=>zoom(.1),zoomOut:()=>zoom(-.1),zoomReset:()=>{S.zoom=1;render();},rotate,theme:toggleTheme,
+      cards:()=>startTool('cards'),quiz:()=>startTool('quiz'),fill:()=>startTool('fill'),guide:openNotes,solve:()=>openSolve(),voice:()=>startVoice()};
+    const id=actionFor(e,false);
+    if(id){e.preventDefault();RUN[id]();}
+    /* keep the webview's own find, print and reload out of the way */
+    else if(/^Ctrl\+[FOLJPR0=\-]$/.test(combo(e)))e.preventDefault();
+    return;}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const act=a=>document.querySelector(`#view [data-act=${a}]`)?.click();
   if(S.screen==='doc'){if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1);}
-  if(S.screen==='cards'){if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();act('flip');}if(e.key.toLowerCase()==='d')act('miss');if(e.key.toLowerCase()==='k')act('got');if(e.key==='ArrowLeft')act('prev');if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target.tagName!=='BUTTON'))act('next');}
+  if(S.screen==='cards'){const c=actionFor(e,true);if(c&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();act(c);return;}if(e.key==='ArrowLeft')act('prev');if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target.tagName!=='BUTTON'))act('next');}
   if(S.screen==='quiz'){const n=/^[1-4]$/.test(e.key)?e.key-1:'abcd'.indexOf(e.key.toLowerCase());if(n>=0)document.querySelector(`[data-pick="${n}"]:not([disabled])`)?.click();if(e.key==='ArrowLeft')act('prev');if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target.tagName!=='BUTTON'))act('next');}
 });
 $('findIn').oninput=search;
@@ -1262,7 +1304,7 @@ $('findPrev').onclick=()=>step(-1);$('findNext').onclick=()=>step(1);$('findX').
 $('find').onclick=()=>$('findbox').hidden?openFind():closeFind();
 /* ---------- highlights: character positions per page, so they survive zoom, resize and rotation ---------- */
 const COLOURS={yellow:'#ffd600',green:'#48cd64',blue:'#46a0ff',pink:'#ff5aa0'};
-let colour='yellow',marking=false,marks={},sel=[],hit=null,popMode='sel';
+let colour=prefs.hl||'yellow',marking=false,marks={},sel=[],hit=null,popMode='sel';
 try{marks=JSON.parse(localStorage.getItem('mt-marks'))||{};}catch(_){}
 const keepMarks=()=>{try{localStorage.setItem('mt-marks',JSON.stringify(marks));}catch(_){}};
 const fileKey=()=>S.doc?S.doc.key:'';
@@ -1789,8 +1831,8 @@ function renderCards(v){
   v.innerHTML=`<div class="center fcWrap">
     <div class="qzTop"><div class="qzProg" role="progressbar" aria-label="Card ${S.i+1} of ${list.length}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${S.i+1}"><i style="width:${to}%;--from:${from}%"></i></div></div>
     <div class="fcStage"><div class="fcCard${S.back?' flipped':''}" data-act="flip" tabindex="0" role="button" aria-label="Flip card">
-      ${face('front','Question',q,'<span class="fcHint">Click to flip <kbd>Space</kbd></span>')}
-      ${face('back','Answer',a,'<button class="fcMiss" data-act="miss" data-tip="Moves down one mastery level">Didn’t know <kbd>D</kbd></button><button class="fcGot" data-act="got" data-tip="Moves up one mastery level">Got it <kbd>K</kbd></button>')}
+      ${face('front','Question',q,`<span class="fcHint">Click to flip ${keyOf('flip')?`<kbd>${keyOf('flip')}</kbd>`:''}</span>`)}
+      ${face('back','Answer',a,`<button class="fcMiss" data-act="miss" data-tip="Moves down one mastery level">Didn’t know ${keyOf('miss')?`<kbd>${keyOf('miss')}</kbd>`:''}</button><button class="fcGot" data-act="got" data-tip="Moves up one mastery level">Got it ${keyOf('got')?`<kbd>${keyOf('got')}</kbd>`:''}</button>`)}
     </div></div>
     ${studyNav(list.length)}</div>`;
   sides();
@@ -2746,7 +2788,7 @@ $('tabNotes').addEventListener('click',endVoice);$('chatX').addEventListener('cl
 /* ---------- settings: as designed, filled from the signed-in account ---------- */
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
 darkQuery.addEventListener('change',()=>{if(prefs.theme==='system')applyTheme();});
-const PANES=[['account','Profile','user'],['preferences','Preferences','adjustments'],['plan','Plan and credits','credit-card'],['privacy','Privacy and data','shield-lock']];
+const PANES=[['account','Profile','user'],['preferences','Preferences','adjustments'],['reading','Reading and layout','layout-sidebar-right'],['shortcuts','Shortcuts','keyboard'],['plan','Plan and credits','credit-card'],['privacy','Privacy and data','shield-lock']];
 let ME=null,CREDITS=null,meState='loading';
 const num=x=>+(+x||0).toFixed(1);
 /* The website has no profile API, so read its own settings window from the dashboard page. */
@@ -2788,6 +2830,31 @@ function settings(at='preferences'){
 const stRow=(title,hint,control,tag='div')=>`<${tag} class="stRow"><span><b>${title}</b>${hint?`<small>${hint}</small>`:''}</span>${control}</${tag}>`;
 const stGroup=(title,rows)=>`<section class="stGroup">${title?`<h4>${title}</h4>`:''}<div class="stCard">${rows}</div></section>`;
 const stSwitch=(key,label)=>`<input type="checkbox" role="switch" data-pref="${key}" aria-label="${label}" ${prefs[key]!==false?'checked':''}>`;
+const stPick=(key,label,hint,options,def)=>stRow(label,hint,`<select data-pick-pref="${key}" aria-label="${label}">${options.map(([v,t])=>`<option value="${v}"${String(prefs[key]??def)===String(v)?' selected':''}>${t}</option>`).join('')}</select>`,'label');
+const LOOK=['chatSide','chatWidth','chatText','paper','toolbar','motion','fit','zoom','resume','hl'];
+let recording=null;
+function keyRow([id,label]){const k=keyOf(id);return stRow(label,'',`<span class="stKey"><button data-bind="${id}" class="${recording===id?'rec':k?'':'none'}" aria-label="Change shortcut for ${label}">${recording===id?'Press keys…':k?shown(k):'Add'}</button><button class="flat" data-unbind="${id}" aria-label="Remove shortcut for ${label}" title="Remove"${k?'':' style="visibility:hidden"'}>${icon('x')}</button></span>`);}
+function setKey(id,k){
+  const keys={...prefs.keys},card=CARDKEYS.includes(id);
+  const taken=k&&KEYS.find(([o])=>o!==id&&CARDKEYS.includes(o)===card&&keyOf(o)===k);
+  if(taken){keys[taken[0]]='';toast(`${shown(k)} moved from ${taken[1]}`);}
+  keys[id]=k;prefs.keys=keys;keepPrefs();
+}
+/* redraw a settings pane without losing the place in it */
+function repane(key,focus){const top=$('dlg').querySelector('.stBody').scrollTop;pane(key);const box=$('dlg').querySelector('.stBody');box.scrollTop=top;focus&&box.querySelector(focus)?.focus({preventScroll:true});}
+/* while a shortcut is being recorded it gets every key, before anything else in the app */
+addEventListener('keydown',e=>{
+  if(!recording)return;
+  if(!isOpen()||!$('dlg').querySelector('[data-bind]')){recording=null;return;}
+  e.preventDefault();e.stopImmediatePropagation();
+  const id=recording,done=()=>{recording=null;repane('shortcuts',`[data-bind="${id}"]`);};
+  if(e.key==='Escape'||e.key==='Tab')return done();
+  const k=combo(e);if(!k)return;
+  if(CARDKEYS.includes(id)){if(e.ctrlKey||e.metaKey||e.altKey||!(k.length===1||k==='Space'))return toast('Use a single key');}
+  else if(!(e.ctrlKey||e.metaKey||e.altKey||/^F\d+$/.test(e.key)))return toast('Start with Ctrl or Alt, or use an F key');
+  if(/^Ctrl\+[ACVXZYWPR]$/.test(k))return toast(`${shown(k)} is used by the system`);
+  setKey(id,k);done();
+},true);
 const stField=(key,label,holder,extra='')=>stRow(label,'',`<input type="text" data-field="${key}" value="${esc2(ME[key])}" placeholder="${holder}" aria-label="${label}" ${extra}>`,'label');
 const face=()=>ME?.photo&&!ME.photo.includes('default')?`<img src="${esc2(ME.photo)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc2((ME?.name||ME?.username||'?')[0].toUpperCase());
 function stWait(){
@@ -2810,6 +2877,21 @@ function pane(key){
       +stGroup('Files and study',stRow('Open files with chat','Show the chat beside a file when you open it.',stSwitch('chat','Open files with chat'),'label')
         +stRow('Card motion','Flip and slide flashcards. Off uses a quick fade.',stSwitch('flip','Card motion'),'label')
         +stRow('Quiz timer','Counts down and submits the quiz when time runs out.',stSwitch('timer','Quiz timer'),'label')),
+    reading:()=>stGroup('Pages',stPick('fit','Fit pages to','When a file opens.',[['width','Width'],['page','Whole page']],'width')
+        +stPick('zoom','Starting zoom','',[[80,'80%'],[100,'100%'],[125,'125%'],[150,'150%']],100)
+        +stPick('paper','Page colour','Softer pages for long reading.',[['white','White'],['warm','Warm'],['dim','Dim']],'white')
+        +stRow('Continue where you left off','Reopen a file on the last page you read.',stSwitch('resume','Continue where you left off'),'label')
+        +stPick('hl','Highlight colour','',Object.keys(COLOURS).map(c=>[c,c[0].toUpperCase()+c.slice(1)]),'yellow'))
+      +stGroup('Chat',stPick('chatSide','Side','',[['right','Right'],['left','Left']],'right')
+        +stPick('chatWidth','Width','',[['narrow','Narrow'],['standard','Standard'],['wide','Wide']],'standard')
+        +stPick('chatText','Text size','',[['small','Small'],['standard','Standard'],['large','Large']],'standard'))
+      +stGroup('Window',stRow('Reading toolbar','Pages, zoom and find above the file.',stSwitch('toolbar','Reading toolbar'),'label')
+        +stRow('Focus timer in the menu bar','',`<input type="checkbox" role="switch" data-st-timer aria-label="Focus timer in the menu bar" ${window.focusTimer.isShown()?'checked':''}>`,'label')
+        +stRow('Animations','Turn off to make everything change at once.',stSwitch('motion','Animations'),'label'))
+      +stGroup('',stRow('Reset this page','Puts reading and layout back to how they came.','<button data-reset="look">Reset</button>')),
+    shortcuts:()=>KEYGROUPS.map(([title,ids])=>`<section class="stGroup stKeys"><h4>${title}</h4><div class="stCard keys">${ids.map(id=>keyRow(KEYS.find(k=>k[0]===id))).join('')}</div></section>`).join('')
+      +`<p class="stHint">Click a shortcut, then press the new keys. Esc cancels. Arrow keys, Enter and Esc always do what they normally do.</p>`
+      +stGroup('',stRow('Reset shortcuts','Puts every shortcut back to how it came.','<button data-reset="keys">Reset</button>')),
     plan:()=>{if(!ok)return stWait();
       const c=CREDITS,daily=c.daily_remaining!=null&&c.daily_allowance>0,all=left();
       return `<div class="stPlan"><div><b>${esc2(ME.plan)} plan</b><span>Current</span></div>${daily?`<p><strong>${num(c.daily_remaining)}</strong> of ${num(c.daily_allowance)} credits left today</p><span class="stBar" role="meter" aria-valuemin="0" aria-valuemax="${num(c.daily_allowance)}" aria-valuenow="${num(c.daily_remaining)}" aria-label="Credits left today"><i style="width:${Math.min(100,c.daily_remaining/c.daily_allowance*100)}%"></i></span>`:`<p><strong>${all==null?'Unlimited':num(all)}</strong> credits left</p>`}${c.balance?`<small>Plus ${num(c.balance)} bought or earned.</small>`:''}</div>`
@@ -2821,6 +2903,15 @@ function pane(key){
       +(ok?stGroup('Danger zone',stRow('Delete account','Closes your account for good. Email support@motownai.com first if you want your study content erased, and cancel any renewing plan.','<button class="stDanger" data-st="delete">Delete…</button>')):stWait())
   }[key]()+'</div>';
   box.scrollTop=0;
+  box.querySelectorAll('[data-pick-pref]').forEach(x=>x.onchange=()=>{const k=x.dataset.pickPref;prefs[k]=k==='zoom'?+x.value:x.value;keepPrefs();
+    if(k==='hl')colour=x.value;if(k==='fit')S.fit=x.value;if(k==='zoom')S.zoom=x.value/100;applyTheme();render();});
+  box.querySelectorAll('[data-st-timer]').forEach(x=>x.onchange=()=>window.focusTimer.toggleChip());
+  box.querySelectorAll('[data-bind]').forEach(b=>b.onclick=()=>{recording=b.dataset.bind;repane(key,`[data-bind="${recording}"]`);});
+  box.querySelectorAll('[data-unbind]').forEach(b=>b.onclick=()=>{recording=null;setKey(b.dataset.unbind,'');repane(key,`[data-bind="${b.dataset.unbind}"]`);});
+  box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.reset==='keys'){delete prefs.keys;toast('Shortcuts reset');}
+    else{LOOK.forEach(k=>delete prefs[k]);if(!window.focusTimer.isShown())window.focusTimer.toggleChip();colour='yellow';S.fit='width';S.zoom=1;toast('Back to how it came');}
+    keepPrefs();applyTheme();render();repane(key);});
   box.querySelectorAll('[data-pref]').forEach(x=>x.onchange=()=>{prefs[x.dataset.pref]=x.checked;keepPrefs();applyTheme();render();});
   box.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.themeSet;keepPrefs();applyTheme();render();pane(key);$('dlg').querySelector(`[data-theme-set="${prefs.theme}"]`).focus();});
   const tiles=[...box.querySelectorAll('[data-theme-set]')];
@@ -3417,6 +3508,7 @@ render();
   function chipOn() { try { return localStorage.getItem(PREF_KEY) !== 'off'; } catch (e) { return true; } }
   window.focusTimer = {
     open: function () { chip(true); setTimeout(open, 0); },
+    isShown: function () { return !btn.hidden; },
     toggleChip: function () { chip(btn.hidden); if (btn.hidden) { close(); if (state.running) pause(); } }
   };
   // Keys pressed in the panel must not flip cards or turn pages behind it.
