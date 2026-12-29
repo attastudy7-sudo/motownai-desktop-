@@ -533,9 +533,6 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make .mkFile{display:flex;align-items:center;gap:8px;margin:-12px 0 0;font-size:13px;color:var(--text-secondary);min-width:0}
 .make .mkFile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.make .mkFile .ic{width:16px;height:16px;flex-shrink:0}
 .make input[type=radio]{position:absolute;opacity:0;pointer-events:none}
-.make .mkKinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#dlg.make .mkKinds label{position:relative;gap:4px;padding:12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
-.make .mkKinds .ic{width:20px;height:20px;margin-bottom:4px;color:var(--text-secondary)}
 .make b{font-size:13px;font-weight:600}.make small{display:block;font-size:12px;line-height:1.35;color:var(--text-secondary)}
 .make fieldset{border:0;margin:0;padding:0;min-width:0}.make legend{padding:0 0 8px;font-size:13px;font-weight:600}
 .make .mkList{border:1px solid var(--border);border-radius:12px;overflow:hidden}
@@ -546,9 +543,13 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make .mkList small{margin-left:auto;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .make .mkList b{white-space:nowrap}
 .make label:has(>input[type=radio]:checked){background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
-.make .mkKinds label:has(:checked){border-color:var(--text-primary)}
-.make .mkKinds label:has(:checked) .ic{color:var(--text-primary)}
 .make label:has(>:focus-visible){outline:2px solid var(--text-primary);outline-offset:-2px}
+#dlg.make .mkTopics>b{display:block;font-size:13px;margin-bottom:6px}.make .mkTopics[hidden]{display:none}
+#dlg.make .mkTopics>div{max-height:min(220px,30vh);overflow:auto;border:1px solid var(--border);border-radius:12px;padding:4px}
+#dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:10px;padding-top:7px;padding-bottom:7px;padding-right:12px;border-radius:8px;cursor:pointer;font-size:13px}
+.make .mkTopics label:has(:checked){background:color-mix(in srgb,var(--text-primary) 12%,transparent);font-weight:600}
+.make .mkTopics input{position:absolute;opacity:0;width:1px;height:1px}.make .mkTopics label:has(:focus-visible){outline:2px solid var(--text-primary)}
+.make .mkTopics .muted{display:flex;align-items:center;gap:8px;margin:0}
 #dlg.make .mkLine{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600}
 .make .mkLine small{font-weight:400}
 .make .mkCount{display:flex;gap:6px}
@@ -563,7 +564,6 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make #cost{margin-right:auto;font-size:13px;color:var(--text-secondary)}
 .make #yes{background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card)}
 .make #yes:disabled{opacity:.4}
-@media (max-width:520px){.make .mkKinds small{display:none}}
 /* topics in the dialog */
 #dlg.make{max-height:calc(100vh - 24px)}
 .make>*{flex-shrink:0}
@@ -1420,7 +1420,12 @@ function problem(e){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const UPLOADABLE=/\.(pdf|png|jpe?g|webp)$/i;
 /* study material belongs to a pack on the server: the file is uploaded once and remembered */
-async function ensurePack(say){
+const packing={};
+function ensurePack(say){
+  const key=fileKey(),run=packing[key]||(packing[key]={});run.say=say;
+  return run.p||(run.p=uploadPack(t=>run.say(t)).finally(()=>delete packing[key]));
+}
+async function uploadPack(say){
   const d=S.doc,key=d.key,name=S.name,file=d.file;
   if(d.virtual&&!packs[key])throw new Stop('This quiz came from a past paper. Open a file to make more.');
   if(!packs[key]){
@@ -1443,7 +1448,7 @@ async function ensurePack(say){
   throw new Stop('Your file is still being read. Try again in a minute.');
 }
 const content=(id,tool)=>api(`/library/pack/${id}/resource-content?type=${KINDS[tool].type}&group=0`).catch(e=>{if(e.message==='signin')throw e;return {ok:false,error:e.message};});
-async function generate(tool,n){
+async function generate(tool,n,topic){
   const k=KINDS[tool],key=fileKey(),jk=tool+key;
   if(jobs[jk])return;
   const say=t=>{jobs[jk]=t;const p=$('fcPhase');if(p&&S.screen===tool&&fileKey()===key)p.textContent=t;};
@@ -1452,7 +1457,7 @@ async function generate(tool,n){
   try{
     const id=await ensurePack(say);
     say(({quiz:'Writing questions…',fill:'Writing sentences…'})[tool]||'Writing flashcards…');
-    const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:n}});
+    const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:n,...(topic?{topic}:{})}});
     let got=null;
     for(let i=0;i<90&&!got;i++){
       const c=await content(id,tool),list=c.content?.[k.key]||[];
@@ -1474,18 +1479,36 @@ function go(screen){
   render();
 }
 function startTool(tool){if(!S.doc)return toast('Open a file first');if(allItems(tool).length||jobs[tool+fileKey()])return go(tool);makeCard(tool,10);}
+async function listTopics(pick){
+  const box=()=>$('dlg').querySelector('.mkTopics'),mine=box;
+  let el;
+  queueMicrotask(()=>el=box());
+  await 0;
+  const show=html=>{if(el&&el===mine()){el.hidden=!html;el.innerHTML=html;}};
+  const wait_=t=>show(`<p class="muted"><span class="fcSpin" aria-hidden="true"></span>${t}</p>`);
+  try{
+    wait_('Reading topics…');
+    const id=await ensurePack(()=>wait_('Reading topics…'));
+    const list=(await api(`/library/pack/${id}/topics`)).topics||[];
+    if(!list.length)return show('');
+    const row=(v,label,level=1)=>`<label style="padding-left:${level*12}px"><input type="radio" name="topic" value="${esc2(v)}" ${v?'':'checked'}><span>${esc2(label)}</span></label>`;
+    show(`<b id="topicLabel">Topic</b><div role="radiogroup" aria-labelledby="topicLabel">${row('','All topics')}${list.map(t=>row(t.title,t.title,Math.min(t.level||1,3))).join('')}</div>`);
+    el?.querySelectorAll('[name=topic]').forEach(r=>r.onchange=()=>pick(r.value));
+  }catch(e){show('');}
+}
 function makeCard(tool,n){
   const k=KINDS[tool],adding=allItems(tool).length>0;
-  dialog(adding?'Add to study set':'New study set',`<p class="mkFile">${icon('book')}<span>${esc2(S.name)}</span></p>
-    <div class="mkKinds" role="radiogroup" aria-label="Kind">${Object.entries(KINDS).map(([key,v])=>`<label><input type="radio" name="kind" value="${key}" ${key===tool?'checked':''}>${icon(TOOLICON[key])}<b>${v.tab}</b><small>${v.hint}</small></label>`).join('')}</div>
+  let topic='';
+  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('book')}<span>${esc2(S.name)}</span></p>
+    <div class="mkTopics" hidden></div>
     <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span></span></label>
     <div class="mkCount" role="group" aria-labelledby="countLabel">${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
     ${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,
-    (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{S.tier=S.topics=null;go(tool);generate(tool,n);},'make');
+    (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{S.tier=S.topics=null;go(tool);generate(tool,n,topic);},'make');
+  listTopics(t=>topic=t);
   const d=$('dlg');
   d.querySelector('.row.end').insertAdjacentHTML('afterbegin',`<span id="cost">${+(n*RATES[tool][0]).toFixed(1)} credits</span>`);
   d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;d.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('cost').textContent=`${+(n*RATES[tool][0]).toFixed(1)} credits`;});
-  d.querySelectorAll('[name=kind]').forEach(r=>r.onchange=()=>{makeCard(r.value,n);$('dlg').querySelector('[name=kind]:checked').focus();});
 }
 function filterBar(){
   const items=allItems(S.screen),names=[...topicList()];items.forEach(x=>names.includes(topicOf(x))||names.push(topicOf(x)));
