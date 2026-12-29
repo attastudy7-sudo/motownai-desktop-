@@ -19,10 +19,10 @@ button{background:none;border:1px solid var(--border);border-radius:10px;padding
 button{transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{cursor:default}
-@media (hover:hover) and (pointer:fine){button:not(:disabled):hover{background:var(--bg-secondary)}button.primary:not(:disabled):hover{background:#4338ca}}
+@media (hover:hover) and (pointer:fine){button:not(:disabled):hover{background:var(--bg-secondary)}button.primary:not(:disabled):hover{background:var(--text-primary);opacity:.88}}
 .ic{width:18px;height:18px;flex-shrink:0;vertical-align:-4px}
 body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
-button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+button.primary{background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card);font-weight:600}
 button.flat{border:0;border-radius:6px}
 input,select,textarea{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:9px 12px;width:100%}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -452,6 +452,7 @@ aside{width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--bg-card);bord
 .item .what{display:flex;align-items:center;gap:12px}.item .what>.ic{width:20px;height:20px;color:var(--text-secondary)}
 #dlg{width:min(460px,100%);max-height:90vh;overflow:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px}
 #dlg label{display:flex;flex-direction:column;gap:5px}
+#dlg[class=""]{width:min(400px,100%);border-radius:16px;gap:10px}#dlg[class=""]>h2{margin:0;font-size:18px}#dlg[class=""]>p{margin:0;font-size:14px;line-height:1.55;color:var(--text-secondary)}#dlg[class=""]>.row.end{margin-top:10px;gap:8px}#dlg[class=""]>.row.end button{border-radius:999px;padding:9px 18px;font-size:14px}
 .card{min-height:280px;background:var(--bg-card);border-radius:20px;font:22px/1.4 var(--font-display);padding:32px}
 .opt{text-align:left;padding:12px 18px;background:var(--bg-card);display:flex;justify-content:space-between;gap:12px}
 .opt.right{border-color:var(--ok);color:var(--ok)}.opt.wrong{border-color:var(--bad);color:var(--bad)}
