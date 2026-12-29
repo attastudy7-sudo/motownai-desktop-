@@ -25,6 +25,11 @@ const INJECT_JS: &str = include_str!("../assets/inject.js");
 const INJECT_CSS: &str = include_str!("../assets/inject.css");
 const OFFLINE_HTML: &str = include_str!("../assets/offline.html");
 const WELCOME_HTML: &str = include_str!("../assets/welcome.html");
+// The desktop reader and the PDF library it draws with, shipped in the app.
+const READER_HTML: &str = include_str!("../assets/reader/reader.html");
+const PDF_JS: &str = include_str!("../assets/reader/pdf.min.js");
+const PDF_WORKER_JS: &str = include_str!("../assets/reader/pdf.worker.min.js");
+const HOME: &str = "/__desktop/reader";
 const GATE_COOKIE: &str = "motown_desktop";
 const MAX_BODY: usize = 64 * 1024 * 1024;
 
@@ -39,7 +44,7 @@ pub async fn serve(app: Arc<App>, port: u16) -> anyhow::Result<Started> {
     let addr = listener.local_addr()?;
     let boot_url = match &app.secret {
         Some(s) => format!("http://{addr}/__desktop/boot?k={s}"),
-        None => format!("http://{addr}/dashboard"),
+        None => format!("http://{addr}{HOME}"),
     };
     let router = Router::new().fallback(handle).with_state(app);
     tokio::spawn(async move {
@@ -85,6 +90,9 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
     match path.as_str() {
         "/__desktop/inject.js" => return asset(INJECT_JS, "application/javascript; charset=utf-8"),
         "/__desktop/inject.css" => return asset(INJECT_CSS, "text/css; charset=utf-8"),
+        HOME => return asset(READER_HTML, "text/html; charset=utf-8"),
+        "/__desktop/pdf.js" => return asset(PDF_JS, "application/javascript; charset=utf-8"),
+        "/__desktop/pdf.worker.js" => return asset(PDF_WORKER_JS, "application/javascript; charset=utf-8"),
         "/__desktop/status" => return status(&app),
         "/__desktop/open" => return open_outside(req.uri().query().unwrap_or("")),
         // The website's service worker would cache pages on its own and fight this server's
@@ -116,11 +124,11 @@ fn boot(app: &App, query: &str) -> Response {
     match (&app.secret, k) {
         (Some(s), Some(k)) if *s == k => Response::builder()
             .status(StatusCode::FOUND)
-            .header(header::LOCATION, "/dashboard")
+            .header(header::LOCATION, HOME)
             .header(header::SET_COOKIE, format!("{GATE_COOKIE}={s}; Path=/; HttpOnly; SameSite=Strict"))
             .body(Body::empty())
             .unwrap(),
-        (None, _) => redirect_to("/dashboard"),
+        (None, _) => redirect_to(HOME),
         _ => (StatusCode::FORBIDDEN, "Open Motown AI from the desktop app.").into_response(),
     }
 }

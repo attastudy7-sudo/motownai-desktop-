@@ -40,6 +40,8 @@ pub fn run() {
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
+                // Let the page receive dropped files itself.
+                .disable_drag_drop_handler()
                 .on_navigation(move |url| navigate(&handle, url, &local_origin, &upstream))
                 .build()?;
             Ok(())
