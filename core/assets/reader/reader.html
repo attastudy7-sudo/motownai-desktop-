@@ -36,6 +36,8 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text-primary) 30%,transparent);background-clip:padding-box;border:3px solid transparent;border-radius:8px;min-height:48px;min-width:48px}
 ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--text-primary) 50%,transparent)}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text-primary) 30%,transparent) transparent}}
+/* only the file being read shows a scroll bar; lists and screens scroll without one */
+*:not(#view.doc){scrollbar-width:none!important}
 /* find */
 main{position:relative}#row{flex:1;display:flex;min-height:0}
 #findbox{position:absolute;top:var(--findtop,46px);right:22px;z-index:8;display:flex;align-items:center;gap:2px;width:min(340px,calc(100% - 32px));padding:4px 4px 4px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
