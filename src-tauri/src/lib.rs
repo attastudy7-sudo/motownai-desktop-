@@ -50,15 +50,20 @@ pub fn run() {
 
             let upstream = motown_core::Config::upstream_from_env();
             let handle = app.handle().clone();
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(boot))
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(boot))
                 .title("Motown AI")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
                 // Let the page receive dropped files itself.
                 .disable_drag_drop_handler()
-                .on_navigation(move |url| navigate(&handle, url, &local_origin, &upstream))
-                .build()?;
+                .on_navigation(move |url| navigate(&handle, url, &local_origin, &upstream));
+            // The app's menu bar doubles as the title bar.
+            #[cfg(not(target_os = "macos"))]
+            let window = window.decorations(false);
+            #[cfg(target_os = "macos")]
+            let window = window.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+            window.build()?;
             Ok(())
         })
         .run(tauri::generate_context!())
@@ -85,12 +90,30 @@ async fn update(app: tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>>
     Ok(())
 }
 
+/// Show or hide the operating system's own title bar.
+fn frame(app: &tauri::AppHandle, system: bool) {
+    let Some(w) = app.get_webview_window("main") else { return };
+    #[cfg(not(target_os = "macos"))]
+    let _ = w.set_decorations(system);
+    #[cfg(target_os = "macos")]
+    let _ = w.set_title_bar_style(if system { tauri::TitleBarStyle::Visible } else { tauri::TitleBarStyle::Overlay });
+}
+
 /// Where the window may go. The app itself stays on the local server; the site's own absolute
 /// links (and Google sign-in coming back to motownai.com) are sent through it too; other sites
 /// open in the student's normal browser. Google's sign-in pages stay in the window so the
 /// session lands in the app.
 fn navigate(app: &tauri::AppHandle, url: &url::Url, local_origin: &str, upstream: &url::Url) -> bool {
     let origin = url.origin().ascii_serialization();
+    // The video player inside the Videos tab: a frame, not somewhere the window is going.
+    if matches!(url.host_str(), Some("www.youtube.com" | "www.youtube-nocookie.com")) && url.path().starts_with("/embed/") {
+        return true;
+    }
+    // Only our own screens draw window buttons. Anything else shown in the window (Google
+    // sign-in, a page from the site) gets the normal title bar back, so it can still be closed.
+    if matches!(url.scheme(), "http" | "https") {
+        frame(app, origin != local_origin || !url.path().starts_with("/__desktop/"));
+    }
     if origin == local_origin || url.scheme() == "about" || url.scheme() == "data" || url.scheme() == "blob" {
         return true;
     }

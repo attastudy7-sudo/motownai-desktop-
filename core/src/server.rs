@@ -185,10 +185,20 @@ fn open_outside(query: &str) -> Response {
 /// them through `/__ext/<host>/...`.
 const CDNS: &[&str] = &["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
+/// Where the site keeps students' uploaded files.
+const FILE_HOST: &str = "res.cloudinary.com";
+
+/// Save an uploaded file so its pack opens with its document offline.
+pub async fn save_file(app: Arc<App>, url: &str) {
+    if let Some(rest) = url.strip_prefix(&format!("https://{FILE_HOST}/")) {
+        let _ = external(app, &format!("/__ext/{FILE_HOST}/{rest}")).await;
+    }
+}
+
 async fn external(app: Arc<App>, pq: &str) -> Response {
     let rest = &pq["/__ext/".len()..];
     let (host, tail) = rest.split_once('/').unwrap_or((rest, ""));
-    if !CDNS.contains(&host) {
+    if !CDNS.contains(&host) && host != FILE_HOST {
         return StatusCode::NOT_FOUND.into_response();
     }
     let key = format!("GET {pq}");
@@ -400,6 +410,12 @@ pub async fn fetch_and_save(app: &App, pq: &str) -> anyhow::Result<Option<(Strin
 fn offline_get(app: &App, key: &str, wants_html: bool) -> Response {
     if let Some(saved) = app.store.get(key) {
         return from_saved(saved, true);
+    }
+    // The reader asks for data as XHR; the background save doesn't. The same JSON answers both.
+    if let Some(plain) = key.strip_suffix(" |xhr") {
+        if let Some(saved) = app.store.get(plain).filter(|s| s.content_type.contains("json")) {
+            return from_saved(saved, true);
+        }
     }
     if is_static(key.trim_start_matches("GET ")) {
         if let Some(r) = bundled(app, key.trim_start_matches("GET ")) {
