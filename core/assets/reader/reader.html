@@ -2329,14 +2329,16 @@ $('view').addEventListener('dragleave',e=>{if(!$('view').contains(e.relatedTarge
 let PACKS=[],FOLDERS=[];
 /* the website has no list of packs as data, so the cards are read off the dashboard page */
 async function loadLibrary(){
-  const res=await fetch('/dashboard',{headers:{'X-Requested-With':'XMLHttpRequest'}});
+  /* /packs lists every pack; with the old site design it leads to the dashboard */
+  const res=await fetch('/packs',{headers:{'X-Requested-With':'XMLHttpRequest'}});
   if(res.headers.get('x-motown-offline'))throw new Stop('You’re offline. The library needs the internet.');
   const folders=await api('/api/folders'),quizzes=await api('/api/solve/packs');
   const page=new DOMParser().parseFromString(await res.text(),'text/html'),seen=new Map();
   page.querySelectorAll('article.pack-card[data-pack-id]:not([data-pack-type=quiz])').forEach(a=>{
-    const id=+a.dataset.packId,title=a.querySelector('.pack-desktop-title a, .pack-title a')?.textContent.trim();
+    const id=+a.dataset.packId,title=a.querySelector('.v2-pc__title a, .pack-desktop-title a, .pack-title a')?.textContent.trim();
     if(!id||!title||seen.has(id)||!a.querySelector('.pack-menu__item--danger'))return;
-    seen.set(id,{id,t:title,i:'file-text',f:+a.dataset.folderId||null,pct:+a.querySelector('.pack-strip')?.getAttribute('aria-valuenow')||0,note:a.querySelector('.pack-compact__meta span')?.textContent.trim()||''});
+    seen.set(id,{id,t:title,i:'file-text',f:+a.dataset.folderId||null,pct:+a.querySelector('.pack-strip')?.getAttribute('aria-valuenow')||parseInt(a.querySelector('.v2-rail i')?.style.width)||0,
+      note:a.querySelector('.v2-pc__meta')?.textContent.split('·')[1]?.replace(/\s+/g,' ').trim()||a.querySelector('.pack-compact__meta span')?.textContent.trim()||''});
   });
   FOLDERS=(Array.isArray(folders)?Object.values(folders).filter(f=>f&&f.id):[]).map(f=>({id:f.id,name:f.name}));
   PACKS=[...seen.values(),...quizzes.packs.map(q=>({id:q.id,t:q.title||'Quiz',i:'list-check',f:q.folder_id||null,pct:0,note:(q.question_count||0)+' questions',quiz:true}))];

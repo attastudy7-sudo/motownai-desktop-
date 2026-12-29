@@ -133,7 +133,7 @@ fn version_str(v: &Option<serde_json::Value>) -> Option<String> {
 async fn save_library(app: &Arc<App>) -> anyhow::Result<()> {
     // The pages that list packs, so the library opens offline with everything in it.
     let mut pages = Vec::new();
-    for page in ["/dashboard", "/library", "/chat"] {
+    for page in ["/dashboard", "/packs", "/library", "/chat"] {
         if let Some((_, body)) = fetch_and_save(app, page).await? {
             pages.push(String::from_utf8_lossy(&body).into_owned());
         }
