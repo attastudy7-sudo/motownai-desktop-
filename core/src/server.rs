@@ -104,6 +104,8 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
                 "application/javascript",
             )
         }
+        // The website lands on its dashboard after sign-in; in this app that is the reader.
+        "/dashboard" if accepts_html(req.headers()) && req.method() == Method::GET => return redirect_to(HOME),
         _ => {}
     }
 
