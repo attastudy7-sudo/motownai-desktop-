@@ -113,7 +113,9 @@ aside.voice #hist{display:grid;visibility:hidden}
 [data-phase=speaking] #orb:active,[data-phase=thinking] #orb:active{scale:.97}
 #vState{font-size:18px;font-weight:600}#vHint{font-size:12px;color:var(--text-secondary);min-height:18px;text-align:center}
 #vCaps{width:100%;max-height:26%;overflow:auto;text-align:center;font-size:14px;line-height:1.55;flex-shrink:0;padding:0 8px}
-#vCaps p+p{margin-top:8px}#vCaps small{display:block;font-size:11px;color:var(--text-secondary)}
+#vCaps p+p{margin-top:8px}
+/* a conversation, not a chat: the tutor's words stay off screen unless asked for, or it can't be heard */
+#voice:not(.cc) #vCaps [data-who=tutor]{display:none}#vCc[aria-pressed=true]{background:var(--bg-secondary)}#vCaps small{display:block;font-size:11px;color:var(--text-secondary)}
 .vChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex-shrink:0}
 .vChips button{font-size:12px;border-radius:999px;padding:6px 12px;background:var(--bg-secondary);border-color:transparent}
 @media (hover:hover){.vChips button:hover{border-color:var(--text-secondary)}}
@@ -974,7 +976,7 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
       <div id="vCaps" aria-live="polite"></div>
       <form id="vType" hidden><input id="vText" aria-label="Your question" placeholder="Type your question" autocomplete="off"></form>
       <div class="vChips"><button type="button" data-say="Quiz me">Quiz me</button><button type="button" data-say="Explain this page">Explain this page</button><button type="button" data-say="Back to chat" hidden>Back to chat</button></div>
-      <div class="vBar"><button type="button" id="vMute" aria-pressed="false"></button><button type="button" id="vEnd">Back to typing</button></div>
+      <div class="vBar"><button type="button" id="vMute" aria-pressed="false"></button><button type="button" id="vCc" aria-pressed="false">Captions</button><button type="button" id="vEnd">Back to typing</button></div>
     </section>
     <form id="ask"><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
     <div id="notes">
@@ -2848,13 +2850,14 @@ function startVoice(){
   if(S.screen!=='doc')go('doc');S.chat=prefs.chat=true;S.panel='chat';render();
   Object.assign(V,{on:true,mode:'chat',muted:false,amp:0,kick:0,t:0,noMic:!Recog,history:[],queue:[],audio:null,stop:null,page:-1});
   $('chat').classList.add('voice');$('voice').hidden=false;$('vCaps').replaceChildren();$('vType').hidden=!V.noMic;
-  vMode('chat');vMuteButton();vListen();if(!V.noMic)vMicLevel();V.raf=requestAnimationFrame(vDraw);$('orb').focus({preventScroll:true});
+  vMode('chat');vMuteButton();vCaptions();vListen();if(!V.noMic)vMicLevel();V.raf=requestAnimationFrame(vDraw);$('orb').focus({preventScroll:true});
 }
 function endVoice(){
   if(!V.on)return;V.on=false;vDeaf();vQuiet();
   V.stream?.getTracks().forEach(t=>t.stop());V.stream=V.meter=null;V.ctx?.close();V.ctx=null;cancelAnimationFrame(V.raf);
   $('chat').classList.remove('voice');$('voice').hidden=true;$('log').scrollTop=1e9;
 }
+function vCaptions(){$('voice').classList.toggle('cc',!!prefs.captions);$('vCc').setAttribute('aria-pressed',!!prefs.captions);$('vCaps').scrollTop=1e9;}
 function vMode(m){V.mode=m;$('vMode').textContent={chat:'Chat mode',quiz:'Quiz mode',explain:'Explain mode'}[m];$('voice').querySelector('[data-say="Back to chat"]').hidden=m==='chat';}
 function vDeaf(){const r=V.rec;V.rec=null;clearTimeout(V.commit);try{r?.abort();}catch(_){}}
 function vNoMic(why){V.noMic=true;V.rec=null;$('vType').hidden=false;vPhase('listening');vHint(why+' Type your question below.');}
@@ -2889,7 +2892,7 @@ function vPlay(turn){
     V.audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:bytes[0]===82&&bytes[1]===73?'audio/wav':'audio/mpeg'})));
     V.audio.onended=V.audio.onerror=done;V.audio.play().catch(done);
   }else if(synthV?.getVoices().length){const u=new SpeechSynthesisUtterance(next.text);u.onend=u.onerror=done;synthV.speak(u);}
-  else setTimeout(done,Math.min(6000,next.text.length*55));
+  else{$('voice').classList.add('cc');setTimeout(done,Math.min(6000,next.text.length*55));} /* no voice here: show the words */
 }
 async function vAsk(said){
   if(!V.on)return;vDeaf();vQuiet();const turn=V.turns;
@@ -2946,6 +2949,7 @@ function vDraw(now){
 }
 $('voiceBtn').innerHTML=icon('voice-bars');$('voiceBtn').onclick=startVoice;
 $('orb').onclick=vInterrupt;
+$('vCc').onclick=()=>{prefs.captions=!prefs.captions;keepPrefs();vCaptions();};
 $('vEnd').onclick=()=>{endVoice();$('q').focus({preventScroll:true});};
 $('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t.enabled=!V.muted);vMuteButton();if(V.muted){if(V.phase==='listening'){vDeaf();vPhase('muted');}}else if(V.phase==='muted')vListen();};
 $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.dataset.say));
