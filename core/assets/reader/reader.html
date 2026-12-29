@@ -66,6 +66,9 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 .textLayer{position:absolute;left:0;top:0;mix-blend-mode:multiply;/* highlights darken the paper, never cover the ink */overflow:hidden;line-height:1;transform-origin:0 0;text-align:initial}
 .textLayer span,.textLayer br{position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0}
 .textLayer ::selection{background:rgba(70,130,255,.35)}
+/* catches a drag that leaves the words, so the selection doesn't leap across the page */
+.textLayer .endOfContent{position:absolute;inset:100% 0 0;z-index:-1;display:block;cursor:default;user-select:none}
+.textLayer .endOfContent.active{top:0}
 .textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
 .textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
 .textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
@@ -1076,6 +1079,7 @@ async function textLayers(d,box){
     t.className='textLayer';t.style.setProperty('--scale-factor',1);/* pdf.js checks it while drawing; afterwards the page's value applies */w.base=vp.width;w.style.aspectRatio=vp.width/vp.height;w.style.setProperty('--scale-factor',w.clientWidth/vp.width);w.append(t);
     await pdfjsLib.renderTextLayer({textContentSource:await page.getTextContent(),container:t,viewport:vp,textDivs:[]}).promise;
     t.style.removeProperty('--scale-factor');
+    const end=document.createElement('div');end.className='endOfContent';t.append(end);
     drawMarks();
   }
 }
@@ -1364,8 +1368,13 @@ function selectionDone(){
   if(!S.doc)return;
   sel=readSelection();if(!sel.length)return hidePop();
   if(marking)return addMarks(sel,colour);
-  popMode='sel';showPop(hlRow()+`<button data-pop="note">${icon('notes')}Add to guide</button><button data-pop="card">${icon('cards')}Flashcard</button>`+askRow(),getSelection().getRangeAt(0).getBoundingClientRect());
+  popMode='sel';showPop(hlRow()+`<button data-pop="copy">${icon('copy')}Copy</button><button data-pop="note">${icon('notes')}Add to guide</button><button data-pop="card">${icon('cards')}Flashcard</button>`+askRow(),getSelection().getRangeAt(0).getBoundingClientRect());
 }
+/* as pdf.js's own viewer does: while dragging, the catcher sits from the pointer down */
+$('view').addEventListener('pointerdown',e=>{const t=e.target.closest?.('.textLayer'),end=t?.querySelector('.endOfContent');if(!end||e.button||e.target===t)return;
+  const r=t.getBoundingClientRect();end.style.top=Math.max(0,(e.clientY-r.top)/r.height*100)+'%';end.classList.add('active');});
+const dragDone=()=>document.querySelectorAll('.endOfContent.active').forEach(x=>{x.classList.remove('active');x.style.top='';});
+addEventListener('pointerup',dragDone);addEventListener('pointercancel',dragDone);
 $('view').addEventListener('pointerup',e=>{if(!S.doc)return;const x=e.clientX,y=e.clientY;setTimeout(()=>{
   popMode='sel';selectionDone();if(!$('pop').hidden||!getSelection().isCollapsed)return;
   hit=markAt(x,y);if(hit){popMode='mark';showPop(hlRow(hit.c)+`<button data-pop="remove">${icon('eraser')}Remove</button>`,{left:x,width:0,top:y-6,bottom:y+10});}});});
@@ -1383,6 +1392,7 @@ $('pop').addEventListener('click',e=>{
     if(popMode==='pick'){setMarking(true);return hidePop();}
     return addMarks(sel,colour);}
   const text=sel.map(x=>x.text).join(' ').replace(/\s+/g,' ').trim();
+  if(b.dataset.pop==='copy')navigator.clipboard?.writeText(sel.map(x=>x.text).join('\n').trim()).then(()=>toast('Copied'),()=>toast('Could not copy'));
   if(b.dataset.pop==='note')addQuote(esc(text),sel[0].p);
   if(b.dataset.pop==='card')cardFrom(text);
   if(b.dataset.pop==='remove'){marks[fileKey()]=myMarks().filter(m=>m!==hit);keepMarks();drawMarks();}
