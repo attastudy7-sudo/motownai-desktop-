@@ -854,6 +854,12 @@ body.dragging .stDrop{border-style:solid;border-color:var(--text-primary);backgr
 <style>
 /* chat replies */
 #log>*{flex-shrink:0}
+/* no scroll bars and no sideways scrolling in the chat pane */
+#chat,#chat *{scrollbar-width:none}#chat ::-webkit-scrollbar{display:none}
+#chat,#log,#pad{overflow-x:hidden}#log,#pad{min-width:0;overflow-wrap:anywhere}
+#chat pre{white-space:pre-wrap;overflow-wrap:anywhere}#chat img{max-width:100%;height:auto}
+.tex mjx-container{margin:0!important}.tex.block{display:block;margin:8px 0;text-align:center}
+.tex svg{max-width:100%;overflow:visible}.tex.block svg{height:auto}
 #log::after{content:'';flex:0 0 var(--room,0px)}
 @media(min-width:721px){#chat{position:relative}}
 .acts{display:flex;gap:2px;margin:-8px 0 0 -6px;opacity:0;transition:opacity 150ms}.acts.mine{align-self:flex-end;margin:-6px -4px 0 0}
@@ -913,6 +919,46 @@ aside.notes #toEnd,aside.voice #toEnd{display:none}
 <div id="veil"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="file" hidden accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp">
 <script src="/__desktop/pdf.js"></script>
+<script>window.MathJax={startup:{typeset:false},svg:{fontCache:'none'},options:{enableMenu:false}};</script>
+<script src="/__desktop/mathjax.js"></script>
+<script>
+/* maths: any $...$, $$...$$, \(...\) or \[...\] that reaches the screen is typeset, on every surface.
+   The file being read and anything being typed are left alone. */
+(()=>{
+const FIND=/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?!\d)/g;
+const SKIP='.textLayer,#pages,.tex,mjx-container,pre,code,script,style,textarea,input,select,option,svg';
+let ready=false;
+function draw(src){
+  const display=src.startsWith('$$')||src.startsWith('\\[');
+  let tex=src.startsWith('$')&&!display?src.slice(1,-1):src.slice(2,-2);
+  tex=tex.replace(/\\\\(?=[a-zA-Z()\[\]{}])/g,'\\');
+  const box=document.createElement('span');box.className='tex'+(display?' block':'');box.dataset.tex=src;box.contentEditable='false';
+  box.setAttribute('role','math');box.setAttribute('aria-label',tex);
+  const out=MathJax.tex2svg(tex,{display});
+  if(out.querySelector('[data-mjx-error],mjx-merror'))return null;
+  box.append(out);return box;
+}
+function typeset(root){
+  if(!ready||!root.isConnected)return;
+  const el=root.nodeType===1?root:root.parentElement;
+  if(!el||el.closest(SKIP)||document.activeElement?.isContentEditable&&document.activeElement.contains(el))return;
+  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
+  for(let n=walk.nextNode();n;n=walk.nextNode())if(/[$\\]/.test(n.data)&&!n.parentElement.closest(SKIP))nodes.push(n);
+  for(const n of nodes){
+    const parts=[];let at=0;
+    for(const m of n.data.matchAll(FIND)){const box=draw(m[0]);if(!box)continue;parts.push(n.data.slice(at,m.index),box);at=m.index+m[0].length;}
+    if(at){parts.push(n.data.slice(at));n.replaceWith(...parts.filter(x=>x!==''));}
+  }
+}
+window.typesetMath=typeset;
+/* the same markup with the formulas back as they were written, for saving */
+window.untexHtml=el=>{const c=el.cloneNode(true);c.querySelectorAll('.tex').forEach(x=>x.replaceWith(x.dataset.tex));return c.innerHTML;};
+MathJax.startup.promise.then(()=>{
+  document.head.append(MathJax.svgStylesheet());ready=true;typeset(document.body);
+  new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)typeset(n);}).observe(document.body,{childList:true,subtree:true});
+});
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -1269,7 +1315,9 @@ let history_=[],busy=null,attached=null;
 const chats=[];
 function md(t){
   const code=[];
-  t=esc(t).replace(/```[^\n]*\n?([\s\S]*?)(```|$)/g,(_,c)=>`\u0000${code.push(c)-1}\u0000`);
+  const math=[];
+  t=esc(t).replace(/```[^\n]*\n?([\s\S]*?)(```|$)/g,(_,c)=>`\u0000${code.push(c)-1}\u0000`)
+    .replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?!\d)/g,m=>`\u0001${math.push(m)-1}\u0001`);
   const inline=s=>s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1<i>$2</i>');
   let out='',list='';const close=()=>{if(list){out+=`</${list}>`;list='';}};
   for(const line of t.split('\n')){
@@ -1279,7 +1327,7 @@ function md(t){
     else if((m=line.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/))){const tag=m[1]?'ul':'ol';if(list!==tag){close();out+=`<${tag}>`;list=tag;}out+=`<li>${inline(m[2])}</li>`;}
     else if(line.trim()){close();out+=`<p>${inline(line)}</p>`;}
   }
-  close();return out;
+  close();return out.replace(/\u0001(\d+)\u0001/g,(_,n)=>math[n]);
 }
 /* the chat behaves as it does on the website: a sent message goes to the top, the reply
    types in underneath it, and from then on only the reader moves the view */
@@ -1322,13 +1370,18 @@ function reveal(box){
   function paint(){
     const done=ended&&shown>=target.length;
     let part=target.slice(0,shown);
-    if(!done){if((part.split('**').length-1)%2)part=part.replace(/\*\*(?![\s\S]*\*\*)/,'');part=part.replace(/\*+$/,'');}
+    if(!done){if((part.split('**').length-1)%2)part=part.replace(/\*\*(?![\s\S]*\*\*)/,'');part=part.replace(/\*+$/,'');
+      if((part.split('$$').length-1)%2)part=part.slice(0,part.lastIndexOf('$$'));
+      for(const [a,b] of [['\\(','\\)'],['\\[','\\]']])if(part.lastIndexOf(a)>part.lastIndexOf(b))part=part.slice(0,part.lastIndexOf(a));
+      const line=part.slice(part.lastIndexOf('\n')+1).replace(/\$\$[\s\S]*?\$\$/g,m=>'_'.repeat(m.length));
+      if((line.split('$').length-1)%2)part=part.slice(0,part.lastIndexOf('$'));}
     const t=document.createElement('template');t.innerHTML=md(part);
     const next=[...t.content.children];
     if(box.firstElementChild?.classList.contains('think'))box.replaceChildren();
-    next.forEach((node,i)=>{const old=box.children[i];
+    next.forEach((node,i)=>{const old=box.children[i];node._src=node.innerHTML;
       if(!old){if(!still)node.classList.add('blockIn');box.append(node);}
-      else if(old.tagName!==node.tagName||old.innerHTML!==node.innerHTML)old.replaceWith(node);});
+      else if(old.tagName!==node.tagName||old._src!==node._src)old.replaceWith(node);});
+    typesetMath(box);
     while(box.children.length>next.length)box.lastElementChild.remove();
     room();
     if(done)waiting.splice(0).forEach(f=>f());
@@ -1850,7 +1903,7 @@ function showSection(i){const all=secEls();if(!all[i])return;secAt=i;all.forEach
 /* edits are kept here at once, and sent to the server after a pause */
 function saveGuide(){
   const key=fileKey(),list=getGuide(),els=secEls();
-  els.forEach((el,i)=>{const x=list[i],html=el.querySelector('.body').innerHTML;if(x.html===html)return;x.html=html;if(!x.id)return;x.edited=true;
+  els.forEach((el,i)=>{const x=list[i],html=untexHtml(el.querySelector('.body'));if(x.html===html)return;x.html=html;if(!x.id)return;x.edited=true;
     clearTimeout(dirty[x.id]);dirty[x.id]=setTimeout(()=>api(`/library/api/pack/${packs[key]}/section/${x.id}/content`,{method:'PATCH',json:{edited_html:x.html}}).catch(()=>toast('Saved on this computer only')),1200);});
   persist();guideState(true);
 }

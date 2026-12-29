@@ -28,6 +28,7 @@ const WELCOME_HTML: &str = include_str!("../assets/welcome.html");
 // The desktop reader and the PDF library it draws with, shipped in the app.
 const READER_HTML: &str = include_str!("../assets/reader/reader.html");
 const PDF_JS: &str = include_str!("../assets/reader/pdf.min.js");
+const MATH_JS: &str = include_str!("../assets/reader/mathjax.js");
 const PDF_WORKER_JS: &str = include_str!("../assets/reader/pdf.worker.min.js");
 const HOME: &str = "/__desktop/reader";
 const GATE_COOKIE: &str = "motown_desktop";
@@ -92,6 +93,7 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
         "/__desktop/inject.css" => return asset(INJECT_CSS, "text/css; charset=utf-8"),
         HOME => return asset(READER_HTML, "text/html; charset=utf-8"),
         "/__desktop/pdf.js" => return asset(PDF_JS, "application/javascript; charset=utf-8"),
+        "/__desktop/mathjax.js" => return asset(MATH_JS, "application/javascript; charset=utf-8"),
         "/__desktop/pdf.worker.js" => return asset(PDF_WORKER_JS, "application/javascript; charset=utf-8"),
         "/__desktop/status" => return status(&app),
         "/__desktop/open" => return open_outside(req.uri().query().unwrap_or("")),
