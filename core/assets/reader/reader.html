@@ -545,11 +545,17 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make label:has(>input[type=radio]:checked){background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
 .make label:has(>:focus-visible){outline:2px solid var(--text-primary);outline-offset:-2px}
 #dlg.make .mkTopics>b{display:block;font-size:13px;margin-bottom:6px}.make .mkTopics[hidden]{display:none}
-#dlg.make .mkTopics>div{max-height:min(220px,30vh);overflow:auto;border:1px solid var(--border);border-radius:12px;padding:4px}
-#dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:10px;padding-top:7px;padding-bottom:7px;padding-right:12px;border-radius:8px;cursor:pointer;font-size:13px}
-.make .mkTopics label:has(:checked){background:color-mix(in srgb,var(--text-primary) 12%,transparent);font-weight:600}
-.make .mkTopics input{position:absolute;opacity:0;width:1px;height:1px}.make .mkTopics label:has(:focus-visible){outline:2px solid var(--text-primary)}
+#dlg.make .mkTopics>div{max-height:min(230px,30vh);overflow:auto;scrollbar-width:none}
+#dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px;padding-right:8px;border-radius:8px;cursor:pointer;font-size:14px}
+#dlg.make .mkTopics label:hover{background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+.make .mkTopics small{display:block;font-size:12px;color:var(--text-secondary)}
+#dlg.make .mkTopics input{appearance:none;width:18px;height:18px;flex-shrink:0;margin:0;padding:0;border:1.5px solid color-mix(in srgb,var(--text-primary) 35%,transparent);border-radius:50%;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .12s,border-color .12s}
+#dlg.make .mkTopics input:checked{background:var(--text-primary);border-color:var(--text-primary)}
+#dlg.make .mkTopics input:checked::after{content:'';width:4px;height:8px;margin-top:-2px;border:solid var(--bg-page);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#dlg.make .mkTopics input:disabled{opacity:.35;cursor:default}
+#dlg.make .mkTopics input:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
 .make .mkTopics .muted{display:flex;align-items:center;gap:8px;margin:0}
+.fcTools .spinning .ic{animation:spinIt 1s linear infinite}@keyframes spinIt{to{transform:rotate(360deg)}}
 #dlg.make .mkLine{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600}
 .make .mkLine small{font-weight:400}
 .make .mkCount{display:flex;gap:6px}
@@ -1613,28 +1619,32 @@ async function uploadPack(say){
   throw new Stop('Your file is still being read. Try again in a minute.');
 }
 const content=(id,tool)=>api(`/library/pack/${id}/resource-content?type=${KINDS[tool].type}&group=0`).catch(e=>{if(e.message==='signin')throw e;return {ok:false,error:e.message};});
-async function generate(tool,n,topic){
+async function generate(tool,n,topics=[]){
   const k=KINDS[tool],key=fileKey(),jk=tool+key;
   if(jobs[jk])return;
   const say=t=>{jobs[jk]=t;const p=$('fcPhase');if(p&&S.screen===tool&&fileKey()===key)p.textContent=t;};
-  const mine=data(),before=mine[tool].length;
+  const mine=data(),start=mine[tool].length;
+  const batches=topics.length?topics.map((t,i)=>[t,Math.floor(n/topics.length)+(i<n%topics.length?1:0)]):[[null,n]];
   say('Preparing your file…');if(S.screen===tool)render();
+  const shown=()=>{delete jobs[jk];if(fileKey()===key){fillSets();if(S.screen===tool){S.deck=null;S.qzKeep=null;render();}else toast(k.tab+' ready');}};
   try{
     const id=await ensurePack(say);
-    say(({quiz:'Writing questions…',fill:'Writing sentences…'})[tool]||'Writing flashcards…');
-    const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:n,...(topic?{topic}:{})}});
-    let got=null;
-    for(let i=0;i<90&&!got;i++){
-      const c=await content(id,tool),list=c.content?.[k.key]||[];
-      if(c.status==='failed')throw new Stop('Motown AI could not write these. Try again.');
-      if(list.length&&(list.length>before||r.status!=='generating'))got=list;else if(r.status!=='generating'&&i>2)break;else await wait(2500);
+    for(const [b,[topic,count]] of batches.entries()){
+      const before=mine[tool].length;
+      say((({quiz:'Writing questions…',fill:'Writing sentences…'})[tool]||'Writing flashcards…')+(batches.length>1?` (topic ${b+1} of ${batches.length})`:''));
+      const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:count,...(topic?{topic}:{})}});
+      let got=null;
+      for(let i=0;i<90&&!got;i++){
+        const c=await content(id,tool),list=c.content?.[k.key]||[];
+        if(c.status==='failed')throw new Stop('Motown AI could not write these. Try again.');
+        if(list.length&&(list.length>before||r.status!=='generating'))got=list;else if(r.status!=='generating'&&i>2)break;else await wait(2500);
+      }
+      if(!got)throw new Stop(r.message||'Nothing new came back. Try again.');
+      mine[tool]=got;save_('mt-study',study);
     }
-    if(!got)throw new Stop(r.message||'Nothing new came back. Try again.');
-    mine[tool]=got;save_('mt-study',study);
-    if(before&&got.length<=before)toast('No new '+k.noun+' to add');
-    delete jobs[jk];
-    if(fileKey()===key){fillSets();if(S.screen===tool){S.deck=null;S.qzKeep=null;render();}else toast(k.tab+' ready');}
-  }catch(e){delete jobs[jk];if(S.screen===tool)render();problem(e);}
+    if(start&&mine[tool].length<=start)toast('No new '+k.noun+' to add');
+    shown();
+  }catch(e){if(mine[tool].length>start)shown();else{delete jobs[jk];if(S.screen===tool)render();}problem(e);}
 }
 function go(screen){
   if(!S.doc)return toast('Open a file first');
@@ -1656,21 +1666,33 @@ async function listTopics(pick){
     const id=await ensurePack(()=>wait_('Reading topics…'));
     const list=(await api(`/library/pack/${id}/topics`)).topics||[];
     if(!list.length)return show('');
-    const row=(v,label,level=1)=>`<label style="padding-left:${level*12}px"><input type="radio" name="topic" value="${esc2(v)}" ${v?'':'checked'}><span>${esc2(label)}</span></label>`;
-    show(`<b id="topicLabel">Topic</b><div role="radiogroup" aria-labelledby="topicLabel">${row('','All topics')}${list.map(t=>row(t.title,t.title,Math.min(t.level||1,3))).join('')}</div>`);
-    el?.querySelectorAll('[name=topic]').forEach(r=>r.onchange=()=>pick(r.value));
+    const row=(v,label,level=1,hint='')=>`<label style="padding-left:${level*12-2}px"><input type="checkbox" value="${esc2(v)}" ${v?'':'checked'}><span>${esc2(label)}${hint?`<small>${hint}</small>`:''}</span></label>`;
+    show(`<b id="topicLabel">Topics</b><div role="group" aria-labelledby="topicLabel">${row('','Auto detect',1,'Motown AI picks for you')}${list.map(t=>row(t.title,t.title,Math.min(t.level||1,3))).join('')}</div>`);
+    if(!el)return;
+    const auto=el.querySelector('input[value=""]'),rest=[...el.querySelectorAll('input')].filter(x=>x!==auto);
+    /* every ticked topic needs at least one item of its own */
+    const limit=()=>+$('dlg').querySelector('[data-n][aria-pressed=true]').dataset.n;
+    const sync=changed=>{
+      if(changed===auto&&auto.checked)rest.forEach(x=>x.checked=false);
+      let on=rest.filter(x=>x.checked);
+      on.splice(limit()).forEach(x=>x.checked=false);
+      auto.checked=!on.length;rest.forEach(x=>x.disabled=!x.checked&&on.length>=limit());
+      pick(on.map(x=>x.value));
+    };
+    el.onchange=e=>sync(e.target);
+    $('dlg').querySelectorAll('[data-n]').forEach(x=>x.addEventListener('click',()=>sync()));
   }catch(e){show('');}
 }
 function makeCard(tool,n){
   const k=KINDS[tool],adding=allItems(tool).length>0;
-  let topic='';
-  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('book')}<span>${esc2(S.name)}</span></p>
+  let topics=[];
+  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('file-text')}<span>${esc2(S.name)}</span></p>
     <div class="mkTopics" hidden></div>
     <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span></span></label>
     <div class="mkCount" role="group" aria-labelledby="countLabel">${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
     ${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,
-    (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{S.tier=S.topics=null;go(tool);generate(tool,n,topic);},'make');
-  listTopics(t=>topic=t);
+    (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{S.tier=S.topics=null;go(tool);generate(tool,n,topics);},'make');
+  listTopics(t=>topics=t);
   const d=$('dlg');
   d.querySelector('.row.end').insertAdjacentHTML('afterbegin',`<span id="cost">${+(n*RATES[tool][0]).toFixed(1)} credits</span>`);
   d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;d.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('cost').textContent=`${+(n*RATES[tool][0]).toFixed(1)} credits`;});
@@ -1724,7 +1746,7 @@ function renderCards(v){
   if(!list.length){v.innerHTML=`<div class="center fcWrap"><div class="fcState"><h2>Nothing here yet</h2><p class="muted">No flashcards match these filters.</p><button data-act="clear">Show all</button></div></div>`;return;}
   if(S.i>=list.length){v.innerHTML=`<div class="center fcWrap">${roundEnd(list,S.answers.filter(Boolean).length,{more:'More cards'})}</div>`;return;}
   const [q,a]=list[S.i],topic=esc2(topicOf(list[S.i]));
-  const face=(side,label,body,foot)=>`<div class="fcFace ${side}"><header><span>${label} · ${topic}</span><span class="fcTools"><button class="flat" data-act="drop" aria-label="Delete this card" data-tip="Delete card">${icon('trash')}</button></span></header><div class="fcText"><p>${body}</p></div><footer>${foot}</footer></div>`;
+  const face=(side,label,body,foot)=>`<div class="fcFace ${side}"><header><span>${label} · ${topic}</span><span class="fcTools"><button class="flat" data-act="redo" aria-label="Regenerate this card" data-tip="Regenerate card">${icon('refresh')}</button><button class="flat" data-act="drop" aria-label="Delete this card" data-tip="Delete card">${icon('trash')}</button></span></header><div class="fcText"><p>${body}</p></div><footer>${foot}</footer></div>`;
   const to=(S.i+1)/list.length*100,from=S.qzW??to;S.qzW=to;
   v.innerHTML=`<div class="center fcWrap">
     <div class="qzTop"><div class="qzProg" role="progressbar" aria-label="Card ${S.i+1} of ${list.length}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${S.i+1}"><i style="width:${to}%;--from:${from}%"></i></div></div>
@@ -1751,6 +1773,27 @@ function cardTo(i){
   Object.assign(ghost.style,{left:at[0]+'px',top:at[1]+'px',width:at[2]+'px',height:at[3]+'px'});
   next.parentElement.append(ghost);ghost.onanimationend=()=>ghost.remove();
 }
+/* one new item in place of this one, through the website's own regenerate route */
+let redoing=false;
+async function redoItem(button){
+  const tool=S.screen,x=S.deck?.[S.i],at=S.i,key=fileKey(),id=packs[key],as={cards:asCard,quiz:asQuiz,fill:asFill}[tool];
+  if(!x||redoing)return;
+  if(!id)return toast('This one can’t be rewritten. Open its file to make more.');
+  redoing=true;button.classList.add('spinning');toast('Writing a new one…');
+  try{
+    const have=await content(id,tool),list=have.content?.[KINDS[tool].key]||[],index=list.findIndex(r=>JSON.stringify(as(r))===JSON.stringify(x));
+    if(index<0||!have.resource_id)throw new Stop('This item is no longer in your library.');
+    await api(`/library/pack/${id}/assessment-item/regenerate`,{method:'POST',json:{resource_type:KINDS[tool].type,resource_id:have.resource_id,item_index:index,fingerprint:'',topic:list[index].topic||null}});
+    const now=(await content(id,tool)).content?.[KINDS[tool].key]||[],raw=now[index],fresh=raw&&as(raw);
+    if(!fresh)throw new Stop('Nothing new came back. Try again.');
+    study[key][tool]=now;save_('mt-study',study);
+    if(fileKey()!==key)return;
+    const all=allItems(tool),n=all.indexOf(x);if(n>=0)all[n]=fresh;
+    if(raw.topic)ITEM_TOPIC[fresh[0]]=raw.topic;
+    if(S.screen===tool&&S.deck?.[at]===x){S.deck[at]=fresh;S.back=false;delete S.picks[at];delete S.answers[at];render();}
+    toast('Rewritten');
+  }catch(e){problem(e);}finally{redoing=false;button.classList.remove('spinning');}
+}
 function dropCard(){
   const x=S.deck[S.i],what=({quiz:'question',fill:'sentence'})[S.screen]||'card';
   dialog(`Delete this ${what}?`,`<p>“${S.screen==='fill'?x[0].trim()+'…':x[0]}” will be removed from the set.</p>`,'Delete',()=>{const all=allItems(S.screen);all.splice(all.indexOf(x),1);data().removed.push(x[0]);save_('mt-study',study);S.deck.splice(S.i,1);S.answers.splice(S.i,1);S.picks.splice(S.i,1);if(S.i>=S.deck.length)S.i=Math.max(0,S.deck.length-1);S.back=false;render();toast(what[0].toUpperCase()+what.slice(1)+' deleted');});
@@ -1776,7 +1819,7 @@ function renderQuiz(v){
   const to=(S.i+1)/list.length*100,from=S.qzW??to;S.qzW=to;
   state(`<div class="qzTop"><div class="qzProg" role="progressbar" aria-label="Question ${S.i+1} of ${list.length}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${S.i+1}"><i style="width:${to}%;--from:${from}%"></i></div>${quizTimed()?`<span class="qzTime${left<=60000?' low':''}" role="timer" aria-label="Time left" data-tip="Submits when time runs out">${icon('clock')}<b id="qzTime">${clock(left)}</b></span>`:''}</div>
     <div class="fcStage qzStage"><div class="fcCard qzCard"><div class="fcFace">
-      <header><span class="qzEye">Question ${S.i+1} of ${list.length} · ${esc2(topicOf(item))}</span><span class="fcTools"><button class="flat" data-act="drop" aria-label="Delete this question" data-tip="Delete question">${icon('trash')}</button></span></header>
+      <header><span class="qzEye">Question ${S.i+1} of ${list.length} · ${esc2(topicOf(item))}</span><span class="fcTools"><button class="flat" data-act="redo" aria-label="Regenerate this question" data-tip="Regenerate question">${icon('refresh')}</button><button class="flat" data-act="drop" aria-label="Delete this question" data-tip="Delete question">${icon('trash')}</button></span></header>
       <div class="qzBody">
         <h2>${item[0]}</h2><div class="qzOpts">${opts}</div>
         ${done?`<div class="qzWhy" aria-live="polite"><p>${why?why+' ':''}${item[3]}</p><footer><span></span><button class="flat" data-act="explain">${icon('message-circle')}Ask about this</button></footer></div>`:''}
@@ -1818,7 +1861,7 @@ function renderFill(v){
   const sentence=first+answers.map((a,n)=>`<span class="fiGroup"><input class="fiBlank${done?pick.ok[n]?' right':' wrong':''}" data-n="${n}" value="${esc2(pick.v[n]||'')}" style="width:${fiWidth(a[0],pick.v[n])}ch" aria-label="Blank ${n+1}" autocomplete="off" spellcheck="false" ${done?'disabled':''}>${/^[.,;:!?]/.test(after[n])?after[n][0]:''}</span>${after[n].replace(/^[.,;:!?]/,'')}`).join('');
   const to=(S.i+1)/list.length*100,from=S.qzW??to;S.qzW=to;
   const full=answers.every((a,n)=>(pick.v[n]||'').trim());
-  const tools=`<span class="fcTools"><button class="flat" data-act="drop" aria-label="Delete this sentence" data-tip="Delete sentence">${icon('trash')}</button></span>`;
+  const tools=`<span class="fcTools"><button class="flat" data-act="redo" aria-label="Regenerate this sentence" data-tip="Regenerate sentence">${icon('refresh')}</button><button class="flat" data-act="drop" aria-label="Delete this sentence" data-tip="Delete sentence">${icon('trash')}</button></span>`;
   const key=answers.map(a=>`<b>${esc2(a[0])}</b>`).join(' and ');
   state(`<div class="qzTop"><div class="qzProg" role="progressbar" aria-label="Sentence ${S.i+1} of ${list.length}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${S.i+1}"><i style="width:${to}%;--from:${from}%"></i></div></div>
     <div class="fcStage fiStage"><div class="fcCard fiCard${S.back?' flipped':''}">
@@ -1866,6 +1909,7 @@ document.addEventListener('click',e=>{
   if(a==='next')cardTo(S.screen!=='cards'?S.i+1:S.i<S.deck.length-1?S.i+1:0);
   if(a==='more')makeCard(S.screen,10);
   if(a==='drop')dropCard();
+  if(a==='redo')redoItem(b);
   if((a==='got'||a==='miss')&&S.deck[S.i]){mark(a==='got');S.answers[S.i]=a==='got';cardTo(S.i+1);}
   if(a==='again'){deal();render();}
   if(a==='clear'){S.topics=S.tier=null;deal();render();}
