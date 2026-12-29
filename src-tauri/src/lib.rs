@@ -105,6 +105,10 @@ fn frame(app: &tauri::AppHandle, system: bool) {
 /// session lands in the app.
 fn navigate(app: &tauri::AppHandle, url: &url::Url, local_origin: &str, upstream: &url::Url) -> bool {
     let origin = url.origin().ascii_serialization();
+    // The video player inside the Videos tab: a frame, not somewhere the window is going.
+    if matches!(url.host_str(), Some("www.youtube.com" | "www.youtube-nocookie.com")) && url.path().starts_with("/embed/") {
+        return true;
+    }
     // Only our own screens draw window buttons. Anything else shown in the window (Google
     // sign-in, a page from the site) gets the normal title bar back, so it can still be closed.
     if matches!(url.scheme(), "http" | "https") {

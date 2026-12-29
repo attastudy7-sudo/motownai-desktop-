@@ -921,6 +921,15 @@ body.calm *,body.calm *::before,body.calm *::after{transition:none!important;ani
   :root:not([data-theme=dark]) option:is(:hover,:focus-visible){background:var(--bg-secondary)}
 }
 </style>
+<style>
+.vd{width:min(860px,100%);margin:0 auto;padding:20px 16px 40px}
+.vd iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.vd ol{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vd li button{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:10px;background:none;text-align:left;color:var(--text-primary)}
+.vd li button:hover,.vd li button[aria-current]{background:var(--bg-secondary)}
+.vd img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none}
+.vdNote{margin:64px auto;text-align:center;color:var(--text-secondary)}
+</style>
 <div id="winBtns" hidden><button type="button" data-win="minimize" aria-label="Minimise"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button><button type="button" data-win="toggle_maximize" aria-label="Maximise or restore"><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z"/></svg></button><button type="button" data-win="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>
 <style>
 /* The menu bar is the title bar: there is no second strip from the operating system. */
@@ -1076,10 +1085,10 @@ function render(){
   if(d?.virtual&&S.screen==='doc')S.screen='cards';
   if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
-  $('tabs').hidden=!study_||solving;$('tabs').innerHTML=study_&&!solving?Object.keys(TOOLS).filter(k=>k!=='doc'||!d.virtual).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
-  $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat||study_;$('chatFab').hidden=!d||S.chat||study_;hidePop();$('toc').hidden=!d||!tocOpen||study_;
+  $('tabs').hidden=!study_||solving;$('tabs').innerHTML=study_&&!solving?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
+  $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
-  if(study_){closeFind();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
+  if(study_){closeFind();setWide(false);showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
   showPanel();
   v.classList.add('doc');
   if(v.dataset.key!==String(d.id)){v.dataset.key=d.id;v.innerHTML='<div id="pages"></div>';v.scrollTop=0;build($('pages'));layout();drawMarks();buildToc();closeFind();}
@@ -1634,7 +1643,7 @@ const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
 const packs=load_('mt-packs',{}),study=load_('mt-study',{}),guides=load_('mt-guide',{}),jobs={};
 const CARDS=[],QUIZ=[],FILLS=[],WHY={},ITEM_TOPIC={};
-const TOOLS={doc:'File',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins'},TOOLICON={doc:'file-text',cards:'cards',quiz:'list-check',fill:'forms'};
+const TOOLS={doc:'File',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
 const RATES={cards:[0.2],quiz:[0.5],fill:[0.5]};
 const KINDS={cards:{tab:'Flashcards',noun:'cards',hint:'Flip and self-check',make:'generate-flashcards',type:'flashcards',key:'flashcards'},quiz:{tab:'Quiz',noun:'questions',hint:'Multiple choice with explanations',make:'generate-quiz',type:'quiz',key:'quiz'},fill:{tab:'Fill-ins',noun:'blanks',hint:'Type the missing word',make:'generate-fill-ins',type:'fill_in',key:'fill_in'}};
 const TIERS=['unfamiliar','learning','familiar','mastered'];
@@ -2012,8 +2021,26 @@ document.addEventListener('input',e=>{
   e.target.style.width=fiWidth(S.deck[S.i][1][n][0],e.target.value)+'ch';
   $('check').disabled=!blanks().every(x=>x.value.trim());
 });
+/* the videos the site found for this pack */
+const videos={};
+async function renderVideos(v,at=0){
+  const id=packs[fileKey()],note=t=>{v.innerHTML=`<p class="vdNote">${t}</p>`;};
+  if(!videos[id]){note('Loading…');
+    try{const j=await api(`/library/pack/${id}/videos-data`),list=(j.videos||[]).filter(x=>/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(x.embed_url));
+      if(j.ready&&list.length)videos[id]=list;
+    }catch(e){if(S.screen==='video')note(e instanceof Stop&&e.message!=='signin'?esc2(e.message):'Sign in to see this pack’s videos.');return;}}
+  if(S.screen!=='video'||packs[fileKey()]!==id)return;
+  const list=videos[id];
+  if(!list)return note('No videos for this pack yet.');
+  if(!navigator.onLine)return note('Videos need the internet.');
+  const x=list[at];
+  v.innerHTML=`<div class="vd"><iframe src="${esc2(x.embed_url)}" title="${esc2(x.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <ol>${list.map((o,i)=>`<li><button data-vid="${i}" ${i===at?'aria-current="true"':''}>${o.thumbnail?`<img src="${esc2(o.thumbnail)}" alt="">`:''}<span>${esc2(o.title)}</span></button></li>`).join('')}</ol></div>`;
+  v.querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>renderVideos(v,+b.dataset.vid));
+}
 function renderStudy(v){
   const s=S.screen;
+  if(s==='video')return renderVideos(v);
   S.loading=!!jobs[s+fileKey()];
   if(!S.deck||(!S.deck.length&&allItems(s).length&&!S.tier&&!S.topics))deal();
   ({cards:renderCards,quiz:renderQuiz,fill:renderFill})[s](v);
@@ -2023,7 +2050,7 @@ function renderStudy(v){
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
   const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc')return;
-  if(b.dataset.tool){const t=b.dataset.tool;return t==='doc'?go('doc'):startTool(t);}
+  if(b.dataset.tool){const t=b.dataset.tool;return t==='doc'||t==='video'?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
