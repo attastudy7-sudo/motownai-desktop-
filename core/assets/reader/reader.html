@@ -873,8 +873,6 @@ body.textSmall #log{font-size:13px}body.textLarge #log{font-size:16px}
 body.paperWarm #pages canvas,body.paperWarm #pages img{filter:sepia(.3) brightness(.96)}body.paperDim #pages canvas,body.paperDim #pages img{filter:brightness(.82)}
 body.paperWarm #pages>*{background:#f7f0df}body.paperDim #pages>*{background:#d2d2d2}
 body.noBar #docbar{display:none}
-/* reading a file has its own toolbar, so the rail steps aside; with the toolbar hidden it stays, as the way out */
-body:not(.noBar) #tabs.inFile{display:none}
 /* smaller windows keep the toolbar on one line */
 @media(max-width:1100px){#docbar i{margin:0 2px}#docbar #studyBtn{padding:0 9px}#studyBtn span{display:none}}
 body.calm *,body.calm *::before,body.calm *::after{transition:none!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
@@ -884,8 +882,10 @@ body.calm *,body.calm *::before,body.calm *::after{transition:none!important;ani
 .hRail{width:72px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-right:1px solid var(--border)}
 .hRail button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:10px;background:none;font-size:11px;line-height:14px;color:var(--text-secondary)}
 .hRail button:hover{background:var(--bg-card);color:var(--text-primary)}.hRail button[aria-current]{background:var(--bg-secondary);color:var(--text-primary);font-weight:600}.hRail .end{margin-top:auto}
-#tabs{order:-2;background:var(--bg-card);overflow-y:auto;gap:2px}#tabs button{flex-shrink:0;padding:7px 0 5px}#tabs .ic{width:20px;height:20px}
-#tabs hr{flex-shrink:0;width:36px;margin:4px auto;border:0;border-top:1px solid var(--border)}#tabs button[aria-disabled=true]{opacity:.38}#tabs button[aria-disabled=true]:hover{background:none;color:var(--text-secondary)}
+#side{order:-2}#side[hidden]{display:none}
+#tabs{display:flex;flex-shrink:0;gap:4px;padding:0 16px;background:var(--bg-card);border-bottom:1px solid var(--border);overflow-x:auto}#tabs[hidden]{display:none}
+#tabs button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--text-secondary);white-space:nowrap}
+#tabs button:hover{color:var(--text-primary)}#tabs button[aria-current]{border-bottom-color:var(--primary);color:var(--text-primary);font-weight:600}#tabs .ic{width:16px;height:16px}
 .hPane{flex:1;min-width:0;overflow:auto;scrollbar-width:none}
 .hWrap{box-sizing:border-box;max-width:1096px;margin:0 auto;padding:32px 32px 64px}
 .hBack{display:flex;align-items:center;gap:6px;max-width:100%;margin:-8px 0 16px -6px;padding:4px 10px 4px 6px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--text-secondary)}.hBack:hover{background:var(--bg-card);color:var(--text-primary)}
@@ -985,8 +985,9 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
 </script>
 <div id="menu" role="menu"></div>
 <div id="gate" role="main" hidden></div>
+<nav id="tabs" hidden aria-label="Study tools"></nav>
 <div id="work">
-  <nav id="tabs" class="hRail" aria-label="Main"></nav>
+  <nav id="side" class="hRail" hidden aria-label="Home"></nav>
   <nav id="toc" aria-label="Contents" hidden></nav>
   <main>
     <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="packFiles" aria-label="Files in this pack" title="Files in this pack" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></svg></button><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button><i></i><button id="studyBtn" title="Study guide, flashcards, quiz and more" aria-label="Study"><span>Study</span></button></div>
@@ -1109,15 +1110,15 @@ const actionFor=(e,card)=>{const c=combo(e);return c&&KEYS.find(([id])=>CARDKEYS
 const keepPrefs=()=>{try{localStorage.setItem('mt-prefs',JSON.stringify(prefs));}catch(_){}};
 function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();applyTheme();}
 
-const RAIL={doc:'File',guide:'Guide',cards:'Cards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'};
-/* one rail on every screen: places in the app, then the views of the open file */
-function drawRail(){
+/* Home has its sidebar; the views of an open file are a row across the top, out of the way while reading */
+function drawNav(){
   const d=S.doc,home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
-  const item=(k,label,i,{on,off,c=''}={})=>`<button type="button" data-tool="${k}" class="${c}" title="${off||TOOLS[k]||label}"${on?' aria-current="page"':''}${off?' aria-disabled="true"':''}>${icon(i)}${label}</button>`;
-  const why=k=>!d?'Open a file first':k==='doc'&&d.virtual?'This pack has no file':k==='video'&&!packs[fileKey()]?'Videos come with a study pack':'';
-  $('tabs').classList.toggle('inFile',!home&&!!d&&S.screen==='doc');
-  $('tabs').innerHTML=item('home','Home','home',{on:home&&H.at!=='lib'})+item('lib','Library','books',{on:home&&H.at==='lib'})+item('open','Open','folder-open')+'<hr>'
-    +Object.keys(TOOLS).map(k=>item(k,RAIL[k],TOOLICON[k],{on:!home&&!!d&&k===S.screen,off:why(k)})).join('')+item('settings','Settings','settings',{c:'end'});
+  const item=(k,label,i,on,c='')=>`<button type="button" data-tool="${k}" class="${c}"${on?' aria-current="page"':''}>${icon(i)}${label}</button>`;
+  $('side').hidden=!home;
+  $('side').innerHTML=item('home','Home','home',H.at!=='lib')+item('lib','Library','books',H.at==='lib')+item('open','Open','folder-open')+item('settings','Settings','settings',false,'end');
+  const row=!home&&!!d&&S.screen!=='solve'&&S.screen!=='live'&&(S.screen!=='doc'||document.body.classList.contains('noBar'));
+  $('tabs').hidden=!row;
+  $('tabs').innerHTML=row?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>item(k,TOOLS[k],TOOLICON[k],k===S.screen)).join(''):'';
 }
 function render(){
   if(!$('studyBtn').querySelector('.ic'))$('studyBtn').insertAdjacentHTML('afterbegin',icon('cards'));
@@ -1127,10 +1128,10 @@ function render(){
   $('hCtx').hidden=true;
   const home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
   v.classList.toggle('home',home);
-  drawRail();
+  drawNav();
   if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
   const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
-  if(d?.virtual&&S.screen==='doc'){S.screen='cards';drawRail();}
+  if(d?.virtual&&S.screen==='doc'){S.screen='cards';drawNav();}
   if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
   $('guideView').hidden=true;$('row').hidden=false;
@@ -2140,7 +2141,7 @@ function renderStudy(v){
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
   const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
-  if(b.dataset.tool){const t=b.dataset.tool;if(b.getAttribute('aria-disabled'))return toast(b.title);if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
+  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
