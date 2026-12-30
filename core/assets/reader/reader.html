@@ -102,8 +102,14 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 .ckFoot{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
 .ckFoot button,.ckDone button{border-radius:999px;padding:9px 20px;font-size:13px;font-weight:600}
 #checkPane .go{margin-left:auto;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card)}
-.ckDone{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.ckDone h2{margin:0;font-size:26px}.ckDone p{margin:0;color:var(--text-secondary)}
-.ckDone div{display:flex;gap:10px;margin-top:14px}#checkPane .ckDone .go{margin:0}
+.ckDone{margin:auto;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:16px 0;overflow:auto}
+.ckDone h2{margin:0;font-size:26px;letter-spacing:-.01em}.ckDone strong{font-size:18px}.ckDone p{margin:0;max-width:36ch;line-height:1.6;color:var(--text-secondary)}
+.ckRing{position:relative;flex:none;width:132px;height:132px;margin-bottom:8px}.ckRing svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ckRing circle{fill:none;stroke:var(--bg-secondary);stroke-width:3}.ckRing .got{stroke:var(--text-primary);stroke-linecap:round}.ckRing.full .got{stroke:var(--ok)}
+.ckRing b{position:absolute;inset:0;display:grid;place-items:center;font-size:27px}
+.ckDone div:not(.ckRing){display:flex;flex-direction:column;gap:10px;width:100%;margin-top:10px}
+#checkPane .ckDone div button{width:100%;min-height:52px;border-radius:16px;font-size:15px}#checkPane .ckDone .go{margin:0}
+#checkPane .ckDone .ckLink{border:0;background:none;color:var(--text-secondary)}
 .pickList{display:flex;flex-direction:column;gap:2px;max-height:min(52vh,420px);overflow:auto;margin:0 -10px}
 #dlg .pickRow{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-shrink:0;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:12px}
 #dlg .pickRow:not(:disabled):is(:hover,:focus-visible){background:var(--bg-secondary)}#dlg .pickRow:disabled{opacity:.45}
@@ -2243,16 +2249,12 @@ async function startCheck(i){
     if(!qs.length)return toast(sec?'No quiz for this section yet':'No final assessment for this pack yet');
     closeCheck();check={id,sec,at:secAt,title:sec?sec.t:'Final assessment',qs,i:0,picks:[],end:quizTimed()?Date.now()+qs.length*60000:0,done:false};
     $('notes').hidden=true;$('checkPane').hidden=false;drawCheck();
-    if(check.end)checkTick=setInterval(()=>{if(!check||check.done)return clearInterval(checkTick);const left=check.end-Date.now(),t=$('checkTime');if(t)t.textContent=clock(left);if(left<=0)finishCheck();},500);
+    if(check.end)checkTick=setInterval(()=>{if(!check||check.done)return clearInterval(checkTick);const left=check.end-Date.now(),t=$('checkTime');if(t)t.textContent=clock(left);if(left<=0)finishCheck(true);},500);
   }catch(e){problem(e);}
 }
 function drawCheck(){
   const c=check,box=$('checkPane');
-  if(c.done){
-    const n=c.qs.filter((q,i)=>c.picks[i]===q.right).length;
-    box.innerHTML=`<div class="ckDone"><p>${esc2(c.title)}</p><h2>You got ${n} of ${c.qs.length}</h2><div><button data-cp="back">Back to the guide</button><button class="go" data-cp="again">Try again</button></div></div>`;
-    return;
-  }
+  if(c.done)return c.finished?drawGuideDone():drawScore();
   const q=c.qs[c.i],pick=c.picks[c.i],last=c.i===c.qs.length-1;
   const opts=q.opts.map((o,n)=>{
     const state=!pick?'':o.l===q.right?'right':o.l===pick?'wrong':'dim',mark=state==='right'?icon('check'):state==='wrong'?icon('x'):'ABCDEF'[n];
@@ -2262,8 +2264,28 @@ function drawCheck(){
     ${pick&&q.why?`<div class="qzWhy" aria-live="polite"><p>${esc2(q.why)}</p></div>`:''}</div>
     <div class="ckFoot"><button data-cp="back">Leave</button>${pick?`<button class="go" data-cp="next">${last?'Finish':'Next'}</button>`:''}</div>`;
 }
-function finishCheck(){
-  clearInterval(checkTick);const c=check;c.done=true;drawCheck();
+/* the website's end screens: the score for one quiz, then the whole guide */
+const scoreRing=pc=>{const around=2*Math.PI*16.5;return `<div class="ckRing${pc===100?' full':''}" role="img" aria-label="${pc} percent"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/>${pc?`<circle class="got" cx="18" cy="18" r="16.5" stroke-dasharray="${around}" stroke-dashoffset="${around*(1-pc/100)}"/>`:''}</svg><b>${pc}%</b></div>`;};
+const nextSection=c=>{const list=getGuide(),i=c.sec?list.findIndex(x=>x.id===c.sec.id):-1;return i>=0&&list[i+1]?i+1:null;};
+function drawScore(){
+  const c=check,n=c.qs.filter((q,i)=>c.picks[i]===q.right).length,total=c.qs.length;
+  $('checkPane').innerHTML=`<div class="ckDone">${scoreRing(Math.round(n/total*100))}<h2>${c.timedOut?'Time’s up':c.sec?'Section complete':'Assessment complete'}</h2><strong>${n} / ${total} correct</strong>
+    <p>${c.timedOut?'Time’s up. Review the explanations to strengthen your understanding.':n===total?'Perfect score!':'Review the explanations to strengthen your understanding.'}</p>
+    <div>${nextSection(c)===null?'<button class="go" data-cp="finish">Finish</button>':'<button class="go" data-cp="continue">Continue</button>'}<button data-cp="again">${c.sec?'Retake quiz':'Retake assessment'}</button></div>
+    <button class="ckLink" data-cp="back">${c.sec?'Back to section':'Back to sections'}</button></div>`;
+}
+function drawGuideDone(){
+  const list=getGuide().filter(x=>x.id),done=list.filter(x=>x.done).length;
+  const got=list.reduce((a,x)=>a+(x.score||0),0),of=list.reduce((a,x)=>a+(x.total||0),0);
+  $('checkPane').innerHTML=`<div class="ckDone">${scoreRing(of?Math.round(got/of*100):done===list.length?100:0)}<h2>Study guide complete!</h2><strong>${done}/${list.length} sections · Score: ${got}/${of}</strong>
+    <p>${QUIZ.length?'You finished the whole guide. Now test yourself with a quiz to lock it in.':'You finished the whole guide. Review any section again whenever you like.'}</p>
+    <div>${QUIZ.length?'<button class="go" data-cp="quiz">Take the quiz</button>':''}<button data-cp="menu">Back to the guide</button><button data-cp="restart">Start over</button></div></div>`;
+}
+function finishCheck(timedOut){
+  clearInterval(checkTick);const c=check;c.done=true;c.timedOut=!!timedOut;
+  const x=c.sec&&getGuide().find(x=>x.id===c.sec.id);
+  if(x){Object.assign(x,{done:true,score:c.qs.filter((q,i)=>c.picks[i]===q.right).length,total:c.qs.length});persist();}
+  drawCheck();
   if(c.sec)api(`/library/api/pack/${c.id}/section/${c.sec.id}/complete`,{method:'POST',json:{score:c.qs.filter((q,i)=>c.picks[i]===q.right).length,total:c.qs.length}}).catch(()=>toast('Score not saved'));
 }
 $('checkPane').onclick=e=>{
@@ -2271,6 +2293,11 @@ $('checkPane').onclick=e=>{
   if(a==='pick'){c.picks[c.i]=c.qs[c.i].opts[+b.dataset.v].l;drawCheck();}
   if(a==='next'){if(c.i<c.qs.length-1){c.i++;drawCheck();}else finishCheck();}
   if(a==='back')showSection(c.at);
+  if(a==='continue')showSection(nextSection(c));
+  if(a==='finish'){c.finished=true;drawCheck();}
+  if(a==='menu')showSection(c.at);
+  if(a==='restart')showSection(0);
+  if(a==='quiz'){closeCheck();go('quiz');}
   if(a==='again')startCheck(c.sec?getGuide().findIndex(x=>x.id===c.sec.id):null);
 };
 /* edits are kept here at once, and sent to the server after a pause */
@@ -2299,7 +2326,7 @@ async function makeGuide(){
       await wait(2500);
     }
     const out=[];
-    for(const s of j.sections){const c=await sectionHtml(id,s.id);if(c.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count});}
+    for(const s of j.sections){const c=await sectionHtml(id,s.id);if(c.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count,done:s.status==='completed',score:s.score,total:s.total});}
     if(!out.length)throw new Stop('Motown AI could not write the guide. Try again.');
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();
     delete jobs[jk];
@@ -2754,7 +2781,7 @@ async function loadPack(id,key){
   for(const tool of Object.keys(KINDS)){const list=(await sets(id,tool,st)).flatMap(p=>p.list);if(list.length)mine[tool]=list;}
   save_('mt-study',study);
   const j=await api(`/library/api/pack/${id}/sections`).catch(()=>null);
-  if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count});}
+  if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count,done:s.status==='completed',score:s.score,total:s.total});}
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();}
     if(navigator.onLine)pulled[key]=true;
   }finally{busy.forEach(jk=>delete jobs[jk]);redraw();}
