@@ -81,16 +81,58 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 #rWhere{font-size:12px;color:var(--text-secondary);padding:0 6px;white-space:nowrap}
 #rVoice{min-width:0;width:104px;height:30px;padding:0 4px;font-size:12px;border:0;border-radius:8px;background:var(--bg-card);color:var(--text-primary)}
 ::highlight(reading){background-color:rgba(124,108,250,.28)}
-/* notes share the chat panel */
-.seg{display:flex;background:var(--bg-secondary);border-radius:20px;padding:3px}
-.seg button{border:0;background:none;border-radius:16px;padding:3px 14px;font-size:13px;color:var(--text-secondary)}
-.seg button[aria-selected=true]{background:var(--bg-card);color:var(--text-primary)}
-#notes,#wide{display:none}
-aside.notes #notes{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-aside.notes #wide{display:grid}
-aside.notes #log,aside.notes #ask,aside.notes #newchat{display:none}
-#fmt{display:flex;gap:2px;border-bottom:1px solid var(--border);padding-bottom:6px}
-#fmt button{display:grid;place-items:center;width:30px;height:30px;padding:0}
+#notes{display:flex;flex-direction:column;gap:10px;width:min(760px,100%);min-height:0}
+#notes[hidden],#checkPane[hidden]{display:none}
+/* a section quiz looks and reads like the Quiz screen */
+#checkPane{width:min(680px,100%);min-height:0;display:flex;flex-direction:column;gap:16px;padding:6px 0 0}
+#checkPane .qzTop{padding:0}
+.ckBody{flex:1;min-height:0;overflow:auto;padding:10px 4px}
+.ckBody .qzEye{margin:0 0 14px;color:var(--text-secondary)}
+.ckBody h2{margin:0 0 26px;text-align:center;font-size:24px;font-weight:600;line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+#checkPane .opt{display:flex;justify-content:flex-start;align-items:center;gap:18px;width:100%;min-height:56px;text-align:left;padding:10px 18px;border-radius:18px;font-size:16px;line-height:1.5;background:var(--bg-card);border:1px solid var(--border)}
+#checkPane .opt b{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--bg-secondary);color:var(--text-secondary);font-size:12px;font-weight:600}
+#checkPane .opt b .ic{width:16px;height:16px;stroke-width:2.5}#checkPane .opt span{flex:1;min-width:0}
+@media (hover:hover){#checkPane .opt:not(:disabled):hover{background:var(--bg-secondary)}#checkPane .opt:not(:disabled):hover b{background:var(--bg-card);color:var(--text-primary)}}
+#checkPane .opt:disabled{color:var(--text-primary);opacity:1;cursor:default}
+#checkPane .opt.dim{opacity:.45}
+#checkPane .opt.right{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+#checkPane .opt.wrong{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#checkPane .opt.right b{background:var(--ok);color:var(--bg-card)}#checkPane .opt.wrong b{background:var(--bad);color:var(--bg-card)}
+.ckBody .qzWhy{margin-top:8px}
+.ckFoot{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
+.ckFoot button,.ckDone button{border-radius:999px;padding:9px 20px;font-size:13px;font-weight:600}
+#checkPane .go{margin-left:auto;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card)}
+.ckDone{margin:auto;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:16px 0;overflow:auto}
+.ckDone h2{margin:0;font-size:26px;letter-spacing:-.01em}.ckDone strong{font-size:18px}.ckDone p{margin:0;max-width:36ch;line-height:1.6;color:var(--text-secondary)}
+.ckRing{position:relative;flex:none;width:132px;height:132px;margin-bottom:8px}.ckRing svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ckRing circle{fill:none;stroke:var(--bg-secondary);stroke-width:3}.ckRing .got{stroke:var(--text-primary);stroke-linecap:round}.ckRing.full .got{stroke:var(--ok)}
+.ckRing b{position:absolute;inset:0;display:grid;place-items:center;font-size:27px}
+.ckDone div:not(.ckRing){display:flex;flex-direction:column;gap:10px;width:100%;margin-top:10px}
+#checkPane .ckDone div button{width:100%;min-height:52px;border-radius:16px;font-size:15px}#checkPane .ckDone .go{margin:0}
+#checkPane .ckDone .ckLink{border:0;background:none;color:var(--text-secondary)}
+.pickList{display:flex;flex-direction:column;gap:2px;max-height:min(52vh,420px);overflow:auto;margin:0 -10px}
+#dlg .pickRow{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-shrink:0;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:12px}
+#dlg .pickRow:not(:disabled):is(:hover,:focus-visible){background:var(--bg-secondary)}#dlg .pickRow:disabled{opacity:.45}
+.pickIc{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--bg-secondary);color:var(--text-secondary)}
+.pickRow:hover .pickIc{background:var(--bg-card)}
+.pickTx{flex:1;min-width:0;display:flex;flex-direction:column}.pickTx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickTx small{font-size:12px;color:var(--text-secondary)}
+.pickRow>.ic{flex:none;width:16px;height:16px;color:var(--text-secondary);opacity:0}.pickRow:not(:disabled):is(:hover,:focus-visible)>.ic{opacity:1}
+.gsQuiz{flex:none;border-radius:999px;padding:8px 16px;font-size:13px}.gsQuiz[hidden]{display:none}
+#gbar{position:relative;display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-height:42px}
+#fmt{order:2;flex:1 0 100%;box-sizing:border-box;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#fmt[hidden],#swatches[hidden]{display:none}
+#fmt button{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-secondary)}
+#fmt button:hover{background:var(--bg-secondary);color:var(--text-primary)}
+#fmt i{flex:none;width:1px;height:22px;margin:0 4px;background:var(--border)}
+#fmt select{flex:none;width:auto;margin:0;padding:4px 8px;border:0;border-radius:8px;background:var(--bg-secondary);font-size:13px}
+#editBtn{display:flex;align-items:center;gap:7px;flex:none;border-radius:999px;padding:7px 14px;font-size:13px}#editBtn .ic{width:16px;height:16px}
+#swatches{position:absolute;top:calc(100% + 4px);right:80px;z-index:7;display:flex;gap:8px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#swatches button{width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--border)}
+#notes:not(.editing) .gs header button{display:none}#notes.editing .gsQuiz{display:none}
+#secShow{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;margin-right:auto;border-radius:8px}#secShow[hidden]{display:none}
+#notes.editing .gs .body{outline:1px dashed var(--border);outline-offset:6px}
+#pad h4{font-size:15px;margin:12px 0 4px}#pad pre{padding:10px 12px;border-radius:10px;background:var(--bg-secondary);overflow-x:auto}#pad hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+#dlg #edIn{width:100%}
 #pad{flex:1;overflow:auto;outline:0;line-height:1.65;padding:4px 2px}
 #pad.blank::before{content:attr(data-empty);color:var(--text-secondary);pointer-events:none;float:left;width:0;white-space:nowrap}
 #pad h3{font-size:17px;margin:14px 0 6px}#pad h3:first-child{margin-top:0}#pad ul,#pad ol{padding-left:20px;margin:6px 0}#pad p{margin:6px 0}
@@ -98,8 +140,6 @@ aside.notes #log,aside.notes #ask,aside.notes #newchat{display:none}
 #pad .pref{display:inline-block;margin-left:8px;color:var(--primary);cursor:pointer;font-size:12px;user-select:none;filter:brightness(1.35)}
 #genNotes{align-self:flex-start}#genNotes[hidden]{display:none}
 .nfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-#work.wide>main{display:none}#work.wide>aside{width:auto;flex:1;margin-left:6px}
-#work.wide #notes{width:min(760px,100%);align-self:center}
 /* voice tutor */
 #voice{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-primary)}
 #voice[hidden]{display:none}
@@ -361,9 +401,6 @@ body:has(#player:not([hidden])) #chatFab{bottom:84px}
 #menu .lab{display:flex;align-items:center;gap:10px}#menu .lab .ic{color:var(--text-secondary)}
 #menu button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:24px}#menu button{transition:none;padding:7px 10px}#menu button:active{transform:none}
 @media (hover:hover) and (pointer:fine){#menu button:hover{background:var(--bg-card)}}#menu button:focus-visible{background:var(--bg-card);outline:0}
-#tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto}
-#tabs button{display:flex;align-items:center;gap:7px;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--text-secondary);white-space:nowrap}
-#tabs button.on{border-bottom-color:var(--primary);color:var(--text-primary)}#tabs .close{margin-left:auto}
 </style>
 <style>
 #work{flex:1;display:flex;min-height:0}
@@ -373,6 +410,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .page{background:#fff;color:#1f1f1f;padding:32px 40px;font-size:16px}
 #docbar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 8px;background:var(--bg-card);border-bottom:1px solid var(--border);font-size:13px}
 #docbar i{width:1px;height:20px;background:var(--border);margin:0 8px}
+#docbar #studyBtn{display:flex;align-items:center;gap:7px;width:auto;padding:0 12px;border:1px solid var(--border);border-radius:999px}#studyBtn .ic{width:16px;height:16px}
 #pageIn{width:46px;text-align:center;padding:3px 4px}#zoomNo{min-width:44px;text-align:center}
 #view.doc{display:block;padding:6px 0 0;overflow:auto;scrollbar-gutter:stable}
 #pages{display:flex;flex-direction:column;gap:8px;margin:0 auto}
@@ -437,10 +475,17 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .nfoot[hidden]{display:none}
 /* in Notes the menu button lists the study guide sections */
 #chat{position:relative}
-#secList{position:absolute;top:50px;left:12px;z-index:6;width:min(280px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;padding:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform-origin:top left;transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out)}
-#secList[hidden]{display:none}@starting-style{#secList:not(.now){opacity:0;transform:scale(.97)}}
+#guideView{flex:1;min-height:0;display:flex}#guideView[hidden],#row[hidden]{display:none}
+#secList{width:200px;flex:none;overflow:auto;padding:14px 8px;border-right:1px solid var(--border);box-sizing:border-box}
 #secList p{margin:0;padding:6px 10px;font-size:12px;color:var(--text-secondary)}
 #secList button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px}
+#secList .final{margin-top:14px;background:var(--bg-secondary)}
+#secList[hidden]{display:none}#secList p{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#secList .secHide{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0}.secHide .ic{width:15px;height:15px}
+.gvMain{flex:1;min-width:0;display:flex;justify-content:center;padding:14px 20px}
+@media(max-width:900px){#guideView{flex-direction:column}.gvMain{padding:10px 12px;min-height:0}
+  #secList{width:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border)}#secList p{order:9;margin-left:auto;padding:0;font-size:0}
+  #secList button,#secList .final{width:auto;flex:none;margin:0;white-space:nowrap}}
 @media (hover:hover) and (pointer:fine){#secList button:hover{background:var(--bg-secondary)}}
 /* the study guide, editable in the panel */
 #pad{font-size:14px}#pad h2{font-size:18px;flex:1;margin:0}
@@ -448,7 +493,12 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .gs header{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .gs header button{display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--text-secondary)}.gs header button[hidden]{display:none}
 .gs .body{outline:0;border-radius:8px;min-height:1.6em}
-#pad table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}#pad th,#pad td{border:1px solid var(--border);padding:5px 7px;text-align:left}
+#pad table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}#pad th,#pad td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+/* reading view: a book-like column, larger type and room between ideas */
+#notes{width:min(700px,100%)}#pad{font-size:16px;line-height:1.75}
+.gs header{margin:0 0 14px;padding:0;background:none;border:0}#pad .gs header h2{font-size:24px;line-height:1.3;letter-spacing:-.01em}
+#pad p{margin:12px 0}#pad h3{font-size:19px;line-height:1.4;margin:28px 0 8px}#pad h4{font-size:16px;margin:20px 0 6px}#pad .body>:first-child{margin-top:0}
+#pad ul,#pad ol{padding-left:24px;margin:12px 0}#pad li{margin:6px 0}#pad blockquote{margin:16px 0;padding:12px 16px}
 .nfoot #words{flex:1}
 #chat>#readbar{top:auto;bottom:66px;right:12px}
 #fmt .gap{flex:1}#mic[aria-pressed=true]{background:color-mix(in srgb,var(--text-primary) 16%,transparent)}
@@ -495,7 +545,6 @@ input,select,textarea{accent-color:var(--text-secondary)}
 #work>#toc header{min-height:53px;padding:0 10px 0 16px;border-bottom:1px solid var(--border);margin-bottom:8px}
 #work:has(>#toc:not([hidden]))>main{margin:6px 0 6px 8px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-page)}
 #work:has(>#toc:not([hidden])):not(:has(>#chat:not([hidden])))>main{margin-right:6px}
-#work.wide>#toc{display:none}
 /* not enough room for three: contents floats over the page */
 @media (max-width:1100px){
   #work:has(>#chat:not([hidden]))>#toc{position:absolute;left:0;top:59px;bottom:0;z-index:6;margin-left:12px;margin-bottom:12px;box-shadow:0 12px 32px rgb(0 0 0/.35)}
@@ -504,8 +553,12 @@ input,select,textarea{accent-color:var(--text-secondary)}
 /* new study set */
 #dlg.make{width:min(520px,100%);gap:18px;border-radius:16px}
 .make h2{margin:0;font-size:18px;font-weight:600}
-.make .mkFile{display:flex;align-items:center;gap:8px;margin:-12px 0 0;font-size:13px;color:var(--text-secondary);min-width:0}
-.make .mkFile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.make .mkFile .ic{width:16px;height:16px;flex-shrink:0}
+#dlg.make .mkHead{display:flex;align-items:center;gap:14px;flex-shrink:0;margin:-4px -24px 0;padding:0 24px 18px;border-bottom:1px solid var(--border)}
+.mkHead>div{flex:1;min-width:0}#dlg.make .mkHead h2{margin:0;font-size:17px;line-height:1.3}
+.make .mkFile{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkIc{display:grid;place-content:center;width:40px;height:40px;flex-shrink:0;border-radius:10px;background:color-mix(in srgb,var(--text-primary) 7%,transparent)}.mkIc .ic{width:20px;height:20px}
+#dlg.make .mkX{display:grid;place-content:center;align-self:flex-start;width:32px;height:32px;flex-shrink:0;margin:-2px -6px 0 0;padding:0;border:0;border-radius:8px;background:none;color:var(--text-secondary)}
+#dlg.make .mkX:is(:hover,:focus-visible){background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary)}.mkX .ic{width:18px;height:18px}
 .make input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .make b{font-size:13px;font-weight:600}.make small{display:block;font-size:12px;line-height:1.35;color:var(--text-secondary)}
 .make fieldset{border:0;margin:0;padding:0;min-width:0}.make legend{padding:0 0 8px;font-size:13px;font-weight:600}
@@ -519,7 +572,7 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make label:has(>input[type=radio]:checked){background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
 .make label:has(>:focus-visible){outline:2px solid var(--text-primary);outline-offset:-2px}
 #dlg.make .mkTopics>b{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;margin-bottom:6px}.make .mkTopics[hidden]{display:none}
-#dlg.make .mkTopics>div{max-height:min(230px,30vh);overflow:auto;scrollbar-width:none;margin:0 -10px}
+#dlg.make .mkTopics>.mkWait{margin:0}#dlg.make .mkTopics>div:not(.mkWait){max-height:min(230px,30vh);overflow:auto;scrollbar-width:none;margin:0 -10px}
 #dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:12px;padding:9px 10px;margin:0;border-radius:8px;cursor:pointer;font-size:14px}
 #dlg.make .mkTopics label:hover{background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
 #dlg.make .mkTopics input{appearance:none;width:18px;height:18px;flex-shrink:0;margin:0;padding:0;border:1.5px solid color-mix(in srgb,var(--text-primary) 35%,transparent);border-radius:50%;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .12s,border-color .12s}
@@ -527,7 +580,11 @@ input,select,textarea{accent-color:var(--text-secondary)}
 #dlg.make .mkTopics input:checked::after{content:'';width:4px;height:8px;margin-top:-2px;border:solid var(--bg-page);border-width:0 2px 2px 0;transform:rotate(45deg)}
 #dlg.make .mkTopics input:disabled{opacity:.35;cursor:default}
 #dlg.make .mkTopics input:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
-.make .mkTopics .muted{display:flex;align-items:center;gap:8px;margin:0}
+.mkWait p{display:flex;align-items:center;gap:12px;margin:0;height:39px}
+.mkWait i{height:10px;border-radius:5px;background:color-mix(in srgb,var(--text-primary) 11%,transparent);animation:mkPulse 1.3s ease-in-out infinite}
+.mkWait i:first-child{flex:none;width:18px;height:18px;border-radius:50%}
+.mkWait p:nth-child(2) i{animation-delay:.12s}.mkWait p:nth-child(3) i{animation-delay:.24s}.mkWait p:nth-child(4) i{animation-delay:.36s}
+@keyframes mkPulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.mkWait i{animation:none}}
 .fcTools .spinning .ic{animation:spinIt 1s linear infinite}@keyframes spinIt{to{transform:rotate(360deg)}}
 .make .mkTopics>b small{font-size:12px;font-weight:400;color:var(--text-secondary)}
 .make .mkLine>span:first-child small{display:block;font-weight:400;color:var(--text-secondary)}
@@ -835,7 +892,7 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 .blockIn{animation:blockIn 240ms ease}
 @keyframes blockIn{from{opacity:0}}@keyframes thPulse{50%{transform:scale(1.35)}}@keyframes thTurn{to{transform:rotate(360deg)}}@keyframes thShine{to{background-position:-200% 0}}
 #toEnd{position:absolute;right:18px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#000;box-shadow:0 2px 8px #0004}#toEnd[hidden]{display:none}
-aside.notes #toEnd,aside.voice #toEnd{display:none}
+aside.voice #toEnd{display:none}
 #log .ai{line-height:1.6;overflow-wrap:anywhere}#log .ai>*{margin:0 0 8px}#log .ai h4{margin-top:6px;font-size:14px}#log .ai ul,#log .ai ol{padding-left:20px}
 #log .ai pre{overflow:auto;padding:10px 12px;border-radius:10px;background:var(--bg-secondary)}#log .ai code{font-size:13px}
 #log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me small{display:block;color:var(--text-secondary)}
@@ -847,6 +904,8 @@ body.textSmall #log{font-size:13px}body.textLarge #log{font-size:16px}
 body.paperWarm #pages canvas,body.paperWarm #pages img{filter:sepia(.3) brightness(.96)}body.paperDim #pages canvas,body.paperDim #pages img{filter:brightness(.82)}
 body.paperWarm #pages>*{background:#f7f0df}body.paperDim #pages>*{background:#d2d2d2}
 body.noBar #docbar{display:none}
+/* smaller windows keep the toolbar on one line */
+@media(max-width:1100px){#docbar i{margin:0 2px}#docbar #studyBtn{padding:0 9px}#studyBtn span{display:none}}
 body.calm *,body.calm *::before,body.calm *::after{transition:none!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 /* ---------- home and library ---------- */
 #view.home{padding:0;overflow:hidden;scrollbar-gutter:auto}
@@ -854,6 +913,10 @@ body.calm *,body.calm *::before,body.calm *::after{transition:none!important;ani
 .hRail{width:72px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-right:1px solid var(--border)}
 .hRail button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:10px;background:none;font-size:11px;line-height:14px;color:var(--text-secondary)}
 .hRail button:hover{background:var(--bg-card);color:var(--text-primary)}.hRail button[aria-current]{background:var(--bg-secondary);color:var(--text-primary);font-weight:600}.hRail .end{margin-top:auto}
+#side{order:-2}#side[hidden]{display:none}
+#tabs{display:flex;flex-shrink:0;gap:4px;padding:0 16px;background:var(--bg-card);border-bottom:1px solid var(--border);overflow-x:auto}#tabs[hidden]{display:none}
+#tabs button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--text-secondary);white-space:nowrap}
+#tabs button:hover{color:var(--text-primary)}#tabs button[aria-current]{border-bottom-color:var(--primary);color:var(--text-primary);font-weight:600}#tabs .ic{width:16px;height:16px}
 .hPane{flex:1;min-width:0;overflow:auto;scrollbar-width:none}
 .hWrap{box-sizing:border-box;max-width:1096px;margin:0 auto;padding:32px 32px 64px}
 .hBack{display:flex;align-items:center;gap:6px;max-width:100%;margin:-8px 0 16px -6px;padding:4px 10px 4px 6px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--text-secondary)}.hBack:hover{background:var(--bg-card);color:var(--text-primary)}
@@ -952,18 +1015,28 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
 })();
 </script>
 <div id="menu" role="menu"></div>
-<nav id="tabs" hidden aria-label="Study tools"></nav>
 <div id="gate" role="main" hidden></div>
+<nav id="tabs" hidden aria-label="Study tools"></nav>
 <div id="work">
+  <nav id="side" class="hRail" hidden aria-label="Home"></nav>
   <nav id="toc" aria-label="Contents" hidden></nav>
   <main>
-    <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button></div>
+    <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="packFiles" aria-label="Files in this pack" title="Files in this pack" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></svg></button><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button><i></i><button id="studyBtn" title="Study guide, flashcards, quiz and more" aria-label="Study"><span>Study</span></button></div>
     <div id="row"><div id="view" tabindex="-1"></div></div>
+    <section id="guideView" aria-label="Study guide" hidden><nav id="secList" aria-label="Study guide sections"></nav><div class="gvMain">
+    <div id="notes">
+      <div id="gbar"><button type="button" id="secShow" aria-label="Show sections" title="Show sections" hidden></button><div id="fmt" role="toolbar" aria-label="Formatting" hidden><button type="button" data-cmd="undo" aria-label="Undo" title="Undo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" data-cmd="redo" aria-label="Redo" title="Redo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><i></i><select id="edBlock" aria-label="Text style" title="Text style"><option value="p">Text</option><option value="h3">Heading</option><option value="h4">Subheading</option></select><i></i><button type="button" data-cmd="bold" aria-label="Bold" title="Bold"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button><button type="button" data-cmd="italic" aria-label="Italic" title="Italic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg></button><button type="button" data-cmd="underline" aria-label="Underline" title="Underline"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16"/></svg></button><button type="button" data-cmd="strikeThrough" aria-label="Strikethrough" title="Strikethrough"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4M14 12a4 4 0 0 1 0 8H6M4 12h16"/></svg></button><i></i><button type="button" data-cmd="insertUnorderedList" aria-label="Bullet list" title="Bullet list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></button><button type="button" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h11M10 18h11M10 6h11M4 10h2M4 6h1v4M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button><i></i><button type="button" data-cmd="quote" aria-label="Quote" title="Quote"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h4v6a4 4 0 0 1-4 4M15 7h4v6a4 4 0 0 1-4 4"/></svg></button><button type="button" data-cmd="code" aria-label="Code block" title="Code block"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></button><button type="button" data-cmd="insertHorizontalRule" aria-label="Divider" title="Divider"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-cmd="math" aria-label="Insert math" title="Insert math"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></svg></button><i></i><button type="button" data-cmd="color" aria-label="Text colour" title="Text colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="m7 16 5-12 5 12M9 12h6"/></svg></button><button type="button" data-cmd="highlight" aria-label="Highlight" title="Highlight"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button><button type="button" data-cmd="align" aria-label="Alignment" title="Alignment"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12H3M17 18H3M21 6H3"/></svg></button><button type="button" data-cmd="link" aria-label="Add link" title="Add link"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><button type="button" data-cmd="table" aria-label="Insert table" title="Insert table"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/></svg></button><i></i><button type="button" data-cmd="cards" aria-label="Make flashcards from the selection" title="Make flashcards from the selection"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.2 10.7 4a1 1 0 0 1 1.3.5l4.9 11.9a1 1 0 0 1-.5 1.3l-7.1 3.1a1 1 0 0 1-1.3-.5L3.1 8.5a1 1 0 0 1 .5-1.3zM15 4h1a1 1 0 0 1 1 1v3.5M20 6l.8.3a1 1 0 0 1 .5 1.3L19 13"/></svg></button></div><div id="swatches" hidden></div><button type="button" id="editBtn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button></div>
+      <div id="pad"></div>
+
+      <button id="genNotes"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></svg></span><span class="gt"><b id="genTitle">Generate study guide</b><small>Sections from this file that you can edit</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg></button>
+      <div class="nfoot"><span id="words" class="muted"></span><button type="button" id="secQuiz" class="gsQuiz" hidden>Take section quiz</button></div>
+    </div>
+      <div id="checkPane" hidden></div>
+    </div></section>
     <div id="findbox" role="search" hidden><input id="findIn" aria-label="Find in file" autocomplete="off" spellcheck="false"><span id="findNo" aria-live="polite"></span><i></i><button class="flat" id="findPrev" aria-label="Previous match" title="Previous (Shift+Enter)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6 -6l6 6" /></svg></button><button class="flat" id="findNext" aria-label="Next match" title="Next (Enter)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><button class="flat" id="findX" aria-label="Close find" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
   </main>
   <aside id="chat" aria-label="Chat">
-    <div class="chead"><button class="flat ib" id="hist" aria-label="Chat history" title="Chat history"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></svg></button><span></span><div class="seg" role="tablist"><button id="tabChat" role="tab">Chat</button><button id="tabNotes" role="tab">Study guide</button></div><span></span><button class="flat ib" id="wide" aria-label="Expand study guide" title="Expand study guide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l4 0l0 4" /><path d="M14 10l6 -6" /><path d="M8 20l-4 0l0 -4" /><path d="M4 20l6 -6" /></svg></button><button class="flat ib" id="newchat" aria-label="New chat" title="New chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button class="flat ib" id="chatX" aria-label="Hide chat" title="Hide chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
-    <nav id="secList" aria-label="Study guide sections" hidden></nav>
+    <div class="chead"><button class="flat ib" id="hist" aria-label="Chat history" title="Chat history"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></svg></button><span></span><span></span><span></span><button class="flat ib" id="newchat" aria-label="New chat" title="New chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button class="flat ib" id="chatX" aria-label="Hide chat" title="Hide chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
     <div id="log" aria-live="polite">
       <div id="hello"><h2>Hi, how can I help?</h2><p>Ask about the file you have open.</p>
         <button class="chip">Summarize the main points on this page</button><button class="chip">Explain this page in simple terms</button></div>
@@ -979,13 +1052,6 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
       <div class="vBar"><button type="button" id="vMute" aria-pressed="false"></button><button type="button" id="vCc" aria-pressed="false">Captions</button><button type="button" id="vEnd">Back to typing</button></div>
     </section>
     <form id="ask"><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
-    <div id="notes">
-      <div id="fmt" role="toolbar" aria-label="Formatting"><button class="flat" data-cmd="heading" aria-label="Heading" title="Heading"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10" /><path d="M7 5v14" /><path d="M17 5v14" /><path d="M15 19h4" /><path d="M15 5h4" /><path d="M5 19h4" /><path d="M5 5h4" /></svg></button><button class="flat" data-cmd="bold" aria-label="Bold (Ctrl+B)" title="Bold (Ctrl+B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6z" /><path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7" /></svg></button><button class="flat" data-cmd="italic" aria-label="Italic (Ctrl+I)" title="Italic (Ctrl+I)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l6 0" /><path d="M7 19l6 0" /><path d="M14 5l-4 14" /></svg></button><button class="flat" data-cmd="underline" aria-label="Underline (Ctrl+U)" title="Underline (Ctrl+U)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v5a5 5 0 0 0 10 0v-5" /><path d="M5 19h14" /></svg></button><button class="flat" data-cmd="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><button class="flat" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" /></svg></button><span class="gap"></span></div>
-      <div id="pad"></div>
-
-      <button id="genNotes"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></svg></span><span class="gt"><b id="genTitle">Generate study guide</b><small>Sections from this file that you can edit</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg></button>
-      <div class="nfoot"><span id="words" class="muted"></span></div>
-    </div>
     <input type="file" id="attachFile" hidden accept="image/*,.pdf,.txt,.md">
   </aside>
   <div id="pop" role="toolbar" aria-label="Selection" hidden></div>
@@ -1043,7 +1109,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICONS={"player-stop":"<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" />","photo":"<path d=\"M15 8h.01\" /><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\" /><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\" />","layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M8.7 10.7l6.6 -3.4\" /><path d=\"M8.7 13.3l6.6 3.4\" />","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M13.5 6.5l4 4\" />","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\" />","photo-up":"<path d=\"M15 8h.01\" /><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l3.5 3.5\" /><path d=\"M14 14l1 -1c.679 -.653 1.473 -.829 2.214 -.526\" /><path d=\"M19 22v-6\" /><path d=\"M22 19l-3 -3l-3 3\" />","voice-bars":"<path d=\"M4 10v4\" /><path d=\"M8 6v12\" /><path d=\"M12 3v18\" /><path d=\"M16 7v10\" /><path d=\"M20 10v4\" />","microphone-off":"<path d=\"M3 3l18 18\" /><path d=\"M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1\" /><path d=\"M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />","message-circle":"<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\" />","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 7v5l3 3\" />","filter":"<path d=\"M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227\" />","trash":"<path d=\"M4 7l16 0\" /><path d=\"M10 11l0 6\" /><path d=\"M14 11l0 6\" /><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" />","school":"<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\" /><path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\" />","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />","user":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\" /><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\" />","adjustments":"<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M6 4v4\" /><path d=\"M6 12v8\" /><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M12 4v10\" /><path d=\"M12 18v2\" /><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M18 4v1\" /><path d=\"M18 9v11\" />","shield-lock":"<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12l0 2.5\" />","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","device-desktop":"<path d=\"M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10\" /><path d=\"M7 20h10\" /><path d=\"M9 16v4\" /><path d=\"M15 16v4\" />","folder-open":"<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\" />","history":"<path d=\"M12 8l0 4l2 2\" /><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />","books":"<path d=\"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M5 8h4\" /><path d=\"M9 16h4\" /><path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z\" /><path d=\"M14 9l4 -1\" /><path d=\"M16 16l3.923 -.98\" />","brand-youtube":"<path d=\"M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8z\" /><path d=\"M10 9l5 3l-5 3z\" />","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" /><path d=\"M9.7 17l4.6 0\" />","copy":"<path d=\"M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z\" /><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\" />","search":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" />","layout-sidebar-right":"<path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M15 4l0 16\" />","zoom-in":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M10 7l0 6\" /><path d=\"M21 21l-6 -6\" />","zoom-out":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M21 21l-6 -6\" />","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\" /><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\" /><path d=\"M3 12h1\" /><path d=\"M12 3v1\" /><path d=\"M5.6 5.6l.7 .7\" /><path d=\"M3 21l18 -18\" />","cards":"<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />","list-check":"<path d=\"M3.5 5.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 11.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 17.5l1.5 1.5l2.5 -2.5\" /><path d=\"M11 6l9 0\" /><path d=\"M11 12l9 0\" /><path d=\"M11 18l9 0\" />","forms":"<path d=\"M12 3a3 3 0 0 0 -3 3v12a3 3 0 0 0 3 3\" /><path d=\"M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3\" /><path d=\"M13 7h7a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-7\" /><path d=\"M5 7h-1a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1h1\" /><path d=\"M17 12h.01\" /><path d=\"M13 12h.01\" />","notes":"<path d=\"M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z\" /><path d=\"M9 7l6 0\" /><path d=\"M9 11l6 0\" /><path d=\"M9 15l4 0\" />","microphone-2":"<path d=\"M15 12.9a5 5 0 1 0 -3.902 -3.9\" /><path d=\"M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z\" />","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\" /><path d=\"M17.7 5a9 9 0 0 1 0 14\" /><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\" />","headset":"<path d=\"M4 14v-3a8 8 0 1 1 16 0v3\" /><path d=\"M18 19c0 1.657 -2.686 3 -6 3\" /><path d=\"M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" /><path d=\"M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" />","math-symbols":"<path d=\"M3 12l18 0\" /><path d=\"M12 3l0 18\" /><path d=\"M16.5 4.5l3 3\" /><path d=\"M19.5 4.5l-3 3\" /><path d=\"M6 4l0 4\" /><path d=\"M4 6l4 0\" /><path d=\"M18 16l.01 0\" /><path d=\"M18 20l.01 0\" /><path d=\"M4 18l4 0\" />","clock-play":"<path d=\"M12 7v5l2 2\" /><path d=\"M17 22l5 -3l-5 -3z\" /><path d=\"M13.017 20.943a9 9 0 1 1 7.831 -7.292\" />","broadcast":"<path d=\"M18.364 19.364a9 9 0 1 0 -12.728 0\" /><path d=\"M15.536 16.536a5 5 0 1 0 -7.072 0\" /><path d=\"M12 13m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","login-2":"<path d=\"M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2\" /><path d=\"M3 12h13l-3 -3\" /><path d=\"M13 15l3 -3\" />","users-group":"<path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\" /><path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M17 10h2a2 2 0 0 1 2 2v1\" /><path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\" />","swords":"<path d=\"M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11z\" /><path d=\"M5 13l6 6\" /><path d=\"M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365\" /><path d=\"M10 5.5l-2 -2.5h-5v5l3 2.5\" />","trophy":"<path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" /><path d=\"M7 4l10 0\" /><path d=\"M17 4v8a5 5 0 0 1 -10 0v-8\" /><path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />","compass":"<path d=\"M8 16l2 -6l6 -2l-2 6l-6 2\" /><path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 3l0 2\" /><path d=\"M12 19l0 2\" /><path d=\"M3 12l2 0\" /><path d=\"M19 12l2 0\" />","credit-card":"<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /><path d=\"M3 10l18 0\" /><path d=\"M7 15l.01 0\" /><path d=\"M11 15l2 0\" />","settings":"<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />","logout":"<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\" /><path d=\"M9 12h12l-3 -3\" /><path d=\"M18 15l3 -3\" />","keyboard":"<path d=\"M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z\" /><path d=\"M6 10l0 .01\" /><path d=\"M10 10l0 .01\" /><path d=\"M14 10l0 .01\" /><path d=\"M18 10l0 .01\" /><path d=\"M6 14l0 .01\" /><path d=\"M18 14l0 .01\" /><path d=\"M10 14l4 .01\" />","message-2":"<path d=\"M8 9h8\" /><path d=\"M8 13h6\" /><path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3z\" />","chevron-left":"<path d=\"M15 6l-6 6l6 6\" />","chevron-right":"<path d=\"M9 6l6 6l-6 6\" />","x":"<path d=\"M18 6l-12 12\" /><path d=\"M6 6l12 12\" />","plus":"<path d=\"M12 5l0 14\" /><path d=\"M5 12l14 0\" />","minus":"<path d=\"M5 12l14 0\" />","file-type-pdf":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M17 18h2\" /><path d=\"M20 15h-3v6\" /><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" />","file-type-ppt":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M11 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M16.5 15h3\" /><path d=\"M18 15v6\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" />","file-type-docx":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M2 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" /><path d=\"M17 16.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\" /><path d=\"M9.5 15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -3 0v-3a1.5 1.5 0 0 1 1.5 -1.5z\" /><path d=\"M19.5 15l3 6\" /><path d=\"M19.5 21l3 -6\" />","file-text":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /><path d=\"M9 9l1 0\" /><path d=\"M9 13l6 0\" /><path d=\"M9 17l6 0\" />","player-pause":"<path d=\"M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" />","player-play":"<path d=\"M7 4v16l13 -8z\" />","check":"<path d=\"M5 12l5 5l10 -10\" />","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\" /><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\" />","send":"<path d=\"M10 14l11 -11\" /><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" />","user-circle":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\" />","arrow-autofit-width":"<path d=\"M4 12v-6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6\" /><path d=\"M10 18h-7\" /><path d=\"M21 18h-7\" /><path d=\"M6 15l-3 3l3 3\" /><path d=\"M18 15l3 3l-3 3\" />","arrow-autofit-height":"<path d=\"M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6\" /><path d=\"M18 14v7\" /><path d=\"M18 3v7\" /><path d=\"M15 18l3 3l3 -3\" /><path d=\"M15 6l3 -3l3 3\" />","menu-2":"<path d=\"M4 6l16 0\" /><path d=\"M4 12l16 0\" /><path d=\"M4 18l16 0\" />","dots":"<path d=\"M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","highlight":"<path d=\"M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M12.5 5.5l4 4\" /><path d=\"M4.5 13.5l4 4\" /><path d=\"M21 15v4h-8l4 -4z\" />","list":"<path d=\"M9 6l11 0\" /><path d=\"M9 12l11 0\" /><path d=\"M9 18l11 0\" /><path d=\"M5 6l0 .01\" /><path d=\"M5 12l0 .01\" /><path d=\"M5 18l0 .01\" />","rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\" />","chevron-up":"<path d=\"M6 15l6 -6l6 6\" />","chevron-down":"<path d=\"M6 9l6 6l6 -6\" />","eraser":"<path d=\"M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3\" /><path d=\"M18 13.3l-6.3 -6.3\" />","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\" />","player-track-prev":"<path d=\"M21 5v14l-8 -7z\" /><path d=\"M10 5v14l-8 -7z\" />","player-track-next":"<path d=\"M3 5v14l8 -7z\" /><path d=\"M14 5v14l8 -7z\" />","bold":"<path d=\"M7 5h6a3.5 3.5 0 0 1 0 7h-6z\" /><path d=\"M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7\" />","italic":"<path d=\"M11 5l6 0\" /><path d=\"M7 19l6 0\" /><path d=\"M14 5l-4 14\" />","underline":"<path d=\"M7 5v5a5 5 0 0 0 10 0v-5\" /><path d=\"M5 19h14\" />","heading":"<path d=\"M7 12h10\" /><path d=\"M7 5v14\" /><path d=\"M17 5v14\" /><path d=\"M15 19h4\" /><path d=\"M15 5h4\" /><path d=\"M5 19h4\" /><path d=\"M5 5h4\" />","list-numbers":"<path d=\"M11 6h9\" /><path d=\"M11 12h9\" /><path d=\"M12 18h8\" /><path d=\"M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4\" /><path d=\"M6 10v-6l-2 2\" />","arrows-diagonal":"<path d=\"M16 4l4 0l0 4\" /><path d=\"M14 10l6 -6\" /><path d=\"M8 20l-4 0l0 -4\" /><path d=\"M4 20l6 -6\" />","arrows-diagonal-minimize-2":"<path d=\"M18 10h-4v-4\" /><path d=\"M20 4l-6 6\" /><path d=\"M6 14h4v4\" /><path d=\"M10 14l-6 6\" />","book":"<path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" />","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />","microphone":"<path d=\"M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z\" /><path d=\"M5 10a7 7 0 0 0 14 0\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />","wifi-off":"<path d=\"M3 3l18 18\"/><path d=\"M8.5 16.5a5 5 0 0 1 7 0\"/><path d=\"M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-3-2\"/><path d=\"M12 20h.01\"/>","alert":"<path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/><path d=\"M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z\"/>","file-x":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"m10 12 4 4m0-4-4 4\"/>","home":"<path d=\"M5 12H3l9-9 9 9h-2\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/><path d=\"M10 21v-6h4v6\"/>","help":"<path d=\"M9 8a3 3 0 1 1 4 3c-1 .5-1 1-1 2\"/><path d=\"M12 17h.01\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","pin":"<path d=\"M9 4h6l-1 6 3 3v2H7v-2l3-3z\"/><path d=\"M12 15v5\"/>"};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
-const S={screen:'doc',panel:'chat',topics:null,tier:null,chat:true,zoom:1,fit:'width',page:0,theme:'dark',name:'',doc:null};
+const S={screen:'doc',topics:null,tier:null,chat:true,zoom:1,fit:'width',page:0,theme:'dark',name:'',doc:null};
 let prefs={theme:null};try{Object.assign(prefs,JSON.parse(localStorage.getItem('mt-prefs'))||{});}catch(_){}
 
 let ratio=16/9,sizing,tocOpen=false,found=[],cur=0,seq=0,loading=0;
@@ -1075,23 +1141,36 @@ const actionFor=(e,card)=>{const c=combo(e);return c&&KEYS.find(([id])=>CARDKEYS
 const keepPrefs=()=>{try{localStorage.setItem('mt-prefs',JSON.stringify(prefs));}catch(_){}};
 function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();applyTheme();}
 
+/* Home has its sidebar; the views of an open file are a row across the top, out of the way while reading */
+function drawNav(){
+  const d=S.doc,home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
+  const item=(k,label,i,on,c='')=>`<button type="button" data-tool="${k}" class="${c}"${on?' aria-current="page"':''}>${icon(i)}${label}</button>`;
+  $('side').hidden=!home;
+  $('side').innerHTML=item('home','Home','home',H.at!=='lib')+item('lib','Library','books',H.at==='lib')+item('open','Open','folder-open')+item('settings','Settings','settings',false,'end');
+  const row=!home&&!!d&&S.screen!=='solve'&&S.screen!=='live'&&(S.screen!=='doc'||document.body.classList.contains('noBar'));
+  $('tabs').hidden=!row;
+  $('tabs').innerHTML=row?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>item(k,TOOLS[k],TOOLICON[k],k===S.screen)).join(''):'';
+}
 function render(){
+  if(!$('studyBtn').querySelector('.ic'))$('studyBtn').insertAdjacentHTML('afterbegin',icon('cards'));
   applyTheme();
   const d=S.doc,v=$('view');
   document.title=d?S.name+' — Motown AI':'Motown AI';
   $('hCtx').hidden=true;
   const home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
   v.classList.toggle('home',home);
-  if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;$('tabs').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
+  drawNav();
+  if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
   const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
-  if(d?.virtual&&S.screen==='doc')S.screen='cards';
-  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
+  if(d?.virtual&&S.screen==='doc'){S.screen='cards';drawNav();}
+  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
-  $('tabs').hidden=!study_||solving;$('tabs').innerHTML=study_&&!solving?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
+  $('guideView').hidden=true;$('row').hidden=false;
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
-  if(study_){closeFind();setWide(false);showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
+  if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
   showPanel();
+  packFilesButton();
   v.classList.add('doc');
   if(v.dataset.key!==String(d.id)){v.dataset.key=d.id;v.innerHTML='<div id="pages"></div>';v.scrollTop=0;build($('pages'));layout();drawMarks();buildToc();closeFind();}
   else layout();
@@ -1154,6 +1233,8 @@ const isOpen=()=>$('veil').classList.contains('on');
 const shut=()=>{if(!isOpen())return;$('veil').classList.toggle('now',byKey);$('veil').classList.remove('on');back?.focus?.();};
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1600);};
 addEventListener('keydown',()=>byKey=true,true);addEventListener('pointerdown',()=>byKey=false,true);
+/* a list to choose from: the whole row opens it */
+const picks=list=>`<div class="pickList">${list.map(([name,note,i],n)=>`<button type="button" class="pickRow" data-n="${n}"><span class="pickIc">${icon(i)}</span><span class="pickTx"><b>${name}</b>${note?`<small>${note}</small>`:''}</span>${icon('chevron-right')}</button>`).join('')}</div>`;
 const rows=(list,btn,ico)=>list.map(([a,b,i])=>`<div class="item"><span class="what">${icon(i||ico)}<span>${a}<br><span class="muted">${b}</span></span></span>${btn?`<button>${btn}</button>`:''}</div>`).join('');
 const pageEls=()=>[...($('pages')?.children||[])];
 const textRoot=el=>el.pdf?el.querySelector('.textLayer'):el;
@@ -1233,8 +1314,8 @@ async function start(){drawHome();}
 async function openRecent(){
   const list=await recent();
   if(!list.length)return dialog('Open recent','<p>Files you open will show here.</p>');
-  dialog('Open recent',rows(list.map(x=>[esc(x.name),when(x.at),fileIcon(x.name)]),'Open','file-text'));
-  $('dlg').querySelectorAll('.item button').forEach((b,i)=>b.onclick=()=>{shut();reopen(list[i]);});
+  dialog('Open recent',picks(list.map(x=>[esc(x.name),when(x.at),fileIcon(x.name)])));
+  $('dlg').querySelectorAll('.pickRow').forEach((b,i)=>b.onclick=()=>{shut();reopen(list[i]);});
 }
 function rotate(){
   if(!S.doc)return;
@@ -1645,7 +1726,7 @@ const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
 const packs=load_('mt-packs',{}),study=load_('mt-study',{}),guides=load_('mt-guide',{}),jobs={};
 const CARDS=[],QUIZ=[],FILLS=[],WHY={},ITEM_TOPIC={};
-const TOOLS={doc:'File',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
+const TOOLS={doc:'File',guide:'Study guide',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',guide:'notes',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
 const RATES={cards:[0.2],quiz:[0.5],fill:[0.5]};
 const KINDS={cards:{tab:'Flashcards',noun:'cards',hint:'Flip and self-check',make:'generate-flashcards',type:'flashcards',key:'flashcards'},quiz:{tab:'Quiz',noun:'questions',hint:'Multiple choice with explanations',make:'generate-quiz',type:'quiz',key:'quiz'},fill:{tab:'Fill-ins',noun:'blanks',hint:'Type the missing word',make:'generate-fill-ins',type:'fill_in',key:'fill_in'}};
 const TIERS=['unfamiliar','learning','familiar','mastered'];
@@ -1739,7 +1820,23 @@ async function uploadPack(say){
   }
   throw new Stop('Your file is still being read. Try again in a minute.');
 }
-const content=(id,tool)=>api(`/library/pack/${id}/resource-content?type=${KINDS[tool].type}&group=0`).catch(e=>{if(e.message==='signin')throw e;return {ok:false,error:e.message};});
+const content=(id,tool,g=0)=>api(`/library/pack/${id}/resource-content?type=${KINDS[tool].type}&group=${g}`).catch(e=>{if(e.message==='signin')throw e;return {ok:false,error:e.message};});
+/* a pack made from several videos keeps a set for each part; show them as one */
+const packStatus=id=>api(`/library/pack/${id}/resource-status`).then(j=>j.statuses||{}).catch(()=>({}));
+async function sets(id,tool,st){
+  st||=await packStatus(id);
+  const groups=type=>Object.keys(st).filter(k=>k.startsWith(type+':group:')&&st[k]==='done').map(k=>+k.slice(type.length+7)).sort((a,b)=>a-b),out=[];
+  for(const g of [0,...groups(KINDS[tool].type).filter(g=>g>0)]){const c=await content(id,tool,g),list=listOf(c,tool);if(list.length)out.push({g,resource_id:c.resource_id,list});}
+  if(tool==='quiz'){
+    /* older packs keep questions in two more places: chat quizzes, and each study guide section (g -1: read only) */
+    for(const g of groups('micro_quiz')){const c=await api(`/library/pack/${id}/resource-content?type=micro_quiz&group=${g}`).catch(()=>null),list=listOf(c,tool);if(list.length)out.push({g:-1,list});}
+    const all=await api(`/library/api/pack/${id}/questions`).catch(()=>null),list=(all?.questions||[]).filter(q=>q.resource_type==='section_quiz').map(({topic_slug,...q})=>q);
+    if(list.length)out.push({g:-1,list});
+  }
+  return out;
+}
+/* older sets name their list differently */
+const listOf=(c,tool)=>c?.content?.[KINDS[tool].key]||c?.content?.[({quiz:'questions',cards:'cards'})[tool]]||[];
 async function generate(tool,n,topics=[]){
   const k=KINDS[tool],key=fileKey(),jk=tool+key;
   if(jobs[jk])return;
@@ -1750,41 +1847,58 @@ async function generate(tool,n,topics=[]){
   const shown=()=>{delete jobs[jk];if(fileKey()===key){fillSets();if(S.screen===tool){S.deck=null;S.qzKeep=null;render();}else toast(k.tab+' ready');}};
   try{
     const id=await ensurePack(say);
+    const extra=(await sets(id,tool)).filter(p=>p.g!==0).flatMap(p=>p.list);
     for(const [b,[topic,count]] of batches.entries()){
-      const before=mine[tool].length;
+      const before=Math.max(0,mine[tool].length-extra.length);
       say((({quiz:'Writing questions…',fill:'Writing sentences…'})[tool]||'Writing flashcards…')+(batches.length>1?` (topic ${b+1} of ${batches.length})`:''));
       const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:count,...(topic?{topic}:{})}});
       let got=null;
       for(let i=0;i<90&&!got;i++){
-        const c=await content(id,tool),list=c.content?.[k.key]||[];
+        const c=await content(id,tool),list=listOf(c,tool);
         if(c.status==='failed')throw new Stop('Motown AI could not write these. Try again.');
         if(list.length&&(list.length>before||r.status!=='generating'))got=list;else if(r.status!=='generating'&&i>2)break;else await wait(2500);
       }
       if(!got)throw new Stop(r.message||'Nothing new came back. Try again.');
-      mine[tool]=got;save_('mt-study',study);
+      mine[tool]=[...got,...extra];save_('mt-study',study);
     }
     if(start&&mine[tool].length<=start)toast('No new '+k.noun+' to add');
     shown();
   }catch(e){if(mine[tool].length>start)shown();else{delete jobs[jk];if(S.screen===tool)render();}problem(e);}
 }
+const lastView={};
+/* back to wherever this file was last being studied; the guide the first time */
+$('studyBtn').onclick=()=>go(lastView[fileKey()]||'guide');
 function go(screen){
   if(!S.doc)return toast('Open a file first');
+  if(screen!=='doc')lastView[fileKey()]=screen;
   if(S.screen==='quiz'&&S.deck)S.qzKeep={key:fileKey(),deck:S.deck,i:S.i,picks:S.picks,end:S.end,timeUp:S.timeUp,tier:S.tier};
   S.screen=screen;S.i=0;S.back=false;S.deck=null;S.tfOpen=false;S.qzW=undefined;
   if(screen==='quiz'&&S.qzKeep?.key===fileKey())Object.assign(S,S.qzKeep);
+  const key=fileKey(),old=screen==='guide'&&packs[key]&&!pulled[key]&&!getGuide().some(x=>x.id);
+  if(old)pullPack(packs[key]).catch(()=>{});
   render();
 }
-function startTool(tool){if(!S.doc)return toast('Open a file first');if(allItems(tool).length||jobs[tool+fileKey()])return go(tool);makeCard(tool,10);}
+async function startTool(tool){
+  if(!S.doc)return toast('Open a file first');
+  const key=fileKey();if(allItems(tool).length||jobs[tool+key])return go(tool);
+  if(packs[key]&&!pulled[key]){
+    const load=pullPack(packs[key]);go(tool);await load.catch(()=>{});
+    if(fileKey()!==key||S.screen!==tool||allItems(tool).length)return;
+  }
+  makeCard(tool,10);
+}
 async function listTopics(pick){
   const box=()=>$('dlg').querySelector('.mkTopics'),mine=box;
   let el;
   queueMicrotask(()=>el=box());
   await 0;
   const show=html=>{if(el&&el===mine()){el.hidden=!html;el.innerHTML=html;}};
-  const wait_=t=>show(`<p class="muted"><span class="fcSpin" aria-hidden="true"></span>${t}</p>`);
+  /* placeholder rows where the topics will land, so the card stays usable and barely moves */
+  const wait_=t=>show(`<b>Topics<small role="status">${t}</small></b><div class="mkWait" aria-hidden="true">${[62,44,71,53].map(w=>`<p><i></i><i style="width:${w}%"></i></p>`).join('')}</div>`);
   try{
     wait_('Reading topics…');
-    const id=await ensurePack(()=>wait_('Reading topics…'));
+    const id=await ensurePack(wait_);
+    wait_('Finding topics…');
     const list=(await api(`/library/pack/${id}/topics`)).topics||[];
     if(!list.length)return show('');
     const row=(v,label)=>`<label><input type="checkbox" value="${esc2(v)}"><span>${esc2(label)}</span></label>`;
@@ -1808,14 +1922,19 @@ function makeCard(tool,n){
   let topics=[],found=0,auto=true,timed=quizTimed(),resync=()=>{};
   /* Auto: about three for each topic, never fewer than 5 or more than 15 */
   const amount=()=>!auto?n:found?Math.min(15,Math.max(5,3*(topics.length||found))):10;
-  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('file-text')}<span>${esc2(S.name)}</span></p>
-    <div class="mkTopics" hidden></div>
+  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<div class="mkTopics" hidden></div>
     <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span></span><span class="mkAuto">Auto <input type="checkbox" role="switch" id="auto" aria-label="Choose the number of ${k.noun} for me" checked></span></label>
     <div class="mkCount" role="group" aria-labelledby="countLabel" hidden>${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
     ${tool==='quiz'?`<label class="mkLine"><span>Timer<small>Submits the quiz when time runs out</small></span><input type="checkbox" role="switch" id="timer" ${quizTimed()?'checked':''}></label>`:''}
     ${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,
     (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{if(tool==='quiz'){prefs.timer=timed;keepPrefs();}S.tier=S.topics=null;go(tool);generate(tool,amount(),topics);},'make');
-  const d=$('dlg');
+  const d=$('dlg'),head=document.createElement('div');
+  /* what is being made, from which file, and a way out: one block above the choices */
+  head.className='mkHead';
+  head.innerHTML=`<span class="mkIc">${icon(TOOLICON[tool])}</span><div></div><button type="button" class="mkX" aria-label="Close">${icon('x')}</button>`;
+  head.children[1].append(d.querySelector('h2'));
+  head.children[1].insertAdjacentHTML('beforeend',`<p class="mkFile" title="${esc2(S.name)}">${esc2(S.name)}</p>`);
+  d.prepend(head);head.querySelector('.mkX').onclick=shut;
   d.querySelector('.row.end').insertAdjacentHTML('afterbegin','<span id="cost" aria-live="polite"></span>');
   const update=()=>{
     const m=amount();
@@ -1914,10 +2033,13 @@ async function redoItem(button){
   if(!id)return toast('This one can’t be rewritten. Open its file to make more.');
   redoing=true;button.classList.add('spinning');toast('Writing a new one…');
   try{
-    const have=await content(id,tool),list=have.content?.[KINDS[tool].key]||[],index=list.findIndex(r=>JSON.stringify(as(r))===JSON.stringify(x));
-    if(index<0||!have.resource_id)throw new Stop('This item is no longer in your library.');
-    await api(`/library/pack/${id}/assessment-item/regenerate`,{method:'POST',json:{resource_type:KINDS[tool].type,resource_id:have.resource_id,item_index:index,fingerprint:'',topic:list[index].topic||null}});
-    const now=(await content(id,tool)).content?.[KINDS[tool].key]||[],raw=now[index],fresh=raw&&as(raw);
+    const all_=await sets(id,tool);let part,index=-1;
+    for(const p of all_){index=p.list.findIndex(r=>JSON.stringify(as(r))===JSON.stringify(x));if(index>=0){part=p;break;}}
+    if(part&&part.g<0)throw new Stop('This question belongs to a study guide section and can’t be rewritten here.');
+    if(!part?.resource_id)throw new Stop('This item is no longer in your library.');
+    await api(`/library/pack/${id}/assessment-item/regenerate`,{method:'POST',json:{resource_type:KINDS[tool].type,resource_id:part.resource_id,item_index:index,fingerprint:'',topic:part.list[index].topic||null}});
+    part.list=listOf(await content(id,tool,part.g),tool);
+    const now=all_.flatMap(p=>p.list),raw=part.list[index],fresh=raw&&as(raw);
     if(!fresh)throw new Stop('Nothing new came back. Try again.');
     study[key][tool]=now;save_('mt-study',study);
     if(fileKey()!==key)return;
@@ -2043,6 +2165,11 @@ async function renderVideos(v,at=0){
 function renderStudy(v){
   const s=S.screen;
   if(s==='video')return renderVideos(v);
+  if(s==='guide'){
+    v.innerHTML='';v.dataset.key='';$('row').hidden=true;$('guideView').hidden=false;
+    if(shownGuide!==fileKey()){secAt=0;renderPad();$('genTitle').textContent=jobs['guide'+fileKey()]||'Generate study guide';}
+    return;
+  }
   S.loading=!!jobs[s+fileKey()];
   if(!S.deck||(!S.deck.length&&allItems(s).length&&!S.tier&&!S.topics))deal();
   ({cards:renderCards,quiz:renderQuiz,fill:renderFill})[s](v);
@@ -2051,8 +2178,8 @@ function renderStudy(v){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
-  const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc')return;
-  if(b.dataset.tool){const t=b.dataset.tool;return t==='doc'||t==='video'?go(t):startTool(t);}
+  const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
+  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
@@ -2074,18 +2201,25 @@ document.addEventListener('submit',e=>{if(e.target.id==='fillForm'){e.preventDef
 function clean(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
   doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,link,meta,base,svg,math,template').forEach(x=>x.remove());
-  doc.body.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(!['class','data-page','colspan','rowspan','contenteditable','href','src','alt'].includes(a.name)||a.name==='href'&&!/^https?:/i.test(a.value)||a.name==='src'&&!/^(https:|\/(?!\/))/i.test(a.value))el.removeAttribute(a.name);}));
+  doc.body.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(!['class','data-page','colspan','rowspan','contenteditable','href','src','alt','style','align'].includes(a.name)||a.name==='href'&&!/^https?:/i.test(a.value)||a.name==='src'&&!/^(https:|\/(?!\/))/i.test(a.value))el.removeAttribute(a.name);}));
+  doc.body.querySelectorAll('[style]').forEach(el=>{const keep=['color','background-color','text-align'].map(k=>[k,el.style.getPropertyValue(k)]).filter(x=>x[1]&&!/url\(/i.test(x[1]));
+    keep.length?el.setAttribute('style',keep.map(x=>x.join(':')).join(';')):el.removeAttribute('style');});
   return doc.body.innerHTML;
 }
-let shownGuide=null,secAt=0;const dirty={};
+let shownGuide=null,secAt=0,editing=false;const dirty={};
+function setEditing(on){
+  editing=on;$('notes').classList.toggle('editing',on);$('fmt').hidden=!on;$('swatches').hidden=true;
+  $('editBtn').setAttribute('aria-pressed',on);$('editBtn').querySelector('span').textContent=on?'Done':'Edit';
+  secEls().forEach(el=>el.querySelector('.body').contentEditable=on);
+}
 const secEls=()=>[...$('pad').querySelectorAll('.gs')];
 const getGuide=()=>guides[fileKey()]||[];
 const persist=()=>save_('mt-guide',guides);
 function renderPad(){
-  const list=getGuide();shownGuide=fileKey();
-  $('pad').innerHTML=list.length?list.map((x,i)=>`<section class="gs" data-i="${i}"><header><h2>${esc2(x.t)}</h2>${x.id?`<button class="flat" data-sec="reset" aria-label="Reset to original" title="Reset to original">${icon('arrow-back-up')}</button><button class="flat" data-sec="regen" aria-label="Write this section again" title="Regenerate section">${icon('refresh')}</button>`:''}</header><div class="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc2(x.t)}">${clean(x.html)}</div></section>`).join('')
+  const list=getGuide();if(shownGuide!==fileKey())setEditing(false);shownGuide=fileKey();$('editBtn').hidden=!list.length;
+  $('pad').innerHTML=list.length?list.map((x,i)=>`<section class="gs" data-i="${i}"><header><h2>${esc2(x.t)}</h2>${x.id?`<button class="flat" data-sec="reset" aria-label="Reset to original" title="Reset to original">${icon('arrow-back-up')}</button><button class="flat" data-sec="regen" aria-label="Write this section again" title="Regenerate section">${icon('refresh')}</button>`:''}</header><div class="body" contenteditable="${editing}" role="textbox" aria-multiline="true" aria-label="${esc2(x.t)}">${clean(x.html)}</div></section>`).join('')
     :`<p class="muted">${esc2(jobs['guide'+fileKey()]||'No study guide for this file yet.')}</p>`;
-  showSection(Math.min(secAt,Math.max(0,list.length-1)));guideState();
+  drawSecs();showSection(Math.min(secAt,Math.max(0,list.length-1)));guideState();
 }
 function guideState(saved){
   const list=getGuide(),words=secEls().map(el=>el.querySelector('.body').textContent).join(' ').replace(/Page \d+/g,'').split(/\s+/).filter(Boolean).length;
@@ -2094,7 +2228,93 @@ function guideState(saved){
   document.querySelector('.nfoot').hidden=!list.length;
   $('words').textContent=words+(words===1?' word':' words')+(saved?' · Saved':'');
 }
-function showSection(i){const all=secEls();if(!all[i])return;secAt=i;all.forEach((el,n)=>el.classList.toggle('on',n===i));$('pad').scrollTop=0;}
+function showSection(i){closeCheck();const all=secEls(),x=getGuide()[i];$('secQuiz').hidden=!(x?.id&&x.n!==0);$('secQuiz').dataset.gq=i;if(!all[i])return;secAt=i;all.forEach((el,n)=>el.classList.toggle('on',n===i));$('secList').querySelectorAll('[data-sec-at]').forEach((b,n)=>b.classList.toggle('on',n===i));$('pad').scrollTop=0;}
+function drawSecs(){
+  const box=$('secList'),list=getGuide();box.replaceChildren();
+  const head=document.createElement('p'),shut_=document.createElement('button');head.textContent=list.length?'Sections':'No study guide yet';
+  shut_.className='secHide';shut_.title='Hide sections';shut_.setAttribute('aria-label','Hide sections');shut_.innerHTML=icon('x');shut_.onclick=()=>showSecs(false);head.append(shut_);box.append(head);
+  placeSecs();
+  list.forEach((x,i)=>{const b=document.createElement('button'),no=document.createElement('span'),name=document.createElement('span');b.dataset.secAt=i;no.className='no';no.textContent=i+1;name.textContent=x.t;b.append(no,name);b.onclick=()=>showSection(i);box.append(b);});
+  if(list.some(x=>x.id)){const b=document.createElement('button');b.className='final';b.textContent='Final assessment';b.onclick=()=>startCheck(null);box.append(b);}
+}
+/* the list of sections starts put away; once opened it stays open until it is closed again */
+function showSecs(on){prefs.secOpen=on;keepPrefs();placeSecs();(on?$('secList').querySelector('button'):$('secShow')).focus({preventScroll:true});}
+function placeSecs(){
+  const on=prefs.secOpen===true,b=$('secShow');if(!b.firstChild)b.innerHTML=icon('list');
+  $('secList').hidden=!on;b.hidden=on;
+}
+$('secShow').onclick=()=>showSecs(true);
+$('secQuiz').onclick=()=>startCheck(+$('secQuiz').dataset.gq);
+/* the website's section quizzes and final assessment, answered beside the guide */
+let check=null,checkTick;
+function closeCheck(){clearInterval(checkTick);check=null;$('checkPane').hidden=true;$('notes').hidden=false;}
+const asCheck=q=>{
+  const opts=(q.options||[]).map((o,i)=>typeof o==='object'?{l:String(o.letter||'ABCDEF'[i]).toUpperCase(),t:o.text||o.label||''}:{l:'ABCDEF'[i],t:String(o)});
+  const right=String(q.correct_answer||'').trim().toUpperCase(),hit=opts.find(o=>o.l===right||o.t.toUpperCase()===right);
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  return hit&&{q:q.question,opts,right:hit.l,why:q.explanation||''};
+};
+async function startCheck(i){
+  const key=fileKey(),id=packs[key],sec=i===null?null:getGuide()[i];
+  if(!id)return;
+  try{
+    const j=await api(sec?`/library/api/pack/${id}/section/${sec.id}/checkpoints`:`/library/api/pack/${id}/final-assessment`);
+    const qs=((sec?j.checkpoints:j.questions)||[]).map(asCheck).filter(Boolean);
+    if(fileKey()!==key||S.screen!=='guide')return;
+    if(!qs.length)return toast(sec?'No quiz for this section yet':'No final assessment for this pack yet');
+    closeCheck();check={id,sec,at:secAt,title:sec?sec.t:'Final assessment',qs,i:0,picks:[],end:quizTimed()?Date.now()+qs.length*60000:0,done:false};
+    $('notes').hidden=true;$('checkPane').hidden=false;drawCheck();
+    if(check.end)checkTick=setInterval(()=>{if(!check||check.done)return clearInterval(checkTick);const left=check.end-Date.now(),t=$('checkTime');if(t)t.textContent=clock(left);if(left<=0)finishCheck(true);},500);
+  }catch(e){problem(e);}
+}
+function drawCheck(){
+  const c=check,box=$('checkPane');
+  if(c.done)return c.finished?drawGuideDone():drawScore();
+  const q=c.qs[c.i],pick=c.picks[c.i],last=c.i===c.qs.length-1;
+  const opts=q.opts.map((o,n)=>{
+    const state=!pick?'':o.l===q.right?'right':o.l===pick?'wrong':'dim',mark=state==='right'?icon('check'):state==='wrong'?icon('x'):'ABCDEF'[n];
+    return `<button class="opt ${state}" data-cp="pick" data-v="${n}"${pick?' disabled':''}><b>${mark}</b><span>${esc2(o.t)}</span></button>`;}).join('');
+  box.innerHTML=`<div class="qzTop"><div class="qzProg"><i style="width:${(c.i+1)/c.qs.length*100}%"></i></div>${c.end?`<span class="qzTime">${icon('clock')}<b id="checkTime">${clock(c.end-Date.now())}</b></span>`:''}</div>
+    <div class="ckBody"><p class="qzEye">${esc2(c.title)} · Question ${c.i+1} of ${c.qs.length}</p><h2>${esc2(q.q)}</h2><div class="qzOpts">${opts}</div>
+    ${pick&&q.why?`<div class="qzWhy" aria-live="polite"><p>${esc2(q.why)}</p></div>`:''}</div>
+    <div class="ckFoot"><button data-cp="back">Leave</button>${pick?`<button class="go" data-cp="next">${last?'Finish':'Next'}</button>`:''}</div>`;
+}
+/* the website's end screens: the score for one quiz, then the whole guide */
+const scoreRing=pc=>{const around=2*Math.PI*16.5;return `<div class="ckRing${pc===100?' full':''}" role="img" aria-label="${pc} percent"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/>${pc?`<circle class="got" cx="18" cy="18" r="16.5" stroke-dasharray="${around}" stroke-dashoffset="${around*(1-pc/100)}"/>`:''}</svg><b>${pc}%</b></div>`;};
+const nextSection=c=>{const list=getGuide(),i=c.sec?list.findIndex(x=>x.id===c.sec.id):-1;return i>=0&&list[i+1]?i+1:null;};
+function drawScore(){
+  const c=check,n=c.qs.filter((q,i)=>c.picks[i]===q.right).length,total=c.qs.length;
+  $('checkPane').innerHTML=`<div class="ckDone">${scoreRing(Math.round(n/total*100))}<h2>${c.timedOut?'Time’s up':c.sec?'Section complete':'Assessment complete'}</h2><strong>${n} / ${total} correct</strong>
+    <p>${c.timedOut?'Time’s up. Review the explanations to strengthen your understanding.':n===total?'Perfect score!':'Review the explanations to strengthen your understanding.'}</p>
+    <div>${nextSection(c)===null?'<button class="go" data-cp="finish">Finish</button>':'<button class="go" data-cp="continue">Continue</button>'}<button data-cp="again">${c.sec?'Retake quiz':'Retake assessment'}</button></div>
+    <button class="ckLink" data-cp="back">${c.sec?'Back to section':'Back to sections'}</button></div>`;
+}
+function drawGuideDone(){
+  const list=getGuide().filter(x=>x.id),done=list.filter(x=>x.done).length;
+  const got=list.reduce((a,x)=>a+(x.score||0),0),of=list.reduce((a,x)=>a+(x.total||0),0);
+  $('checkPane').innerHTML=`<div class="ckDone">${scoreRing(of?Math.round(got/of*100):done===list.length?100:0)}<h2>Study guide complete!</h2><strong>${done}/${list.length} sections · Score: ${got}/${of}</strong>
+    <p>${QUIZ.length?'You finished the whole guide. Now test yourself with a quiz to lock it in.':'You finished the whole guide. Review any section again whenever you like.'}</p>
+    <div>${QUIZ.length?'<button class="go" data-cp="quiz">Take the quiz</button>':''}<button data-cp="menu">Back to the guide</button><button data-cp="restart">Start over</button></div></div>`;
+}
+function finishCheck(timedOut){
+  clearInterval(checkTick);const c=check;c.done=true;c.timedOut=!!timedOut;
+  const x=c.sec&&getGuide().find(x=>x.id===c.sec.id);
+  if(x){Object.assign(x,{done:true,score:c.qs.filter((q,i)=>c.picks[i]===q.right).length,total:c.qs.length});persist();}
+  drawCheck();
+  if(c.sec)api(`/library/api/pack/${c.id}/section/${c.sec.id}/complete`,{method:'POST',json:{score:c.qs.filter((q,i)=>c.picks[i]===q.right).length,total:c.qs.length}}).catch(()=>toast('Score not saved'));
+}
+$('checkPane').onclick=e=>{
+  const b=e.target.closest('[data-cp]');if(!b||!check)return;const a=b.dataset.cp,c=check;
+  if(a==='pick'){c.picks[c.i]=c.qs[c.i].opts[+b.dataset.v].l;drawCheck();}
+  if(a==='next'){if(c.i<c.qs.length-1){c.i++;drawCheck();}else finishCheck();}
+  if(a==='back')showSection(c.at);
+  if(a==='continue')showSection(nextSection(c));
+  if(a==='finish'){c.finished=true;drawCheck();}
+  if(a==='menu')showSection(c.at);
+  if(a==='restart')showSection(0);
+  if(a==='quiz'){closeCheck();go('quiz');}
+  if(a==='again')startCheck(c.sec?getGuide().findIndex(x=>x.id===c.sec.id):null);
+};
 /* edits are kept here at once, and sent to the server after a pause */
 function saveGuide(){
   const key=fileKey(),list=getGuide(),els=secEls();
@@ -2121,7 +2341,7 @@ async function makeGuide(){
       await wait(2500);
     }
     const out=[];
-    for(const s of j.sections){const c=await sectionHtml(id,s.id);if(c.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited});}
+    for(const s of j.sections){const c=await sectionHtml(id,s.id);if(c.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count,done:s.status==='completed',score:s.score,total:s.total});}
     if(!out.length)throw new Stop('Motown AI could not write the guide. Try again.');
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();
     delete jobs[jk];
@@ -2133,7 +2353,7 @@ function addQuote(html,page){
   if(!getGuide().length){guides[fileKey()]=[{t:'Your notes',html:''}];renderPad();}
   const i=Math.min(secAt,getGuide().length-1),body=secEls()[i].querySelector('.body');
   body.insertAdjacentHTML('beforeend',`<blockquote>${html}<span class="pref" contenteditable="false" data-page="${page}">Page ${page+1}</span></blockquote>`);
-  saveGuide();if(S.chat&&S.panel==='notes')body.lastElementChild.scrollIntoView({block:'nearest'});toast('Added to '+getGuide()[i].t);
+  saveGuide();if(S.screen==='guide')body.lastElementChild.scrollIntoView({block:'nearest'});toast('Added to '+getGuide()[i].t);
 }
 async function cardFrom(text){
   const key=fileKey();
@@ -2146,49 +2366,56 @@ async function cardFrom(text){
     toast(r.status==='no_new'?'You already have that card':'Added to flashcards');
   }catch(e){problem(e);}
 }
-function showPanel(){
-  const n=S.panel==='notes';
-  hideSecs();
-  $('hist').title=n?'Study guide sections':'Chat history';$('hist').setAttribute('aria-label',$('hist').title);
-  $('chat').classList.toggle('notes',n);$('chat').setAttribute('aria-label',n?'Study guide':'Chat');
-  $('tabChat').setAttribute('aria-selected',!n);$('tabNotes').setAttribute('aria-selected',n);
-  $('chatX').title=n?'Hide study guide':'Hide chat';$('chatX').setAttribute('aria-label',$('chatX').title);
-  if(!S.chat||!n)setWide(false);
-  if(n&&shownGuide!==fileKey()){secAt=0;renderPad();$('genTitle').textContent=jobs['guide'+fileKey()]||'Generate study guide';}
-}
-function setWide(on){$('work').classList.toggle('wide',on);$('wide').innerHTML=icon(on?'arrows-diagonal-minimize-2':'arrows-diagonal');$('wide').title=on?'Show the file again':'Expand study guide';$('wide').setAttribute('aria-label',$('wide').title);}
-function openNotes(){if(!S.doc)return toast('Open a file first');if(S.screen!=='doc')go('doc');S.chat=prefs.chat=true;S.panel='notes';render();$('pad').focus({preventScroll:true});}
-const hideSecs=()=>{$('secList').hidden=true;$('hist').setAttribute('aria-expanded','false');};
-$('tabChat').onclick=()=>{S.panel='chat';render();};$('tabNotes').onclick=()=>{S.panel='notes';render();};
-$('wide').onclick=()=>setWide(!$('work').classList.contains('wide'));
+function showPanel(){$('chat').setAttribute('aria-label','Chat');}
+function openNotes(){if(!S.doc)return toast('Open a file first');if(S.screen!=='guide')go('guide');$('pad').focus({preventScroll:true});}
 $('pad').oninput=saveGuide;
 $('pad').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));};
 $('pad').ondrop=e=>e.preventDefault();
 $('pad').onclick=e=>{
-  const l=e.target.closest('.pref');if(l){setWide(false);S.page=+l.dataset.page;jump(S.page);status();return;}
+  const l=e.target.closest('.pref');if(l){const p=+l.dataset.page;if(S.doc.virtual)return;go('doc');S.page=p;jump(p);status();return;}
   const b=e.target.closest('[data-sec]');if(!b)return;
   const key=fileKey(),i=+b.closest('.gs').dataset.i,x=getGuide()[i],base=`/library/api/pack/${packs[key]}/section/${x.id}`;
   const redo=async(step,msg)=>{try{clearTimeout(dirty[x.id]);toast(step==='reset'?'Resetting…':'Writing this section again…');await api(`${base}/${step}`,{method:'POST',json:{}});if(step==='regenerate')await api(`${base}/reset`,{method:'POST',json:{}});const c=await sectionHtml(packs[key],x.id);if(!c.ok)throw new Stop('The section is still being written. Try again shortly.');x.html=clean(c.html);x.edited=false;persist();if(fileKey()===key){renderPad();showSection(i);}toast(msg);}catch(err){problem(err);}};
   if(b.dataset.sec==='reset')dialog('Reset this section?',`<p>Your edits to “${esc2(x.t)}” will be replaced with the original.</p>`,'Reset',()=>redo('reset','Section reset'));
   else dialog('Write this section again?',`<p>This replaces “${esc2(x.t)}”, including your edits. It uses 1 credit.</p>`,'Regenerate',()=>redo('regenerate','Section rewritten'));
 };
-$('fmt').addEventListener('pointerdown',e=>e.preventDefault());
-$('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;
-  if(!document.activeElement.closest?.('#pad .body'))return toast('Click into a section first');
-  const c=b.dataset.cmd;if(c==='heading')document.execCommand('formatBlock',false,document.queryCommandValue('formatBlock')==='h3'?'p':'h3');else document.execCommand(c);saveGuide();};
+/* the website's editing toolbar: hidden until Edit is pressed */
+const INK={color:['#f87171','#fbbf24','#34d399','#60a5fa','inherit'],highlight:['#fde04766','#86efac66','#93c5fd66','#f9a8d466','transparent']};
+$('editBtn').onclick=()=>{setEditing(!editing);if(editing)secEls()[secAt]?.querySelector('.body').focus({preventScroll:true});};
+for(const id of ['fmt','swatches'])$(id).addEventListener('pointerdown',e=>{if(e.target.tagName!=='SELECT'&&e.target.tagName!=='OPTION')e.preventDefault();});
+const inGuide=()=>{const n=getSelection().anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);return el?.closest('#pad .body');};
+let edRange=null;
+document.addEventListener('selectionchange',()=>{if(editing&&inGuide())edRange=getSelection().getRangeAt(0).cloneRange();});
+function edit(command,value){
+  if(!inGuide()){if(!edRange?.startContainer.isConnected)return toast('Click into the text first');const s_=getSelection();s_.removeAllRanges();s_.addRange(edRange);}
+  inGuide()?.focus({preventScroll:true});
+  /* inserting must add to the text, never replace what happens to be selected */
+  if(['insertHTML','insertText','insertHorizontalRule'].includes(command))getSelection().collapseToEnd();
+  document.execCommand(command,false,value);saveGuide();
+}
+function ask(title,label,done){
+  const at=edRange;dialog(title,`<label>${label}<input id="edIn" autocomplete="off"></label>`,'Insert',()=>{const v=$('edIn').value.trim();if(v)setTimeout(()=>{edRange=at;getSelection().removeAllRanges();done(v);},0);});
+  $('edIn').focus();$('edIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('yes').click();}};
+}
+$('edBlock').onchange=e=>{edit('formatBlock',e.target.value);};
+$('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;const c=b.dataset.cmd;$('swatches').hidden=true;
+  if(c==='color'||c==='highlight'){$('swatches').innerHTML=INK[c].map(v=>`<button type="button" data-ink="${c}" data-v="${v}" aria-label="${v==='inherit'||v==='transparent'?'Remove':v}" style="background:${v==='inherit'?'var(--text-primary)':v}"></button>`).join('');$('swatches').hidden=false;return;}
+  if(c==='quote')return edit('formatBlock','blockquote');
+  if(c==='code')return edit('formatBlock','pre');
+  if(c==='align')return edit(document.queryCommandState('justifyCenter')?'justifyRight':document.queryCommandState('justifyRight')?'justifyLeft':'justifyCenter');
+  if(c==='math')return ask('Insert math','LaTeX, for example x^2',v=>edit('insertText','$'+v+'$'));
+  if(c==='link')return ask('Add link','Web address',v=>/^https?:\/\//i.test(v)?edit('createLink',v):toast('Use an address that starts with https://'));
+  if(c==='table')return edit('insertHTML','<table><tbody><tr><th>Heading</th><th>Heading</th></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>');
+  if(c==='cards'){const t=String(getSelection()).trim();return t.length<20?toast('Select a few sentences first'):cardFrom(t);}
+  edit(c);
+};
+$('swatches').onclick=e=>{const b=e.target.closest('[data-ink]');if(!b)return;document.execCommand('styleWithCSS',false,true);
+  edit(b.dataset.ink==='color'?'foreColor':'hiliteColor',b.dataset.v);document.execCommand('styleWithCSS',false,false);$('swatches').hidden=true;};
 $('genNotes').onclick=()=>dialog('Generate study guide',`<p>Motown AI writes a guide from “${esc2(S.name)}”. It uses 1 credit for each section.</p>${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,'Generate',makeGuide);
 const chatHistory=()=>{if(!chats.length)return toast('No earlier chats yet');
-  dialog('Chat history',rows(chats.map(c=>[esc(c.title),'']),'Open','message-2'));
-  $('dlg').querySelectorAll('.item button').forEach((b,n)=>b.onclick=()=>{shut();const [old]=chats.splice(n,1);newChat();history_=old.history;$('hello').hidden=true;$('log').append(...old.els);});};
-$('hist').onclick=()=>{
-  if(S.panel!=='notes')return chatHistory();
-  const box=$('secList');if(!box.hidden)return hideSecs();
-  const list=getGuide();box.replaceChildren();
-  const head=document.createElement('p');head.textContent=list.length?'Sections':'No study guide for this file yet';box.append(head);
-  list.forEach((x,i)=>{const b=document.createElement('button'),no=document.createElement('span'),name=document.createElement('span');no.className='no';no.textContent=i+1;name.textContent=x.t;b.append(no,name);if(i===secAt)b.className='on';b.onclick=()=>{hideSecs();showSection(i);};box.append(b);});
-  box.hidden=false;$('hist').setAttribute('aria-expanded','true');
-};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#secList,#hist'))hideSecs();});
+  dialog('Chat history',picks(chats.map(c=>[esc(c.title),'','message-2'])));
+  $('dlg').querySelectorAll('.pickRow').forEach((b,n)=>b.onclick=()=>{shut();const [old]=chats.splice(n,1);newChat();history_=old.history;$('hello').hidden=true;$('log').append(...old.els);});};
+$('hist').onclick=chatHistory;
 /* ---------- batch 4: solve a problem, the library and past papers ---------- */
 /* a library pack or past paper with no file of its own: the study tools work on it, there is no page to read */
 function openVirtual(key,name,screen){
@@ -2372,10 +2599,8 @@ async function drawHome(){
   H.files=await recent();if(S.screen!=='home'&&S.doc)return;
   const v=$('view');if(!v.classList.contains('home'))return;
   libraryFromDisk();
-  if(!v.querySelector('.hRail'))buildHome(v);
+  if(!v.querySelector('.hPane'))buildHome(v);
   const lib=H.at==='lib',out=signedOut(),off=offLine(),q=H.q.toLowerCase(),pinned=pins(),who=whoKept();
-  v.querySelectorAll('.hRail [data-at]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.at===H.at));
-  const back=v.querySelector('.hBack');back.hidden=!S.doc;if(S.doc)back.querySelector('span').textContent='Back to '+S.name;
   const h=new Date().getHours();
   v.querySelector('.hTitle h1').innerHTML=lib?(H.folder!==''?`<button class="hCrumb">Library</button>${icon('chevron-right')}<span>${H.folder?esc2(folderName(H.folder)):'Unsorted'}</span>`:'Library')
     :`Good ${h<12?'morning':h<18?'afternoon':'evening'}${who?`<em>, ${esc2(who.name.split(' ')[0])}</em>`:''}`;
@@ -2417,10 +2642,7 @@ function hCard(x,pinned,off){
     <div class="hActs"><button data-pin aria-pressed="${isPin}" aria-label="${isPin?'Unpin':'Pin'} ${esc2(x.name)}" title="${isPin?'Unpin':'Pin on this computer'}">${icon('pin')}</button><button data-more aria-label="More for ${esc2(x.name)}">${icon('dots')}</button></div></article>`;
 }
 function buildHome(v){
-  const rail=(at,t,i,c='')=>`<button ${at?`data-at="${at}"`:`data-go="${i==='settings'?'settings':'open'}"`} class="${c}">${icon(i)}${t}</button>`;
-  v.innerHTML=`<nav class="hRail" aria-label="Home">${rail('home','Home','home')}${rail('lib','Library','books')}${rail('','Open','folder-open')}${rail('','Settings','settings','end')}</nav>
-    <div class="hPane"><div class="hWrap"><button class="hBack" data-go="back">${icon('chevron-left')}<span></span></button>
-    <div class="hTitle"><h1></h1><button class="hNew" data-go="folder">${icon('plus')}New folder</button></div>
+  v.innerHTML=`<div class="hPane"><div class="hWrap"><div class="hTitle"><h1></h1><button class="hNew" data-go="folder">${icon('plus')}New folder</button></div>
     <section class="hStart"><h2>Start something</h2><div class="hTiles">${[['open','folder-open','Open a file','PDF, image, text'],['solve','help','Solve a problem','Step by step'],['live','broadcast','Live quiz','Host or join']].map(([g,i,t,d])=>`<button data-go="${g}">${icon(i)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></section>
     <div class="hTabs" role="tablist">${[['recent','Recent'],['pin','Pinned'],['study','Study packs'],['quiz','Quiz packs']].map(([k,t])=>`<button role="tab" data-tab="${k}">${t}</button>`).join('')}<label class="hSearch">${icon('search')}<input placeholder="Search" aria-label="Search" autocomplete="off"></label></div>
     <div class="hList"></div></div></div>`;
@@ -2441,7 +2663,6 @@ function go_(what){
   if(what==='settings')return settings();
   if(what==='signin')return gate('signin');
   if(what==='retry')return refreshLibrary();
-  if(what==='back'){S.screen='doc';return render();}
   if(what==='folder'){H.naming={dir:null};return drawHome();}
 }
 function named(v){
@@ -2485,8 +2706,7 @@ $('view').addEventListener('contextmenu',e=>{
 });
 $('view').addEventListener('click',e=>{
   if(!$('view').classList.contains('home'))return;
-  const t=e.target,at=t.closest('[data-at]'),go=t.closest('[data-go]'),tab=t.closest('[data-tab]'),more=t.closest('[data-more]'),pin=t.closest('[data-pin]'),dir=t.closest('[data-dir]'),card=t.closest('[data-k]');
-  if(at)return goHome(at.dataset.at);
+  const t=e.target,go=t.closest('[data-go]'),tab=t.closest('[data-tab]'),more=t.closest('[data-more]'),pin=t.closest('[data-pin]'),dir=t.closest('[data-dir]'),card=t.closest('[data-k]');
   if(go)return go_(go.dataset.go);
   if(tab){H.tab=tab.dataset.tab;H.folder='';H.naming=null;return drawHome();}
   if(t.closest('.hCrumb')){H.folder='';return drawHome();}
@@ -2537,30 +2757,49 @@ async function lbOpen(x){
   toast('Opening…');
   try{
     if(x.quiz){const j=await api(`/api/solve/packs/${x.id}`);return quizFrom('solve:'+x.id,x.t,j.pack.questions||[]);}
-    const up=await api(`/library/pack/${x.id}/uploads`),f=up.uploads[0];
+    const up=await api(`/library/pack/${x.id}/uploads`);
+    const files=up.uploads.filter(f=>f.url).map(f=>({url:f.url,name:f.original_name||''}));
+    packFiles[x.id]={t:x.t,files};save_('mt-files',packFiles);
     let opened=false;
-    if(f?.url){
-      /* through the app's own server, which keeps a copy on this computer */
-      const res=await fetch(location.hostname==='127.0.0.1'?f.url.replace(/^https:\/\/res\.cloudinary\.com\//,'/__ext/res.cloudinary.com/'):f.url).catch(()=>null);
-      if(res?.ok){
-        const blob=await res.blob(),kind=(f.url.split('?')[0].match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||(f.original_name||'').match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||[])[1];
-        if(kind){const name=(f.original_name||x.t).replace(/\.[^.]+$/,'')+'.'+kind.toLowerCase(),file=new File([blob],name,{type:blob.type});
-          packs[name+':'+file.size]=x.id;save_('mt-packs',packs);await load(file);opened=S.doc?.key===name+':'+file.size;}
-      }
-    }
+    for(const f of files)if(opened=await openUpload(x.id,x.t,f))break;
     if(!opened){packs['pack:'+x.id]=x.id;save_('mt-packs',packs);openVirtual('pack:'+x.id,x.t,'cards');}
     await pullPack(x.id);
   }catch(e){problem(e);}
 }
+const packFiles=load_('mt-files',{});
+const fileType=f=>(f.url.split('?')[0].match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||f.name.match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||[])[1];
+async function openUpload(id,title,f){
+  const kind=fileType(f);if(!kind)return false;
+  /* through the app's own server, which keeps a copy on this computer */
+  const res=await fetch(location.hostname==='127.0.0.1'?f.url.replace(/^https:\/\/res\.cloudinary\.com\//,'/__ext/res.cloudinary.com/'):f.url).catch(()=>null);
+  if(!res?.ok)return false;
+  const blob=await res.blob(),name=(f.name||title).replace(/\.[^.]+$/,'')+'.'+kind.toLowerCase(),file=new File([blob],name,{type:blob.type});
+  packs[name+':'+file.size]=id;save_('mt-packs',packs);await load(file);
+  return S.doc?.key===name+':'+file.size;
+}
+function packFilesButton(){$('packFiles').hidden=!(packFiles[packs[fileKey()]]?.files.length>1);}
+$('packFiles').onclick=()=>{
+  const id=packs[fileKey()],p=packFiles[id];
+  dialog('Files in this pack',picks(p.files.map(f=>[esc(f.name||p.t),fileType(f)?'':'Can’t be opened here yet','file-text'])));
+  $('dlg').querySelectorAll('.pickRow').forEach((b,n)=>{b.disabled=!fileType(p.files[n]);b.onclick=async()=>{shut();toast('Opening…');
+    try{if(!await openUpload(id,p.t,p.files[n]))return toast('That file could not be opened');await pullPack(id);}catch(e){problem(e);}};});
+};
 /* what the pack already has, so nothing is generated twice */
-async function pullPack(id){
-  const key=fileKey(),mine=data();
-  for(const tool of Object.keys(KINDS)){const list=(await content(id,tool)).content?.[KINDS[tool].key];if(list?.length)mine[tool]=list;}
+const pulled={},pulling={};
+const pullPack=id=>{const key=fileKey();return pulling[key]||(pulling[key]=loadPack(id,key).finally(()=>delete pulling[key]));};
+async function loadPack(id,key){
+  const mine=data(),busy=[];
+  for(const tool of [...Object.keys(KINDS),'guide']){const jk=tool+key;if(!jobs[jk]){jobs[jk]=tool==='guide'?'Loading your study guide…':'Loading from your pack…';busy.push(jk);}}
+  const redraw=()=>{if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;render();}};
+  try{
+  const st=await packStatus(id);
+  for(const tool of Object.keys(KINDS)){const list=(await sets(id,tool,st)).flatMap(p=>p.list);if(list.length)mine[tool]=list;}
   save_('mt-study',study);
   const j=await api(`/library/api/pack/${id}/sections`).catch(()=>null);
-  if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited});}
+  if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count,done:s.status==='completed',score:s.score,total:s.total});}
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();}
-  if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;if(S.screen!=='doc'||S.panel==='notes')render();}
+    if(navigator.onLine)pulled[key]=true;
+  }finally{busy.forEach(jk=>delete jobs[jk]);redraw();}
 }
 /* ---------- batch 5: live quiz. motownai.com runs the game; these are the design's screens over its answers ---------- */
 const LV_TIMES=[20,30,45,60,90,120,180],LV_TINTS=['#8a6d5b','#4f7a6b','#5b6f8f','#8a5b74','#7a7a4a','#6d5b8a'];
@@ -2820,7 +3059,7 @@ function signOut(){
       const res=await fetch('/auth/logout',{method:'POST',body:new URLSearchParams({csrf_token:token})});
       if(res.headers.get('x-motown-offline')&&!res.ok)throw new Stop('You’re offline. This needs the internet.');
     }catch(e){return problem(e);}
-    for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened'])localStorage.removeItem(k);
+    for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened','mt-files'])localStorage.removeItem(k);
     localStorage.removeItem('mt-who');localStorage.setItem('mt-welcomed','1');location.href='/__desktop/reader';
   });
 }
@@ -2847,7 +3086,7 @@ function vCaption(who,text){
 function startVoice(){
   if(V.on)return;
   if(!S.doc)return toast('Open a file first');
-  if(S.screen!=='doc')go('doc');S.chat=prefs.chat=true;S.panel='chat';render();
+  if(S.screen!=='doc'&&S.screen!=='guide')go('doc');S.chat=prefs.chat=true;render();
   Object.assign(V,{on:true,mode:'chat',muted:false,amp:0,kick:0,t:0,noMic:!Recog,history:[],queue:[],audio:null,stop:null,page:-1});
   $('chat').classList.add('voice');$('voice').hidden=false;$('vCaps').replaceChildren();$('vType').hidden=!V.noMic;
   vMode('chat');vMuteButton();vCaptions();vListen();if(!V.noMic)vMicLevel();V.raf=requestAnimationFrame(vDraw);$('orb').focus({preventScroll:true});
@@ -2879,7 +3118,15 @@ function vMicLevel(){
   }).catch(()=>{});
 }
 /* stop whatever is being fetched or said */
-function vQuiet(){V.turns++;V.stop?.abort();V.stop=null;V.queue=[];if(V.audio){V.audio.onended=V.audio.onerror=null;V.audio.pause();URL.revokeObjectURL(V.audio.src);V.audio=null;}synthV?.cancel();V.speaking=false;}
+function vQuiet(){V.turns++;V.stop?.abort();V.stop=null;V.queue.forEach(n=>n.el&&URL.revokeObjectURL(n.el.src));V.queue=[];if(V.audio){V.audio.onended=V.audio.onerror=null;V.audio.pause();URL.revokeObjectURL(V.audio.src);V.audio=null;}synthV?.cancel();V.speaking=false;}
+/* load each piece as it arrives, so the next one starts the moment this one ends */
+function vReady(n){
+  if(!n.audio_b64)return n;
+  const bytes=Uint8Array.from(atob(n.audio_b64),c=>c.charCodeAt(0));
+  n.el=new Audio(URL.createObjectURL(new Blob([bytes],{type:bytes[0]===82&&bytes[1]===73?'audio/wav':'audio/mpeg'})));
+  n.el.preload='auto';n.el.load();
+  return n;
+}
 /* the narrator's audio arrives a sentence at a time and plays in order */
 function vPlay(turn){
   if(turn!==V.turns||!V.on||V.speaking)return;
@@ -2887,10 +3134,8 @@ function vPlay(turn){
   if(!next){if(V.ended)vListen();return;}
   V.speaking=true;vPhase('speaking');
   const done=()=>{if(turn!==V.turns)return;V.speaking=false;if(V.audio){URL.revokeObjectURL(V.audio.src);V.audio=null;}vPlay(turn);};
-  if(next.audio_b64){
-    const bytes=Uint8Array.from(atob(next.audio_b64),c=>c.charCodeAt(0));
-    V.audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:bytes[0]===82&&bytes[1]===73?'audio/wav':'audio/mpeg'})));
-    V.audio.onended=V.audio.onerror=done;V.audio.play().catch(done);
+  if(next.el){
+    V.audio=next.el;V.audio.onended=V.audio.onerror=done;V.audio.play().catch(done);
   }else if(synthV?.getVoices().length){const u=new SpeechSynthesisUtterance(next.text);u.onend=u.onerror=done;synthV.speak(u);}
   else{$('voice').classList.add('cc');setTimeout(done,Math.min(6000,next.text.length*55));} /* no voice here: show the words */
 }
@@ -2913,7 +3158,7 @@ async function vAsk(said){
     for(;;){const {value,done}=await r.read();if(done||turn!==V.turns)break;buf+=dec.decode(value,{stream:true});
       const parts=buf.split('\n\n');buf=parts.pop();
       for(const part of parts){if(!part.startsWith('data: '))continue;let e;try{e=JSON.parse(part.slice(6));}catch(_){continue;}
-        if(e.type==='audio'){heard+=(heard?' ':'')+e.text;vCaption('tutor',heard);V.queue.push(e);vPlay(turn);}
+        if(e.type==='audio'){heard+=(heard?' ':'')+e.text;vCaption('tutor',heard);V.queue.push(vReady(e));vPlay(turn);}
         else if(e.type==='done')reply=e.reply||'';}}
     if(turn!==V.turns)return;
     const answer=heard||reply;
@@ -2954,7 +3199,7 @@ $('vEnd').onclick=()=>{endVoice();$('q').focus({preventScroll:true});};
 $('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t.enabled=!V.muted);vMuteButton();if(V.muted){if(V.phase==='listening'){vDeaf();vPhase('muted');}}else if(V.phase==='muted')vListen();};
 $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.dataset.say));
 $('vType').onsubmit=e=>{e.preventDefault();const t=$('vText').value.trim();if(t){$('vText').value='';vAsk(t);}};
-$('tabNotes').addEventListener('click',endVoice);$('chatX').addEventListener('click',endVoice);
+$('chatX').addEventListener('click',endVoice);
 
 /* ---------- settings: as designed, filled from the signed-in account ---------- */
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
@@ -3146,7 +3391,7 @@ function pane(key){
     delete:deleteAccount
   })[b.dataset.st]());
 }
-const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened'])localStorage.removeItem(k);};
+const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened','mt-files'])localStorage.removeItem(k);};
 const csrf=async()=>(await api('/api/csrf-token')).csrf_token;
 async function saveProfile(changed,picture){
   const bar=$('dlg').querySelector('.stSave');if(bar)bar.disabled=true;

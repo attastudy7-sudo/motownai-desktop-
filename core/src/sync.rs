@@ -300,9 +300,21 @@ async fn save_pack(app: &Arc<App>, id: i64) -> anyhow::Result<Vec<String>> {
         }
     }
 
-    // The document the pack was made from, so it opens beside its cards offline.
+    // Further sets of cards and questions, one for each part of a longer pack.
+    if let Ok(Some((_, body))) = fetch_and_save(app, &format!("/library/pack/{id}/resource-status")).await {
+        for (kind, group) in extra_sets(&body) {
+            let url = format!("/library/pack/{id}/resource-content?type={kind}&group={group}");
+            if let Err(e) = fetch_and_save(app, &url).await {
+                if e.to_string() == "signed out" {
+                    return Err(e);
+                }
+            }
+        }
+    }
+
+    // The pack's documents, so they open beside its cards offline.
     if let Ok(Some((_, body))) = fetch_and_save(app, &format!("/library/pack/{id}/uploads")).await {
-        if let Some(url) = first_upload(&body) {
+        for url in upload_urls(&body) {
             save_file(app.clone(), &url).await;
         }
     }
@@ -311,10 +323,28 @@ async fn save_pack(app: &Arc<App>, id: i64) -> anyhow::Result<Vec<String>> {
 
 // ---------- reading pages ----------
 
-fn first_upload(body: &[u8]) -> Option<String> {
-    let json: serde_json::Value = serde_json::from_slice(body).ok()?;
-    json["uploads"][0]["url"].as_str().map(String::from)
+fn upload_urls(body: &[u8]) -> Vec<String> {
+    let json: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+    let uploads = json["uploads"].as_array().into_iter().flatten();
+    uploads.filter_map(|u| u["url"].as_str().map(String::from)).take(MAX_FILES).collect()
 }
+
+/// Sets beyond the first, from a pack's resource status ("quiz:group:2": "done").
+fn extra_sets(body: &[u8]) -> Vec<(String, u32)> {
+    let json: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+    let statuses = json["statuses"].as_object().into_iter().flatten();
+    statuses
+        .filter(|(_, status)| status.as_str() == Some("done"))
+        .filter_map(|(key, _)| {
+            let (kind, group) = key.split_once(":group:")?;
+            let group: u32 = group.parse().ok()?;
+            (kind == "micro_quiz" || group > 0 && ["flashcards", "quiz", "fill_in"].contains(&kind)).then(|| (kind.to_string(), group))
+        })
+        .collect()
+}
+
+/// Most files kept offline for one pack.
+const MAX_FILES: usize = 10;
 
 fn quiz_ids(body: &[u8]) -> Vec<i64> {
     let json: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
@@ -363,7 +393,8 @@ mod tests {
         assert_eq!(pack_ids(html), vec![12, 40]);
         assert_eq!(section_ids(br#"{"ok":true,"sections":[{"id":5},{"id":9}]}"#), vec![5, 9]);
         assert_eq!(resource_id(br#"{"ok":true,"resource_id":77}"#), Some(77));
-        assert_eq!(first_upload(br#"{"uploads":[{"url":"https://res.cloudinary.com/a.pdf"}]}"#).as_deref(), Some("https://res.cloudinary.com/a.pdf"));
+        assert_eq!(upload_urls(br#"{"uploads":[{"url":"https://res.cloudinary.com/a.pdf"},{"url":"b"}]}"#), vec!["https://res.cloudinary.com/a.pdf", "b"]);
+        assert_eq!(extra_sets(br#"{"statuses":{"quiz:group:0":"done","quiz:group:2":"done","fill_in:group:1":"failed","notes:group:1":"done","micro_quiz:group:0":"done"}}"#), vec![("micro_quiz".to_string(), 0), ("quiz".to_string(), 2)]);
         assert_eq!(quiz_ids(br#"{"ok":true,"packs":[{"id":3},{"id":4}]}"#), vec![3, 4]);
     }
 }
