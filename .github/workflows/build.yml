@@ -147,3 +147,25 @@ jobs:
             target/**/release/bundle/msi/*.msi
             target/**/release/bundle/dmg/*.dmg
           if-no-files-found: error
+
+  # The Microsoft Store package. It has no update key, so the Store alone updates it.
+  store:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: npx tauri build --no-bundle
+      - run: ./store/pack.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motown-ai-store
+          path: target/msix/*.msix
+          if-no-files-found: error
