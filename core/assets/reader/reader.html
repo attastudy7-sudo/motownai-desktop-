@@ -98,8 +98,20 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 .pickRow>.ic{flex:none;width:16px;height:16px;color:var(--text-secondary);opacity:0}.pickRow:not(:disabled):is(:hover,:focus-visible)>.ic{opacity:1}
 #checkPane .row{display:flex;gap:8px;justify-content:flex-end}
 .gsQuiz{display:block;margin:18px 0 8px;border-radius:999px;padding:8px 16px}
-#fmt{display:flex;gap:2px;border-bottom:1px solid var(--border);padding-bottom:6px}
-#fmt button{display:grid;place-items:center;width:30px;height:30px;padding:0}
+#gbar{position:relative;display:flex;align-items:flex-start;justify-content:flex-end;gap:8px;min-height:42px}
+#fmt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#fmt[hidden],#swatches[hidden]{display:none}
+#fmt button{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-secondary)}
+#fmt button:hover{background:var(--bg-secondary);color:var(--text-primary)}
+#fmt i{flex:none;width:1px;height:22px;margin:0 4px;background:var(--border)}
+#fmt select{flex:none;width:auto;margin:0;padding:4px 8px;border:0;border-radius:8px;background:var(--bg-secondary);font-size:13px}
+#editBtn{display:flex;align-items:center;gap:7px;flex:none;border-radius:999px;padding:7px 14px;font-size:13px}#editBtn .ic{width:16px;height:16px}
+#swatches{position:absolute;top:calc(100% + 4px);right:80px;z-index:7;display:flex;gap:8px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#swatches button{width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--border)}
+#notes:not(.editing) .gs header button{display:none}#notes.editing .gsQuiz{display:none}
+#notes.editing .gs .body{outline:1px dashed var(--border);outline-offset:6px}
+#pad h4{font-size:15px;margin:12px 0 4px}#pad pre{padding:10px 12px;border-radius:10px;background:var(--bg-secondary);overflow-x:auto}#pad hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+#dlg #edIn{width:100%}
 #pad{flex:1;overflow:auto;outline:0;line-height:1.65;padding:4px 2px}
 #pad.blank::before{content:attr(data-empty);color:var(--text-secondary);pointer-events:none;float:left;width:0;white-space:nowrap}
 #pad h3{font-size:17px;margin:14px 0 6px}#pad h3:first-child{margin-top:0}#pad ul,#pad ol{padding-left:20px;margin:6px 0}#pad p{margin:6px 0}
@@ -368,9 +380,6 @@ body:has(#player:not([hidden])) #chatFab{bottom:84px}
 #menu .lab{display:flex;align-items:center;gap:10px}#menu .lab .ic{color:var(--text-secondary)}
 #menu button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:24px}#menu button{transition:none;padding:7px 10px}#menu button:active{transform:none}
 @media (hover:hover) and (pointer:fine){#menu button:hover{background:var(--bg-card)}}#menu button:focus-visible{background:var(--bg-card);outline:0}
-#tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto}
-#tabs button{display:flex;align-items:center;gap:7px;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--text-secondary);white-space:nowrap}
-#tabs button.on{border-bottom-color:var(--primary);color:var(--text-primary)}#tabs .close{margin-left:auto}
 </style>
 <style>
 #work{flex:1;display:flex;min-height:0}
@@ -865,6 +874,7 @@ body.calm *,body.calm *::before,body.calm *::after{transition:none!important;ani
 .hRail{width:72px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-right:1px solid var(--border)}
 .hRail button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:10px;background:none;font-size:11px;line-height:14px;color:var(--text-secondary)}
 .hRail button:hover{background:var(--bg-card);color:var(--text-primary)}.hRail button[aria-current]{background:var(--bg-secondary);color:var(--text-primary);font-weight:600}.hRail .end{margin-top:auto}
+#tabs{order:-2;background:var(--bg-card);overflow-y:auto}#tabs[hidden]{display:none}#tabs .ic{width:20px;height:20px}
 .hPane{flex:1;min-width:0;overflow:auto;scrollbar-width:none}
 .hWrap{box-sizing:border-box;max-width:1096px;margin:0 auto;padding:32px 32px 64px}
 .hBack{display:flex;align-items:center;gap:6px;max-width:100%;margin:-8px 0 16px -6px;padding:4px 10px 4px 6px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--text-secondary)}.hBack:hover{background:var(--bg-card);color:var(--text-primary)}
@@ -963,16 +973,16 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
 })();
 </script>
 <div id="menu" role="menu"></div>
-<nav id="tabs" hidden aria-label="Study tools"></nav>
 <div id="gate" role="main" hidden></div>
 <div id="work">
+  <nav id="tabs" class="hRail" hidden aria-label="Study tools"></nav>
   <nav id="toc" aria-label="Contents" hidden></nav>
   <main>
     <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="packFiles" aria-label="Files in this pack" title="Files in this pack" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></svg></button><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button></div>
     <div id="row"><div id="view" tabindex="-1"></div></div>
     <section id="guideView" aria-label="Study guide" hidden><nav id="secList" aria-label="Study guide sections"></nav><div class="gvMain">
     <div id="notes">
-      <div id="fmt" role="toolbar" aria-label="Formatting"><button class="flat" data-cmd="heading" aria-label="Heading" title="Heading"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10" /><path d="M7 5v14" /><path d="M17 5v14" /><path d="M15 19h4" /><path d="M15 5h4" /><path d="M5 19h4" /><path d="M5 5h4" /></svg></button><button class="flat" data-cmd="bold" aria-label="Bold (Ctrl+B)" title="Bold (Ctrl+B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6z" /><path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7" /></svg></button><button class="flat" data-cmd="italic" aria-label="Italic (Ctrl+I)" title="Italic (Ctrl+I)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l6 0" /><path d="M7 19l6 0" /><path d="M14 5l-4 14" /></svg></button><button class="flat" data-cmd="underline" aria-label="Underline (Ctrl+U)" title="Underline (Ctrl+U)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v5a5 5 0 0 0 10 0v-5" /><path d="M5 19h14" /></svg></button><button class="flat" data-cmd="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><button class="flat" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" /></svg></button><span class="gap"></span></div>
+      <div id="gbar"><div id="fmt" role="toolbar" aria-label="Formatting" hidden><button type="button" data-cmd="undo" aria-label="Undo" title="Undo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" data-cmd="redo" aria-label="Redo" title="Redo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><i></i><select id="edBlock" aria-label="Text style" title="Text style"><option value="p">Text</option><option value="h3">Heading</option><option value="h4">Subheading</option></select><i></i><button type="button" data-cmd="bold" aria-label="Bold" title="Bold"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button><button type="button" data-cmd="italic" aria-label="Italic" title="Italic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg></button><button type="button" data-cmd="underline" aria-label="Underline" title="Underline"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16"/></svg></button><button type="button" data-cmd="strikeThrough" aria-label="Strikethrough" title="Strikethrough"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4M14 12a4 4 0 0 1 0 8H6M4 12h16"/></svg></button><i></i><button type="button" data-cmd="insertUnorderedList" aria-label="Bullet list" title="Bullet list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></button><button type="button" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h11M10 18h11M10 6h11M4 10h2M4 6h1v4M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button><i></i><button type="button" data-cmd="quote" aria-label="Quote" title="Quote"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h4v6a4 4 0 0 1-4 4M15 7h4v6a4 4 0 0 1-4 4"/></svg></button><button type="button" data-cmd="code" aria-label="Code block" title="Code block"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></button><button type="button" data-cmd="insertHorizontalRule" aria-label="Divider" title="Divider"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-cmd="math" aria-label="Insert math" title="Insert math"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></svg></button><i></i><button type="button" data-cmd="color" aria-label="Text colour" title="Text colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="m7 16 5-12 5 12M9 12h6"/></svg></button><button type="button" data-cmd="highlight" aria-label="Highlight" title="Highlight"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button><button type="button" data-cmd="align" aria-label="Alignment" title="Alignment"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12H3M17 18H3M21 6H3"/></svg></button><button type="button" data-cmd="link" aria-label="Add link" title="Add link"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><button type="button" data-cmd="table" aria-label="Insert table" title="Insert table"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/></svg></button><i></i><button type="button" data-cmd="cards" aria-label="Make flashcards from the selection" title="Make flashcards from the selection"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.2 10.7 4a1 1 0 0 1 1.3.5l4.9 11.9a1 1 0 0 1-.5 1.3l-7.1 3.1a1 1 0 0 1-1.3-.5L3.1 8.5a1 1 0 0 1 .5-1.3zM15 4h1a1 1 0 0 1 1 1v3.5M20 6l.8.3a1 1 0 0 1 .5 1.3L19 13"/></svg></button></div><div id="swatches" hidden></div><button type="button" id="editBtn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button></div>
       <div id="pad"></div>
 
       <button id="genNotes"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></svg></span><span class="gt"><b id="genTitle">Generate study guide</b><small>Sections from this file that you can edit</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg></button>
@@ -1088,6 +1098,11 @@ const actionFor=(e,card)=>{const c=combo(e);return c&&KEYS.find(([id])=>CARDKEYS
 const keepPrefs=()=>{try{localStorage.setItem('mt-prefs',JSON.stringify(prefs));}catch(_){}};
 function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();applyTheme();}
 
+const RAIL={doc:'File',guide:'Guide',cards:'Cards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'};
+const railHtml=d=>{
+  const item=(k,label,i,c='')=>`<button type="button" data-tool="${k}" class="${c}" title="${TOOLS[k]||label}"${k===S.screen?' aria-current="page"':''}>${icon(i)}${label}</button>`;
+  return item('home','Home','home')+Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>item(k,RAIL[k],TOOLICON[k])).join('')+item('settings','Settings','settings','end');
+};
 function render(){
   applyTheme();
   const d=S.doc,v=$('view');
@@ -1100,9 +1115,9 @@ function render(){
   if(d?.virtual&&S.screen==='doc')S.screen='cards';
   if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
-  const tabbed=!solving&&!!d&&(study_||getGuide().length>0);
+  const tabbed=!solving&&!!d;
   $('guideView').hidden=true;$('row').hidden=false;
-  $('tabs').hidden=!tabbed;$('tabs').innerHTML=tabbed?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
+  $('tabs').hidden=!tabbed;$('tabs').innerHTML=tabbed?railHtml(d):'';
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
   if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
@@ -2086,7 +2101,7 @@ function renderStudy(v){
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
   const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
-  if(b.dataset.tool){const t=b.dataset.tool;return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
+  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
@@ -2108,16 +2123,23 @@ document.addEventListener('submit',e=>{if(e.target.id==='fillForm'){e.preventDef
 function clean(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
   doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,link,meta,base,svg,math,template').forEach(x=>x.remove());
-  doc.body.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(!['class','data-page','colspan','rowspan','contenteditable','href','src','alt'].includes(a.name)||a.name==='href'&&!/^https?:/i.test(a.value)||a.name==='src'&&!/^(https:|\/(?!\/))/i.test(a.value))el.removeAttribute(a.name);}));
+  doc.body.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(!['class','data-page','colspan','rowspan','contenteditable','href','src','alt','style','align'].includes(a.name)||a.name==='href'&&!/^https?:/i.test(a.value)||a.name==='src'&&!/^(https:|\/(?!\/))/i.test(a.value))el.removeAttribute(a.name);}));
+  doc.body.querySelectorAll('[style]').forEach(el=>{const keep=['color','background-color','text-align'].map(k=>[k,el.style.getPropertyValue(k)]).filter(x=>x[1]&&!/url\(/i.test(x[1]));
+    keep.length?el.setAttribute('style',keep.map(x=>x.join(':')).join(';')):el.removeAttribute('style');});
   return doc.body.innerHTML;
 }
-let shownGuide=null,secAt=0;const dirty={};
+let shownGuide=null,secAt=0,editing=false;const dirty={};
+function setEditing(on){
+  editing=on;$('notes').classList.toggle('editing',on);$('fmt').hidden=!on;$('swatches').hidden=true;
+  $('editBtn').setAttribute('aria-pressed',on);$('editBtn').querySelector('span').textContent=on?'Done':'Edit';
+  secEls().forEach(el=>el.querySelector('.body').contentEditable=on);
+}
 const secEls=()=>[...$('pad').querySelectorAll('.gs')];
 const getGuide=()=>guides[fileKey()]||[];
 const persist=()=>save_('mt-guide',guides);
 function renderPad(){
-  const list=getGuide();shownGuide=fileKey();
-  $('pad').innerHTML=list.length?list.map((x,i)=>`<section class="gs" data-i="${i}"><header><h2>${esc2(x.t)}</h2>${x.id?`<button class="flat" data-sec="reset" aria-label="Reset to original" title="Reset to original">${icon('arrow-back-up')}</button><button class="flat" data-sec="regen" aria-label="Write this section again" title="Regenerate section">${icon('refresh')}</button>`:''}</header><div class="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc2(x.t)}">${clean(x.html)}</div></section>`).join('')
+  const list=getGuide();if(shownGuide!==fileKey())setEditing(false);shownGuide=fileKey();$('editBtn').hidden=!list.length;
+  $('pad').innerHTML=list.length?list.map((x,i)=>`<section class="gs" data-i="${i}"><header><h2>${esc2(x.t)}</h2>${x.id?`<button class="flat" data-sec="reset" aria-label="Reset to original" title="Reset to original">${icon('arrow-back-up')}</button><button class="flat" data-sec="regen" aria-label="Write this section again" title="Regenerate section">${icon('refresh')}</button>`:''}</header><div class="body" contenteditable="${editing}" role="textbox" aria-multiline="true" aria-label="${esc2(x.t)}">${clean(x.html)}</div></section>`).join('')
     :`<p class="muted">${esc2(jobs['guide'+fileKey()]||'No study guide for this file yet.')}</p>`;
   secEls().forEach((el,i)=>{if(list[i].id&&list[i].n!==0)el.insertAdjacentHTML('beforeend',`<button class="gsQuiz" data-gq="${i}">Take section quiz</button>`);});
   drawSecs();showSection(Math.min(secAt,Math.max(0,list.length-1)));guideState();
@@ -2220,7 +2242,7 @@ function addQuote(html,page){
   if(!getGuide().length){guides[fileKey()]=[{t:'Your notes',html:''}];renderPad();}
   const i=Math.min(secAt,getGuide().length-1),body=secEls()[i].querySelector('.body');
   body.insertAdjacentHTML('beforeend',`<blockquote>${html}<span class="pref" contenteditable="false" data-page="${page}">Page ${page+1}</span></blockquote>`);
-  saveGuide();if(S.screen==='doc'&&$('tabs').hidden)render();if(S.screen==='guide')body.lastElementChild.scrollIntoView({block:'nearest'});toast('Added to '+getGuide()[i].t);
+  saveGuide();if(S.screen==='guide')body.lastElementChild.scrollIntoView({block:'nearest'});toast('Added to '+getGuide()[i].t);
 }
 async function cardFrom(text){
   const key=fileKey();
@@ -2247,10 +2269,38 @@ $('pad').onclick=e=>{
   if(b.dataset.sec==='reset')dialog('Reset this section?',`<p>Your edits to “${esc2(x.t)}” will be replaced with the original.</p>`,'Reset',()=>redo('reset','Section reset'));
   else dialog('Write this section again?',`<p>This replaces “${esc2(x.t)}”, including your edits. It uses 1 credit.</p>`,'Regenerate',()=>redo('regenerate','Section rewritten'));
 };
-$('fmt').addEventListener('pointerdown',e=>e.preventDefault());
-$('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;
-  if(!document.activeElement.closest?.('#pad .body'))return toast('Click into a section first');
-  const c=b.dataset.cmd;if(c==='heading')document.execCommand('formatBlock',false,document.queryCommandValue('formatBlock')==='h3'?'p':'h3');else document.execCommand(c);saveGuide();};
+/* the website's editing toolbar: hidden until Edit is pressed */
+const INK={color:['#f87171','#fbbf24','#34d399','#60a5fa','inherit'],highlight:['#fde04766','#86efac66','#93c5fd66','#f9a8d466','transparent']};
+$('editBtn').onclick=()=>{setEditing(!editing);if(editing)secEls()[secAt]?.querySelector('.body').focus({preventScroll:true});};
+for(const id of ['fmt','swatches'])$(id).addEventListener('pointerdown',e=>{if(e.target.tagName!=='SELECT'&&e.target.tagName!=='OPTION')e.preventDefault();});
+const inGuide=()=>{const n=getSelection().anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);return el?.closest('#pad .body');};
+let edRange=null;
+document.addEventListener('selectionchange',()=>{if(editing&&inGuide())edRange=getSelection().getRangeAt(0).cloneRange();});
+function edit(command,value){
+  if(!inGuide()){if(!edRange?.startContainer.isConnected)return toast('Click into the text first');const s_=getSelection();s_.removeAllRanges();s_.addRange(edRange);}
+  inGuide()?.focus({preventScroll:true});
+  /* inserting must add to the text, never replace what happens to be selected */
+  if(['insertHTML','insertText','insertHorizontalRule'].includes(command))getSelection().collapseToEnd();
+  document.execCommand(command,false,value);saveGuide();
+}
+function ask(title,label,done){
+  const at=edRange;dialog(title,`<label>${label}<input id="edIn" autocomplete="off"></label>`,'Insert',()=>{const v=$('edIn').value.trim();if(v)setTimeout(()=>{edRange=at;getSelection().removeAllRanges();done(v);},0);});
+  $('edIn').focus();$('edIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('yes').click();}};
+}
+$('edBlock').onchange=e=>{edit('formatBlock',e.target.value);};
+$('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;const c=b.dataset.cmd;$('swatches').hidden=true;
+  if(c==='color'||c==='highlight'){$('swatches').innerHTML=INK[c].map(v=>`<button type="button" data-ink="${c}" data-v="${v}" aria-label="${v==='inherit'||v==='transparent'?'Remove':v}" style="background:${v==='inherit'?'var(--text-primary)':v}"></button>`).join('');$('swatches').hidden=false;return;}
+  if(c==='quote')return edit('formatBlock','blockquote');
+  if(c==='code')return edit('formatBlock','pre');
+  if(c==='align')return edit(document.queryCommandState('justifyCenter')?'justifyRight':document.queryCommandState('justifyRight')?'justifyLeft':'justifyCenter');
+  if(c==='math')return ask('Insert math','LaTeX, for example x^2',v=>edit('insertText','$'+v+'$'));
+  if(c==='link')return ask('Add link','Web address',v=>/^https?:\/\//i.test(v)?edit('createLink',v):toast('Use an address that starts with https://'));
+  if(c==='table')return edit('insertHTML','<table><tbody><tr><th>Heading</th><th>Heading</th></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>');
+  if(c==='cards'){const t=String(getSelection()).trim();return t.length<20?toast('Select a few sentences first'):cardFrom(t);}
+  edit(c);
+};
+$('swatches').onclick=e=>{const b=e.target.closest('[data-ink]');if(!b)return;document.execCommand('styleWithCSS',false,true);
+  edit(b.dataset.ink==='color'?'foreColor':'hiliteColor',b.dataset.v);document.execCommand('styleWithCSS',false,false);$('swatches').hidden=true;};
 $('genNotes').onclick=()=>dialog('Generate study guide',`<p>Motown AI writes a guide from “${esc2(S.name)}”. It uses 1 credit for each section.</p>${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,'Generate',makeGuide);
 const chatHistory=()=>{if(!chats.length)return toast('No earlier chats yet');
   dialog('Chat history',picks(chats.map(c=>[esc(c.title),'','message-2'])));
