@@ -83,12 +83,27 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 ::highlight(reading){background-color:rgba(124,108,250,.28)}
 #notes{display:flex;flex-direction:column;gap:10px;width:min(760px,100%);min-height:0}
 #notes[hidden],#checkPane[hidden]{display:none}
-#checkPane{width:min(680px,100%);overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.55}
-#checkPane h2{font-size:18px;margin:6px 0}#checkPane header{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-secondary)}
-#checkPane .opt{display:flex;justify-content:flex-start;gap:14px;align-items:center;flex-shrink:0;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border)}
+/* a section quiz looks and reads like the Quiz screen */
+#checkPane{width:min(680px,100%);min-height:0;display:flex;flex-direction:column;gap:16px;padding:6px 0 0}
+#checkPane .qzTop{padding:0}
+.ckBody{flex:1;min-height:0;overflow:auto;padding:10px 4px}
+.ckBody .qzEye{margin:0 0 14px;color:var(--text-secondary)}
+.ckBody h2{margin:0 0 26px;text-align:center;font-size:24px;font-weight:600;line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+#checkPane .opt{display:flex;justify-content:flex-start;align-items:center;gap:18px;width:100%;min-height:56px;text-align:left;padding:10px 18px;border-radius:18px;font-size:16px;line-height:1.5;background:var(--bg-card);border:1px solid var(--border)}
+#checkPane .opt b{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--bg-secondary);color:var(--text-secondary);font-size:12px;font-weight:600}
+#checkPane .opt b .ic{width:16px;height:16px;stroke-width:2.5}#checkPane .opt span{flex:1;min-width:0}
+@media (hover:hover){#checkPane .opt:not(:disabled):hover{background:var(--bg-secondary)}#checkPane .opt:not(:disabled):hover b{background:var(--bg-card);color:var(--text-primary)}}
 #checkPane .opt:disabled{color:var(--text-primary);opacity:1;cursor:default}
-#checkPane .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-#checkPane .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#checkPane .opt.dim{opacity:.45}
+#checkPane .opt.right{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+#checkPane .opt.wrong{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#checkPane .opt.right b{background:var(--ok);color:var(--bg-card)}#checkPane .opt.wrong b{background:var(--bad);color:var(--bg-card)}
+.ckBody .qzWhy{margin-top:8px}
+.ckFoot{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
+.ckFoot button,.ckDone button{border-radius:999px;padding:9px 20px;font-size:13px;font-weight:600}
+#checkPane .go{margin-left:auto;background:var(--text-primary);border-color:var(--text-primary);color:var(--bg-card)}
+.ckDone{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.ckDone h2{margin:0;font-size:26px}.ckDone p{margin:0;color:var(--text-secondary)}
+.ckDone div{display:flex;gap:10px;margin-top:14px}#checkPane .ckDone .go{margin:0}
 .pickList{display:flex;flex-direction:column;gap:2px;max-height:min(52vh,420px);overflow:auto;margin:0 -10px}
 #dlg .pickRow{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-shrink:0;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:12px}
 #dlg .pickRow:not(:disabled):is(:hover,:focus-visible){background:var(--bg-secondary)}#dlg .pickRow:disabled{opacity:.45}
@@ -96,7 +111,6 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 .pickRow:hover .pickIc{background:var(--bg-card)}
 .pickTx{flex:1;min-width:0;display:flex;flex-direction:column}.pickTx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickTx small{font-size:12px;color:var(--text-secondary)}
 .pickRow>.ic{flex:none;width:16px;height:16px;color:var(--text-secondary);opacity:0}.pickRow:not(:disabled):is(:hover,:focus-visible)>.ic{opacity:1}
-#checkPane .row{display:flex;gap:8px;justify-content:flex-end}
 .gsQuiz{flex:none;border-radius:999px;padding:8px 16px;font-size:13px}.gsQuiz[hidden]{display:none}
 #gbar{position:relative;display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-height:42px}
 #fmt{order:2;flex:1 0 100%;box-sizing:border-box;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 6px 18px rgba(0,0,0,.16)}
@@ -2202,10 +2216,10 @@ function drawSecs(){
   list.forEach((x,i)=>{const b=document.createElement('button'),no=document.createElement('span'),name=document.createElement('span');b.dataset.secAt=i;no.className='no';no.textContent=i+1;name.textContent=x.t;b.append(no,name);b.onclick=()=>showSection(i);box.append(b);});
   if(list.some(x=>x.id)){const b=document.createElement('button');b.className='final';b.textContent='Final assessment';b.onclick=()=>startCheck(null);box.append(b);}
 }
-/* the list of sections can be put away, and stays that way until it is asked for again */
-function showSecs(on){prefs.sections=on;keepPrefs();placeSecs();(on?$('secList').querySelector('button'):$('secShow')).focus({preventScroll:true});}
+/* the list of sections starts put away; once opened it stays open until it is closed again */
+function showSecs(on){prefs.secOpen=on;keepPrefs();placeSecs();(on?$('secList').querySelector('button'):$('secShow')).focus({preventScroll:true});}
 function placeSecs(){
-  const on=prefs.sections!==false,b=$('secShow');if(!b.firstChild)b.innerHTML=icon('list');
+  const on=prefs.secOpen===true,b=$('secShow');if(!b.firstChild)b.innerHTML=icon('list');
   $('secList').hidden=!on;b.hidden=on;
 }
 $('secShow').onclick=()=>showSecs(true);
@@ -2236,14 +2250,17 @@ function drawCheck(){
   const c=check,box=$('checkPane');
   if(c.done){
     const n=c.qs.filter((q,i)=>c.picks[i]===q.right).length;
-    box.innerHTML=`<header><span>${esc2(c.title)}</span></header><h2>You got ${n} of ${c.qs.length}</h2><div class="row"><button data-cp="back">Back to the guide</button><button class="primary" data-cp="again">Try again</button></div>`;
+    box.innerHTML=`<div class="ckDone"><p>${esc2(c.title)}</p><h2>You got ${n} of ${c.qs.length}</h2><div><button data-cp="back">Back to the guide</button><button class="go" data-cp="again">Try again</button></div></div>`;
     return;
   }
   const q=c.qs[c.i],pick=c.picks[c.i],last=c.i===c.qs.length-1;
-  box.innerHTML=`<header><span>${esc2(c.title)} · Question ${c.i+1} of ${c.qs.length}</span><span id="checkTime">${c.end?clock(c.end-Date.now()):''}</span></header><h2>${esc2(q.q)}</h2>`
-    +q.opts.map((o,n)=>`<button class="opt${pick?o.l===q.right?' right':o.l===pick?' wrong':'':''}" data-cp="pick" data-v="${n}"${pick?' disabled':''}><b>${'ABCDEF'[n]}</b><span>${esc2(o.t)}</span></button>`).join('')
-    +(pick&&q.why?`<p class="muted">${esc2(q.why)}</p>`:'')
-    +`<div class="row"><button data-cp="back">Leave</button>${pick?`<button class="primary" data-cp="next">${last?'Finish':'Next'}</button>`:''}</div>`;
+  const opts=q.opts.map((o,n)=>{
+    const state=!pick?'':o.l===q.right?'right':o.l===pick?'wrong':'dim',mark=state==='right'?icon('check'):state==='wrong'?icon('x'):'ABCDEF'[n];
+    return `<button class="opt ${state}" data-cp="pick" data-v="${n}"${pick?' disabled':''}><b>${mark}</b><span>${esc2(o.t)}</span></button>`;}).join('');
+  box.innerHTML=`<div class="qzTop"><div class="qzProg"><i style="width:${(c.i+1)/c.qs.length*100}%"></i></div>${c.end?`<span class="qzTime">${icon('clock')}<b id="checkTime">${clock(c.end-Date.now())}</b></span>`:''}</div>
+    <div class="ckBody"><p class="qzEye">${esc2(c.title)} · Question ${c.i+1} of ${c.qs.length}</p><h2>${esc2(q.q)}</h2><div class="qzOpts">${opts}</div>
+    ${pick&&q.why?`<div class="qzWhy" aria-live="polite"><p>${esc2(q.why)}</p></div>`:''}</div>
+    <div class="ckFoot"><button data-cp="back">Leave</button>${pick?`<button class="go" data-cp="next">${last?'Finish':'Next'}</button>`:''}</div>`;
 }
 function finishCheck(){
   clearInterval(checkTick);const c=check;c.done=true;drawCheck();
