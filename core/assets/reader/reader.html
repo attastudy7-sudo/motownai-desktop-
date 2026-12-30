@@ -900,7 +900,8 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 @media(min-width:721px){#chat{position:relative}}
 .acts{display:flex;gap:2px;margin:-8px 0 0 -6px;opacity:0;transition:opacity 150ms}.acts.mine{align-self:flex-end;margin:-6px -4px 0 0}
 .acts button{border:0;background:none;padding:5px;border-radius:8px;color:var(--text-secondary);display:flex}.acts button:hover{background:var(--bg-secondary);color:var(--text-primary)}.acts .ic{width:15px;height:15px}
-.me:hover+.acts,.ai:hover+.acts,.acts:hover,.acts:focus-within{opacity:1}.acts[hidden]{display:none}.acts:not(.mine){opacity:1}.acts button span{font-size:12px;margin-left:4px;align-self:center}
+.me:hover+.acts,.ai:hover+.acts,.acts:hover,.acts:focus-within{opacity:1}.gedit{display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:13px}.gedit div{display:grid;gap:4px}.gedit del,.gedit ins{padding:6px 8px;border-radius:8px;background:var(--bg-secondary);white-space:pre-wrap;text-decoration:none}.gedit del{color:var(--text-secondary);text-decoration:line-through}.gedit p{display:flex;gap:8px;align-items:center;margin:0}.gedit button,.ai>button{padding:5px 12px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--text-primary);font:inherit;font-size:13px}
+.acts[hidden]{display:none}.acts:not(.mine){opacity:1}.acts button span{font-size:12px;margin-left:4px;align-self:center}
 @media(hover:none){.acts{opacity:1}}
 .sugs{display:flex;flex-wrap:wrap;gap:8px}.sugs .chip{font-size:13px;padding:8px 12px;border-radius:999px}
 .think{display:flex;align-items:center;gap:8px}
@@ -1703,6 +1704,8 @@ async function send(q,opt={}){
   if(busy)return toast('Wait for the reply to finish');
   if(!S.doc)return;
   if(!S.chat){S.chat=true;render();}
+  const before=[...$('log').querySelectorAll('.ai')].filter(x=>x._raw&&!x.dataset.tool).pop();
+  const intent=!attached&&!opt.quote&&chatIntent(q);
   const my=++chatTurn;
   $('log').querySelectorAll('.sugs').forEach(e=>e.remove());
   const mine=bubble('me');mine.textContent=q;mine.dataset.q=q;
@@ -1716,10 +1719,27 @@ async function send(q,opt={}){
   pinned=pinAt=mine;requestAnimationFrame(room);
   const live=reveal(out);
   const stop=busy=new AbortController();sendButton();
+  /* things the app can do itself answer here, without a round trip to the model */
+  const answer=text=>{out.innerHTML=`<p>${esc2(text)}</p>`;out.dataset.tool=1;acts.hidden=false;const entry={role:'user',content:q};mine._entry=entry;history_.push(entry,{role:'assistant',content:text});busy=null;sendButton();room();};
+  if(intent?.kind==='make'){
+    const k=KINDS[intent.tool];
+    answer(`Making ${intent.n} ${k.noun} from this file. They'll appear under ${k.tab}.`);
+    go(intent.tool);generate(intent.tool,intent.n);return;
+  }
+  if(intent){
+    await loadGuide();
+    if(intent.kind==='keep'){
+      if(!before)return answer('There is no earlier answer to add yet.');
+      const done=keepAnswer(before);
+      answer(`Added to “${done.title}” in your study guide.`);
+      out.append(smallButton('Undo',b=>{done.undo();b.remove();toast('Removed again');}));return;
+    }
+    if(!getGuide().some(x=>x.id))return answer('There is no study guide for this file yet, so nothing was changed. Open Study guide, generate it, then ask me again.');
+  }
   stop.signal.addEventListener('abort',()=>live.flush());
   let text='';
   try{
-    const body=await compose(q,opt);
+    const body=intent?{message:editMessage(q,before?._raw),pack_id:packs[fileKey()],guide_edit_ok:true,guide_section_id:getGuide()[secAt]?.id}:await compose(q,opt);
     const t=await fetch('/api/csrf-token',{headers:{'X-Requested-With':'XMLHttpRequest'}}).then(r=>r.json()).then(j=>j.csrf_token);
     /* plain_chat: a chat message never starts a tool or a pack that spends credits */
     const res=await fetch('/api/ai/chat',{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json','X-CSRFToken':t,'X-Requested-With':'XMLHttpRequest'},
@@ -1739,12 +1759,72 @@ async function send(q,opt={}){
     if(!text)throw 0;
     const done=live.finish(text);if(stop.signal.aborted)live.flush();await done;
     out._raw=text;acts.hidden=false;
+    if(result?.action==='guide_edit'){out.dataset.tool=1;editCard(out,result.payload);}
     if(res.ok&&!result?.error){const entry={role:'user',content:body.message};mine._entry=entry;history_.push(entry,{role:'assistant',content:text});attached=null;attachState();
       setTimeout(()=>{if(my===chatTurn&&!busy&&mine.isConnected)suggest(text);},250);}
   }catch(e){
     if(stop.signal.aborted){if(!live.text())out.innerHTML='<p class="muted">Stopped.</p>';else{live.flush();out._raw=live.text();acts.hidden=false;}live.cancel();}
     else{live.cancel();out.innerHTML='<p>No reply came back. Check your internet connection and try again.</p>';}
   }finally{if(busy===stop){busy=null;sendButton();}room();}
+}
+/* ---------- the chat can change things, not only talk about them ---------- */
+const ASK=/^\s*(?:(?:hey|hi|ok(?:ay)?|so|now|also|then|please|pls)[\s,]+|(?:can|could|will|would) you\s+|(?:i (?:want|need)|i'd like)(?: you to)?\s+|please\s+)*/i;
+function chatIntent(q){
+  const t=q.replace(ASK,'').trim();
+  if(/^(?:add|save|put|copy|include)\s+(?:this|that|it|the (?:answer|explanation|summary|above))\b.*\b(?:notes?|study ?guide|guide)\b/i.test(t))return {kind:'keep'};
+  const make=/^(?:make|create|generate|give|write|set|add)\b/i.test(t);
+  const tool=/^(?:quiz|test|examine) me\b/i.test(t)||make&&/\b(?:quiz(?:zes)?|exam|test|mcqs?|multiple[- ]choice)\b/i.test(t)?'quiz'
+    :make&&/\bflash ?cards?\b/i.test(t)?'cards':make&&/\bfill[- ]?(?:in|ins|in[- ]the[- ]blanks?)\b/i.test(t)?'fill':null;
+  if(tool){const n=parseInt((t.match(/\b(\d{1,2})\b/)||[])[1],10);return {kind:'make',tool,n:n?Math.min(15,Math.max(5,n)):10};}
+  if(/^(?:replace|change|rename|remove|delete|cut|add|insert|include|fix|correct|rewrite|reword|update|edit|shorten|simplify)\b/i.test(t)
+    &&/\b(?:notes?|study ?guide|guide|outline|section|paragraph|sentence|definition|heading|bullet|table|this|that|it)\b/i.test(t))return {kind:'edit'};
+  return null;
+}
+/* the website's edit service knows the notes as the study guide, and needs to be told what "it" is */
+function editMessage(q,last){
+  let t=q.replace(/\b(?:my |the )?(?:notes|outline)\b/gi,'the study guide');
+  if(!/\b(?:study guide|section|paragraph|sentence|definition|heading|bullet|table)\b/i.test(t))t=t.replace(/[\s.?!]*$/,' in the study guide');
+  return last&&/\b(?:this|that|it)\b/i.test(q)?`[Context]\n${last.slice(0,2500)}\n\n${t}`:t;
+}
+async function loadGuide(){
+  const key=fileKey();
+  if(packs[key]&&!getGuide().some(x=>x.id))await pullPack(packs[key]).catch(()=>{});
+  return getGuide();
+}
+/* puts an earlier answer at the end of the section being read */
+function keepAnswer(from){
+  if(shownGuide!==fileKey())renderPad();
+  if(!getGuide().length){guides[fileKey()]=[{t:'Your notes',html:''}];renderPad();}
+  const i=Math.min(secAt,getGuide().length-1),body=secEls()[i].querySelector('.body'),box=document.createElement('div');
+  box.innerHTML=clean(untexHtml(from));
+  const added=[...box.childNodes];body.append(...added);saveGuide();
+  return {title:getGuide()[i].t,undo(){added.forEach(n=>n.remove());saveGuide();}};
+}
+function smallButton(label,go){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>go(b);return b;}
+/* the website's preview: nothing is saved until Apply */
+function editCard(box,p){
+  const key=fileKey(),card=document.createElement('div');card.className='gedit';
+  for(const c of p.changes){
+    const item=document.createElement('div'),head=[c.label,c.section_title].filter(Boolean).join(' · ');
+    if(head)item.append(Object.assign(document.createElement('b'),{textContent:head}));
+    for(const side of ['before','after'])if(c[side])item.append(Object.assign(document.createElement(side==='before'?'del':'ins'),{textContent:c[side]}));
+    card.append(item);
+  }
+  const row=document.createElement('p'),state=document.createElement('span');state.setAttribute('role','status');
+  let token=p.token,step='apply';
+  const main=smallButton('Apply',async()=>{
+    main.disabled=cancel.disabled=true;state.textContent=step==='apply'?'Applying…':'Undoing…';
+    try{
+      const r=await api(`/library/api/pack/${p.pack_id}/guide-edit/${step}`,{method:'POST',json:{token}});
+      for(const sec of r.sections){const x=(guides[key]||[]).find(x=>x.id===sec.id);if(x){clearTimeout(dirty[x.id]);x.html=clean(sec.html);x.edited=sec.is_edited;}}
+      persist();if(fileKey()===key)renderPad();
+      cancel.hidden=true;
+      if(step==='apply'){token=r.undo;step='undo';main.textContent='Undo';main.disabled=false;state.textContent='Applied to your study guide.';}
+      else{main.hidden=true;state.textContent='Undone.';}
+    }catch(e){main.disabled=cancel.disabled=false;state.textContent=e.message==='signin'?'Sign in, then ask again.':e.message;}
+  });
+  const cancel=smallButton('Cancel',()=>{main.hidden=cancel.hidden=true;state.textContent='Nothing changed.';});
+  row.append(main,cancel,state);card.append(row);box.append(card);
 }
 let sendIcon='';
 function sendButton(){const b=$('ask').querySelector('button:last-child');sendIcon||=b.innerHTML;b.innerHTML=busy?icon('player-stop'):sendIcon;b.setAttribute('aria-label',busy?'Stop':'Send');b.type=busy?'button':'submit';b.onclick=busy?e=>{e.preventDefault();busy.abort();}:null;}
