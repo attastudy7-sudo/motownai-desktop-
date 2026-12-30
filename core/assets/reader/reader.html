@@ -420,7 +420,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .sheet>div{padding:7cqw 8cqw;font-size:2.3cqw;line-height:1.55}.sheet h1{font-size:2.1em;margin-bottom:.6em}.sheet h3{margin:1.2em 0 .3em;font-size:1.25em}
 .sheet.a4>div{padding:9cqw 10cqw;font-size:1.85cqw}.sheet small{display:block;margin-top:2em;color:#666;font-size:.75em}
 #docbar button{display:grid;place-items:center;border:0;width:32px;height:32px;padding:0}
-aside{width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin:6px 6px 6px 8px;display:flex;flex-direction:column;padding:10px 16px 16px;gap:10px;min-height:0}
+aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin:6px 6px 6px 8px;display:flex;flex-direction:column;padding:10px 16px 16px;gap:10px;min-height:0}
 .chead{display:flex;align-items:center;gap:2px}.chead span{flex:1}
 .ib{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;flex-shrink:0}
 #hello{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:14px}
@@ -433,7 +433,7 @@ aside{width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--bg-card);bord
 #log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .me{align-self:flex-end;background:var(--primary);color:#fff;border-radius:14px;padding:8px 13px;max-width:90%}
 .cite{color:var(--link)}
-@media(max-width:720px){aside{position:fixed;right:0;bottom:0;top:42px;width:min(380px,calc(100% - 12px));z-index:5}#view{padding:12px}}
+@media(max-width:720px){aside:where(#chat){position:fixed;right:0;bottom:0;top:42px;width:min(380px,calc(100% - 12px));z-index:5}#view{padding:12px}}
 </style>
 <style>
 #player{display:flex;gap:14px;align-items:center;justify-content:center;padding:8px;border-top:1px solid var(--border);background:var(--bg-card);flex-wrap:wrap}
@@ -498,7 +498,20 @@ input,select,textarea{accent-color:var(--text-secondary)}
 #notes{width:min(700px,100%)}#pad{font-size:16px;line-height:1.75}
 .gs header{margin:0 0 14px;padding:0;background:none;border:0}#pad .gs header h2{font-size:24px;line-height:1.3;letter-spacing:-.01em}
 #pad p{margin:12px 0}#pad h3{font-size:19px;line-height:1.4;margin:28px 0 8px}#pad h4{font-size:16px;margin:20px 0 6px}#pad .body>:first-child{margin-top:0}
-#pad ul,#pad ol{padding-left:24px;margin:12px 0}#pad li{margin:6px 0}#pad blockquote{margin:16px 0;padding:12px 16px}
+#pad ul,#pad ol{padding-left:24px;margin:12px 0}#pad li{margin:6px 0}
+/* the guide's study accents, as on the website: key terms, call-outs, step chains, formula cards */
+#pad mark{background:color-mix(in srgb,var(--primary) 18%,transparent);color:inherit;font-weight:600;padding:0 .2em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#pad mark[data-def]{position:relative;cursor:help;text-decoration:underline dotted;text-underline-offset:.2em}
+#pad mark[data-def]:hover::after{content:attr(data-def);position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:max-content;max-width:260px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:400;line-height:1.45;white-space:normal}
+#pad aside,#pad blockquote{margin:24px 0;padding:14px 20px;border-left:3px solid var(--primary);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--primary) 8%,transparent)}
+#pad aside>strong:first-child{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--primary) 70%,var(--text-primary))}
+#pad aside p{margin:0 0 .7em}#pad aside>:last-child,#pad blockquote>:last-child{margin-bottom:0}#pad aside ol,#pad aside ul{margin:6px 0}
+#pad aside.takeaways{margin-top:0}
+#pad .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 0;margin:22px 0}
+#pad .flow span{position:relative;padding:7px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary);font-size:14px;font-weight:600;line-height:1.4}
+#pad .flow span:not(:last-child){margin-right:28px}#pad .flow span:not(:last-child)::after{content:'\2192';position:absolute;right:-22px;top:50%;translate:0 -50%;color:var(--primary)}
+#pad .formula{margin:24px 0;padding:18px;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary);text-align:center;font-weight:600;overflow-x:auto}
+#pad .formula .where{margin:8px 0 0;font-size:13px;font-weight:400;color:var(--text-secondary)}
 .nfoot #words{flex:1}
 #chat>#readbar{top:auto;bottom:66px;right:12px}
 #fmt .gap{flex:1}#mic[aria-pressed=true]{background:color-mix(in srgb,var(--text-primary) 16%,transparent)}
@@ -895,9 +908,17 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 aside.voice #toEnd{display:none}
 #log .ai{line-height:1.6;overflow-wrap:anywhere}#log .ai>*{margin:0 0 8px}#log .ai h4{margin-top:6px;font-size:14px}#log .ai ul,#log .ai ol{padding-left:20px}
 #log .ai pre{overflow:auto;padding:10px 12px;border-radius:10px;background:var(--bg-secondary)}#log .ai code{font-size:13px}
-#log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me small{display:block;color:var(--text-secondary)}
+#log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me .att{margin:0 -5px 6px}#log .me .att:last-child{margin-bottom:0}
+#ask{flex-wrap:wrap}#ask:has(>#attShow:not([hidden])){border-radius:22px}
+#attShow{flex-basis:100%;display:flex;padding:2px 2px 8px;min-width:0}#attShow[hidden]{display:none}
+.att{position:relative;display:flex;max-width:100%;white-space:normal}
+.att.pic img{display:block;max-width:220px;max-height:180px;border-radius:10px;object-fit:cover}
+#attShow .att.pic img{width:64px;height:64px;border:1px solid var(--border);border-radius:12px}
+.att.doc{align-items:center;gap:10px;width:240px;padding:8px 12px 8px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}
+.attIc{display:grid;place-content:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:color-mix(in srgb,var(--text-primary) 8%,transparent)}.attIc .ic{width:18px;height:18px}
+.attTx{min-width:0;flex:1}.attTx b,.attTx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.attTx b{font-size:13px;font-weight:600}.attTx small{font-size:11px;color:var(--text-secondary)}
+#ask .attX{position:absolute;top:-6px;right:-6px;display:grid;place-content:center;width:20px;height:20px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--bg-card);color:var(--text-primary)}.attX .ic{width:12px;height:12px}
 .chead b{font-size:13px;font-weight:600}
-#attach[aria-pressed=true]{background:var(--bg-secondary)}
 body.chatLeft #chat{order:-1}body.chatLeft #work:has(>#chat:not([hidden]))>main{margin:6px 6px 6px 0}body.chatLeft #chatFab{left:28px;right:auto}
 body.chatNarrow #chat{width:320px;flex-basis:320px}body.chatWide #chat{width:520px;flex-basis:520px}
 body.textSmall #log{font-size:13px}body.textLarge #log{font-size:16px}
@@ -1051,7 +1072,7 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
       <div class="vChips"><button type="button" data-say="Quiz me">Quiz me</button><button type="button" data-say="Explain this page">Explain this page</button><button type="button" data-say="Back to chat" hidden>Back to chat</button></div>
       <div class="vBar"><button type="button" id="vMute" aria-pressed="false"></button><button type="button" id="vCc" aria-pressed="false">Captions</button><button type="button" id="vEnd">Back to typing</button></div>
     </section>
-    <form id="ask"><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
+    <form id="ask"><div id="attShow" hidden></div><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
     <input type="file" id="attachFile" hidden accept="image/*,.pdf,.txt,.md">
   </aside>
   <div id="pop" role="toolbar" aria-label="Selection" hidden></div>
@@ -1231,7 +1252,7 @@ function dialog(title,body,ok,done,kind){
 let byKey=false,back=null,toastT;
 const isOpen=()=>$('veil').classList.contains('on');
 const shut=()=>{if(!isOpen())return;$('veil').classList.toggle('now',byKey);$('veil').classList.remove('on');back?.focus?.();};
-const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1600);};
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),Math.max(1600,t.length*55));};
 addEventListener('keydown',()=>byKey=true,true);addEventListener('pointerdown',()=>byKey=false,true);
 /* a list to choose from: the whole row opens it */
 const picks=list=>`<div class="pickList">${list.map(([name,note,i],n)=>`<button type="button" class="pickRow" data-n="${n}"><span class="pickIc">${icon(i)}</span><span class="pickTx"><b>${name}</b>${note?`<small>${note}</small>`:''}</span>${icon('chevron-right')}</button>`).join('')}</div>`;
@@ -1638,14 +1659,23 @@ async function compose(q,opt){
   const d=S.doc,p=opt.page??S.page,body={};
   let text=(await pageText(p)).trim().slice(0,6000),ctx='';
   if(d?.img)body.images=[await picture(d.img)];
-  if(text)ctx=`The student is reading "${S.name}"${d.pdf?`, page ${p+1} of ${d.pages}`:''}. The text there:\n"""\n${text}\n"""\n\n`;
-  if(opt.quote)ctx+=`They selected this:\n"""\n${opt.quote.slice(0,3000)}\n"""\n\n`;
+  const part={page:text,quote:(opt.quote||'').slice(0,3000),file:''};
   if(attached){
     if(attached.type.startsWith('image/')){const u=URL.createObjectURL(attached);try{(body.images||(body.images=[])).push(await picture(u));}finally{URL.revokeObjectURL(u);}}
     else if(/\.pdf$/i.test(attached.name))body.documents=[{data:(await dataUrl(attached)).split(',')[1],mime:'application/pdf',name:attached.name}];
-    else ctx+=`Attached "${attached.name}":\n"""\n${(await attached.text()).slice(0,6000)}\n"""\n\n`;
+    else part.file=(await attached.text()).trim();
   }
-  body.message=ctx+q;return body;
+  const make=()=>(part.page?`The student is reading "${S.name}"${d.pdf?`, page ${p+1} of ${d.pages}`:''}. The text there:\n"""\n${part.page}\n"""\n\n`:'')
+    +(part.quote?`They selected this:\n"""\n${part.quote}\n"""\n\n`:'')
+    +(part.file?`Attached "${attached.name}":\n"""\n${part.file}\n"""\n\n`:'')+q;
+  /* the server refuses a message over 4,000 characters: give up page text first, then the rest */
+  const whole=part.file.length;
+  for(const [k,keep] of [['page',800],['file',1200],['quote',400],['page',0],['file',0],['quote',0]]){
+    const over=make().length-3990;if(over<=0)break;
+    part[k]=part[k].slice(0,Math.max(Math.min(keep,part[k].length),part[k].length-over));
+  }
+  if(part.file.length<whole)toast('That file is long, so only the start of it was sent');
+  body.message=make();return body;
 }
 function signIn(box){
   box.innerHTML='<p>Sign in to chat with Motown AI.</p>';
@@ -1659,7 +1689,7 @@ async function send(q,opt={}){
   $('log').querySelectorAll('.sugs').forEach(e=>e.remove());
   const mine=bubble('me');mine.textContent=q;mine.dataset.q=q;
   if(opt.quote){const s=document.createElement('q');s.textContent=opt.quote.length>160?opt.quote.slice(0,160)+'…':opt.quote;mine.prepend(s);}
-  if(attached){const s=document.createElement('small');s.textContent=attached.name;mine.append(s);}
+  if(attached)mine.prepend(attCard(attached));
   mine._raw=q;actions(true);
   const out=bubble('ai');
   const wait_=label=>out.innerHTML=`<div class="think"><i aria-hidden="true"></i><span>${label}</span></div>`;
@@ -1700,7 +1730,22 @@ async function send(q,opt={}){
 }
 let sendIcon='';
 function sendButton(){const b=$('ask').querySelector('button:last-child');sendIcon||=b.innerHTML;b.innerHTML=busy?icon('player-stop'):sendIcon;b.setAttribute('aria-label',busy?'Stop':'Send');b.type=busy?'button':'submit';b.onclick=busy?e=>{e.preventDefault();busy.abort();}:null;}
-function attachState(){const b=$('attach');b.setAttribute('aria-pressed',!!attached);b.title=attached?attached.name+' attached':'Attach';}
+/* an attached file, as it looks waiting in the box and again in the message it went with */
+function attCard(f){
+  const c=document.createElement('span');
+  if(f.type.startsWith('image/')){c.className='att pic';const i=new Image();i.src=f._url||(f._url=URL.createObjectURL(f));i.alt=f.name;c.append(i);return c;}
+  const kb=f.size/1024,size=kb<1024?Math.max(1,Math.round(kb))+' KB':(kb/1024).toFixed(1)+' MB';
+  c.className='att doc';c.innerHTML=`<span class="attIc">${icon('file-text')}</span><span class="attTx"><b>${esc2(f.name)}</b><small>${esc2((f.name.split('.').pop()||'file').toUpperCase())} · ${size}</small></span>`;
+  c.title=f.name;return c;
+}
+function attachState(){
+  const box=$('attShow');box.replaceChildren();box.hidden=!attached;
+  if(!attached)return;
+  const c=attCard(attached),x=document.createElement('button');
+  x.type='button';x.className='attX';x.setAttribute('aria-label','Remove '+attached.name);x.innerHTML=icon('x');
+  x.onclick=()=>{attached=null;attachState();$('q').focus();};
+  c.append(x);box.append(c);
+}
 function newChat(){
   busy?.abort();busy=null;sendButton();
   const first=$('log').querySelector('.me');
@@ -1719,8 +1764,18 @@ $('toEnd').onclick=()=>{pinned=null;$('log').scrollBy({top:belowFold(),behavior:
 $('chatFab').onclick=()=>{toggleChat();$('q').focus({preventScroll:true});};$('chatX').onclick=toggleChat;
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>send(c.textContent));
 $('newchat').onclick=()=>{newChat();$('q').focus();};
-$('attach').onclick=()=>{if(attached){attached=null;attachState();return toast('Attachment removed');}$('attachFile').click();};
-$('attachFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Attach a file under 10 MB');attached=f;attachState();toast('Attached '+f.name);};
+$('attach').onclick=()=>$('attachFile').click();
+$('attachFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Attach a file under 10 MB');attached=f;attachState();$('q').focus();
+  if(/\.pdf$/i.test(f.name))checkPdf(f);};
+/* the server reads only a PDF's text, so a scanned one would be silently ignored */
+async function checkPdf(f){
+  try{
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    for(let n=1;n<=Math.min(pdf.numPages,10);n++)if((await (await pdf.getPage(n)).getTextContent()).items.some(x=>x.str.trim()))return;
+    if(attached!==f)return;
+    attached=null;attachState();toast('That PDF has no text the chat can read. Attach a picture of the page instead.');
+  }catch(_){}
+}
 /* ---------- batch 3: flashcards, quiz, fill-ins and the study guide, made by the web app ---------- */
 const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
@@ -2201,7 +2256,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='fillForm'){e.preventDef
 function clean(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
   doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,link,meta,base,svg,math,template').forEach(x=>x.remove());
-  doc.body.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(!['class','data-page','colspan','rowspan','contenteditable','href','src','alt','style','align'].includes(a.name)||a.name==='href'&&!/^https?:/i.test(a.value)||a.name==='src'&&!/^(https:|\/(?!\/))/i.test(a.value))el.removeAttribute(a.name);}));
+  doc.body.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(!['class','data-page','data-def','data-fig','data-fig-type','colspan','rowspan','contenteditable','href','src','alt','style','align'].includes(a.name)||a.name==='href'&&!/^https?:/i.test(a.value)||a.name==='src'&&!/^(https:|\/(?!\/))/i.test(a.value))el.removeAttribute(a.name);}));
   doc.body.querySelectorAll('[style]').forEach(el=>{const keep=['color','background-color','text-align'].map(k=>[k,el.style.getPropertyValue(k)]).filter(x=>x[1]&&!/url\(/i.test(x[1]));
     keep.length?el.setAttribute('style',keep.map(x=>x.join(':')).join(';')):el.removeAttribute('style');});
   return doc.body.innerHTML;
