@@ -553,8 +553,12 @@ input,select,textarea{accent-color:var(--text-secondary)}
 /* new study set */
 #dlg.make{width:min(520px,100%);gap:18px;border-radius:16px}
 .make h2{margin:0;font-size:18px;font-weight:600}
-.make .mkFile{display:flex;align-items:center;gap:8px;margin:-12px 0 0;font-size:13px;color:var(--text-secondary);min-width:0}
-.make .mkFile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.make .mkFile .ic{width:16px;height:16px;flex-shrink:0}
+#dlg.make .mkHead{display:flex;align-items:center;gap:14px;flex-shrink:0;margin:-4px -24px 0;padding:0 24px 18px;border-bottom:1px solid var(--border)}
+.mkHead>div{flex:1;min-width:0}#dlg.make .mkHead h2{margin:0;font-size:17px;line-height:1.3}
+.make .mkFile{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkIc{display:grid;place-content:center;width:40px;height:40px;flex-shrink:0;border-radius:10px;background:color-mix(in srgb,var(--text-primary) 7%,transparent)}.mkIc .ic{width:20px;height:20px}
+#dlg.make .mkX{display:grid;place-content:center;align-self:flex-start;width:32px;height:32px;flex-shrink:0;margin:-2px -6px 0 0;padding:0;border:0;border-radius:8px;background:none;color:var(--text-secondary)}
+#dlg.make .mkX:is(:hover,:focus-visible){background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary)}.mkX .ic{width:18px;height:18px}
 .make input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .make b{font-size:13px;font-weight:600}.make small{display:block;font-size:12px;line-height:1.35;color:var(--text-secondary)}
 .make fieldset{border:0;margin:0;padding:0;min-width:0}.make legend{padding:0 0 8px;font-size:13px;font-weight:600}
@@ -1918,14 +1922,19 @@ function makeCard(tool,n){
   let topics=[],found=0,auto=true,timed=quizTimed(),resync=()=>{};
   /* Auto: about three for each topic, never fewer than 5 or more than 15 */
   const amount=()=>!auto?n:found?Math.min(15,Math.max(5,3*(topics.length||found))):10;
-  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<p class="mkFile">${icon('file-text')}<span>${esc2(S.name)}</span></p>
-    <div class="mkTopics" hidden></div>
+  dialog((adding?'More ':'New ')+k.tab.toLowerCase(),`<div class="mkTopics" hidden></div>
     <label class="mkLine"><span><span id="countLabel">Number of ${k.noun}</span></span><span class="mkAuto">Auto <input type="checkbox" role="switch" id="auto" aria-label="Choose the number of ${k.noun} for me" checked></span></label>
     <div class="mkCount" role="group" aria-labelledby="countLabel" hidden>${[5,10,15].map(x=>`<button type="button" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div>
     ${tool==='quiz'?`<label class="mkLine"><span>Timer<small>Submits the quiz when time runs out</small></span><input type="checkbox" role="switch" id="timer" ${quizTimed()?'checked':''}></label>`:''}
     ${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,
     (adding?'Add ':'Create ')+k.tab.toLowerCase(),()=>{if(tool==='quiz'){prefs.timer=timed;keepPrefs();}S.tier=S.topics=null;go(tool);generate(tool,amount(),topics);},'make');
-  const d=$('dlg');
+  const d=$('dlg'),head=document.createElement('div');
+  /* what is being made, from which file, and a way out: one block above the choices */
+  head.className='mkHead';
+  head.innerHTML=`<span class="mkIc">${icon(TOOLICON[tool])}</span><div></div><button type="button" class="mkX" aria-label="Close">${icon('x')}</button>`;
+  head.children[1].append(d.querySelector('h2'));
+  head.children[1].insertAdjacentHTML('beforeend',`<p class="mkFile" title="${esc2(S.name)}">${esc2(S.name)}</p>`);
+  d.prepend(head);head.querySelector('.mkX').onclick=shut;
   d.querySelector('.row.end').insertAdjacentHTML('afterbegin','<span id="cost" aria-live="polite"></span>');
   const update=()=>{
     const m=amount();
