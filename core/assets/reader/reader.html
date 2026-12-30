@@ -1239,7 +1239,7 @@ function dialog(title,body,ok,done,kind){
 let byKey=false,back=null,toastT;
 const isOpen=()=>$('veil').classList.contains('on');
 const shut=()=>{if(!isOpen())return;$('veil').classList.toggle('now',byKey);$('veil').classList.remove('on');back?.focus?.();};
-const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1600);};
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),Math.max(1600,t.length*55));};
 addEventListener('keydown',()=>byKey=true,true);addEventListener('pointerdown',()=>byKey=false,true);
 /* a list to choose from: the whole row opens it */
 const picks=list=>`<div class="pickList">${list.map(([name,note,i],n)=>`<button type="button" class="pickRow" data-n="${n}"><span class="pickIc">${icon(i)}</span><span class="pickTx"><b>${name}</b>${note?`<small>${note}</small>`:''}</span>${icon('chevron-right')}</button>`).join('')}</div>`;
@@ -1646,14 +1646,23 @@ async function compose(q,opt){
   const d=S.doc,p=opt.page??S.page,body={};
   let text=(await pageText(p)).trim().slice(0,6000),ctx='';
   if(d?.img)body.images=[await picture(d.img)];
-  if(text)ctx=`The student is reading "${S.name}"${d.pdf?`, page ${p+1} of ${d.pages}`:''}. The text there:\n"""\n${text}\n"""\n\n`;
-  if(opt.quote)ctx+=`They selected this:\n"""\n${opt.quote.slice(0,3000)}\n"""\n\n`;
+  const part={page:text,quote:(opt.quote||'').slice(0,3000),file:''};
   if(attached){
     if(attached.type.startsWith('image/')){const u=URL.createObjectURL(attached);try{(body.images||(body.images=[])).push(await picture(u));}finally{URL.revokeObjectURL(u);}}
     else if(/\.pdf$/i.test(attached.name))body.documents=[{data:(await dataUrl(attached)).split(',')[1],mime:'application/pdf',name:attached.name}];
-    else ctx+=`Attached "${attached.name}":\n"""\n${(await attached.text()).slice(0,6000)}\n"""\n\n`;
+    else part.file=(await attached.text()).trim();
   }
-  body.message=ctx+q;return body;
+  const make=()=>(part.page?`The student is reading "${S.name}"${d.pdf?`, page ${p+1} of ${d.pages}`:''}. The text there:\n"""\n${part.page}\n"""\n\n`:'')
+    +(part.quote?`They selected this:\n"""\n${part.quote}\n"""\n\n`:'')
+    +(part.file?`Attached "${attached.name}":\n"""\n${part.file}\n"""\n\n`:'')+q;
+  /* the server refuses a message over 4,000 characters: give up page text first, then the rest */
+  const whole=part.file.length;
+  for(const [k,keep] of [['page',800],['file',1200],['quote',400],['page',0],['file',0],['quote',0]]){
+    const over=make().length-3990;if(over<=0)break;
+    part[k]=part[k].slice(0,Math.max(Math.min(keep,part[k].length),part[k].length-over));
+  }
+  if(part.file.length<whole)toast('That file is long, so only the start of it was sent');
+  body.message=make();return body;
 }
 function signIn(box){
   box.innerHTML='<p>Sign in to chat with Motown AI.</p>';
@@ -1743,7 +1752,17 @@ $('chatFab').onclick=()=>{toggleChat();$('q').focus({preventScroll:true});};$('c
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>send(c.textContent));
 $('newchat').onclick=()=>{newChat();$('q').focus();};
 $('attach').onclick=()=>$('attachFile').click();
-$('attachFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Attach a file under 10 MB');attached=f;attachState();$('q').focus();};
+$('attachFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Attach a file under 10 MB');attached=f;attachState();$('q').focus();
+  if(/\.pdf$/i.test(f.name))checkPdf(f);};
+/* the server reads only a PDF's text, so a scanned one would be silently ignored */
+async function checkPdf(f){
+  try{
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    for(let n=1;n<=Math.min(pdf.numPages,10);n++)if((await (await pdf.getPage(n)).getTextContent()).items.some(x=>x.str.trim()))return;
+    if(attached!==f)return;
+    attached=null;attachState();toast('That PDF has no text the chat can read. Attach a picture of the page instead.');
+  }catch(_){}
+}
 /* ---------- batch 3: flashcards, quiz, fill-ins and the study guide, made by the web app ---------- */
 const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
