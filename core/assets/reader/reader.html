@@ -2879,7 +2879,15 @@ function vMicLevel(){
   }).catch(()=>{});
 }
 /* stop whatever is being fetched or said */
-function vQuiet(){V.turns++;V.stop?.abort();V.stop=null;V.queue=[];if(V.audio){V.audio.onended=V.audio.onerror=null;V.audio.pause();URL.revokeObjectURL(V.audio.src);V.audio=null;}synthV?.cancel();V.speaking=false;}
+function vQuiet(){V.turns++;V.stop?.abort();V.stop=null;V.queue.forEach(n=>n.el&&URL.revokeObjectURL(n.el.src));V.queue=[];if(V.audio){V.audio.onended=V.audio.onerror=null;V.audio.pause();URL.revokeObjectURL(V.audio.src);V.audio=null;}synthV?.cancel();V.speaking=false;}
+/* load each piece as it arrives, so the next one starts the moment this one ends */
+function vReady(n){
+  if(!n.audio_b64)return n;
+  const bytes=Uint8Array.from(atob(n.audio_b64),c=>c.charCodeAt(0));
+  n.el=new Audio(URL.createObjectURL(new Blob([bytes],{type:bytes[0]===82&&bytes[1]===73?'audio/wav':'audio/mpeg'})));
+  n.el.preload='auto';n.el.load();
+  return n;
+}
 /* the narrator's audio arrives a sentence at a time and plays in order */
 function vPlay(turn){
   if(turn!==V.turns||!V.on||V.speaking)return;
@@ -2887,10 +2895,8 @@ function vPlay(turn){
   if(!next){if(V.ended)vListen();return;}
   V.speaking=true;vPhase('speaking');
   const done=()=>{if(turn!==V.turns)return;V.speaking=false;if(V.audio){URL.revokeObjectURL(V.audio.src);V.audio=null;}vPlay(turn);};
-  if(next.audio_b64){
-    const bytes=Uint8Array.from(atob(next.audio_b64),c=>c.charCodeAt(0));
-    V.audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:bytes[0]===82&&bytes[1]===73?'audio/wav':'audio/mpeg'})));
-    V.audio.onended=V.audio.onerror=done;V.audio.play().catch(done);
+  if(next.el){
+    V.audio=next.el;V.audio.onended=V.audio.onerror=done;V.audio.play().catch(done);
   }else if(synthV?.getVoices().length){const u=new SpeechSynthesisUtterance(next.text);u.onend=u.onerror=done;synthV.speak(u);}
   else{$('voice').classList.add('cc');setTimeout(done,Math.min(6000,next.text.length*55));} /* no voice here: show the words */
 }
@@ -2913,7 +2919,7 @@ async function vAsk(said){
     for(;;){const {value,done}=await r.read();if(done||turn!==V.turns)break;buf+=dec.decode(value,{stream:true});
       const parts=buf.split('\n\n');buf=parts.pop();
       for(const part of parts){if(!part.startsWith('data: '))continue;let e;try{e=JSON.parse(part.slice(6));}catch(_){continue;}
-        if(e.type==='audio'){heard+=(heard?' ':'')+e.text;vCaption('tutor',heard);V.queue.push(e);vPlay(turn);}
+        if(e.type==='audio'){heard+=(heard?' ':'')+e.text;vCaption('tutor',heard);V.queue.push(vReady(e));vPlay(turn);}
         else if(e.type==='done')reply=e.reply||'';}}
     if(turn!==V.turns)return;
     const answer=heard||reply;
