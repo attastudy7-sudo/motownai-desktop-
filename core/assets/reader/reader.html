@@ -895,9 +895,17 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 aside.voice #toEnd{display:none}
 #log .ai{line-height:1.6;overflow-wrap:anywhere}#log .ai>*{margin:0 0 8px}#log .ai h4{margin-top:6px;font-size:14px}#log .ai ul,#log .ai ol{padding-left:20px}
 #log .ai pre{overflow:auto;padding:10px 12px;border-radius:10px;background:var(--bg-secondary)}#log .ai code{font-size:13px}
-#log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me small{display:block;color:var(--text-secondary)}
+#log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me .att{margin:0 -5px 6px}#log .me .att:last-child{margin-bottom:0}
+#ask{flex-wrap:wrap}#ask:has(>#attShow:not([hidden])){border-radius:22px}
+#attShow{flex-basis:100%;display:flex;padding:2px 2px 8px;min-width:0}#attShow[hidden]{display:none}
+.att{position:relative;display:flex;max-width:100%;white-space:normal}
+.att.pic img{display:block;max-width:220px;max-height:180px;border-radius:10px;object-fit:cover}
+#attShow .att.pic img{width:64px;height:64px;border:1px solid var(--border);border-radius:12px}
+.att.doc{align-items:center;gap:10px;width:240px;padding:8px 12px 8px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card)}
+.attIc{display:grid;place-content:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:color-mix(in srgb,var(--text-primary) 8%,transparent)}.attIc .ic{width:18px;height:18px}
+.attTx{min-width:0;flex:1}.attTx b,.attTx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.attTx b{font-size:13px;font-weight:600}.attTx small{font-size:11px;color:var(--text-secondary)}
+#ask .attX{position:absolute;top:-6px;right:-6px;display:grid;place-content:center;width:20px;height:20px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--bg-card);color:var(--text-primary)}.attX .ic{width:12px;height:12px}
 .chead b{font-size:13px;font-weight:600}
-#attach[aria-pressed=true]{background:var(--bg-secondary)}
 body.chatLeft #chat{order:-1}body.chatLeft #work:has(>#chat:not([hidden]))>main{margin:6px 6px 6px 0}body.chatLeft #chatFab{left:28px;right:auto}
 body.chatNarrow #chat{width:320px;flex-basis:320px}body.chatWide #chat{width:520px;flex-basis:520px}
 body.textSmall #log{font-size:13px}body.textLarge #log{font-size:16px}
@@ -1051,7 +1059,7 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
       <div class="vChips"><button type="button" data-say="Quiz me">Quiz me</button><button type="button" data-say="Explain this page">Explain this page</button><button type="button" data-say="Back to chat" hidden>Back to chat</button></div>
       <div class="vBar"><button type="button" id="vMute" aria-pressed="false"></button><button type="button" id="vCc" aria-pressed="false">Captions</button><button type="button" id="vEnd">Back to typing</button></div>
     </section>
-    <form id="ask"><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
+    <form id="ask"><div id="attShow" hidden></div><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
     <input type="file" id="attachFile" hidden accept="image/*,.pdf,.txt,.md">
   </aside>
   <div id="pop" role="toolbar" aria-label="Selection" hidden></div>
@@ -1659,7 +1667,7 @@ async function send(q,opt={}){
   $('log').querySelectorAll('.sugs').forEach(e=>e.remove());
   const mine=bubble('me');mine.textContent=q;mine.dataset.q=q;
   if(opt.quote){const s=document.createElement('q');s.textContent=opt.quote.length>160?opt.quote.slice(0,160)+'…':opt.quote;mine.prepend(s);}
-  if(attached){const s=document.createElement('small');s.textContent=attached.name;mine.append(s);}
+  if(attached)mine.prepend(attCard(attached));
   mine._raw=q;actions(true);
   const out=bubble('ai');
   const wait_=label=>out.innerHTML=`<div class="think"><i aria-hidden="true"></i><span>${label}</span></div>`;
@@ -1700,7 +1708,22 @@ async function send(q,opt={}){
 }
 let sendIcon='';
 function sendButton(){const b=$('ask').querySelector('button:last-child');sendIcon||=b.innerHTML;b.innerHTML=busy?icon('player-stop'):sendIcon;b.setAttribute('aria-label',busy?'Stop':'Send');b.type=busy?'button':'submit';b.onclick=busy?e=>{e.preventDefault();busy.abort();}:null;}
-function attachState(){const b=$('attach');b.setAttribute('aria-pressed',!!attached);b.title=attached?attached.name+' attached':'Attach';}
+/* an attached file, as it looks waiting in the box and again in the message it went with */
+function attCard(f){
+  const c=document.createElement('span');
+  if(f.type.startsWith('image/')){c.className='att pic';const i=new Image();i.src=f._url||(f._url=URL.createObjectURL(f));i.alt=f.name;c.append(i);return c;}
+  const kb=f.size/1024,size=kb<1024?Math.max(1,Math.round(kb))+' KB':(kb/1024).toFixed(1)+' MB';
+  c.className='att doc';c.innerHTML=`<span class="attIc">${icon('file-text')}</span><span class="attTx"><b>${esc2(f.name)}</b><small>${esc2((f.name.split('.').pop()||'file').toUpperCase())} · ${size}</small></span>`;
+  c.title=f.name;return c;
+}
+function attachState(){
+  const box=$('attShow');box.replaceChildren();box.hidden=!attached;
+  if(!attached)return;
+  const c=attCard(attached),x=document.createElement('button');
+  x.type='button';x.className='attX';x.setAttribute('aria-label','Remove '+attached.name);x.innerHTML=icon('x');
+  x.onclick=()=>{attached=null;attachState();$('q').focus();};
+  c.append(x);box.append(c);
+}
 function newChat(){
   busy?.abort();busy=null;sendButton();
   const first=$('log').querySelector('.me');
@@ -1719,8 +1742,8 @@ $('toEnd').onclick=()=>{pinned=null;$('log').scrollBy({top:belowFold(),behavior:
 $('chatFab').onclick=()=>{toggleChat();$('q').focus({preventScroll:true});};$('chatX').onclick=toggleChat;
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>send(c.textContent));
 $('newchat').onclick=()=>{newChat();$('q').focus();};
-$('attach').onclick=()=>{if(attached){attached=null;attachState();return toast('Attachment removed');}$('attachFile').click();};
-$('attachFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Attach a file under 10 MB');attached=f;attachState();toast('Attached '+f.name);};
+$('attach').onclick=()=>$('attachFile').click();
+$('attachFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('Attach a file under 10 MB');attached=f;attachState();$('q').focus();};
 /* ---------- batch 3: flashcards, quiz, fill-ins and the study guide, made by the web app ---------- */
 const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
