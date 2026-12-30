@@ -81,14 +81,23 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 #rWhere{font-size:12px;color:var(--text-secondary);padding:0 6px;white-space:nowrap}
 #rVoice{min-width:0;width:104px;height:30px;padding:0 4px;font-size:12px;border:0;border-radius:8px;background:var(--bg-card);color:var(--text-primary)}
 ::highlight(reading){background-color:rgba(124,108,250,.28)}
-/* notes share the chat panel */
-.seg{display:flex;background:var(--bg-secondary);border-radius:20px;padding:3px}
-.seg button{border:0;background:none;border-radius:16px;padding:3px 14px;font-size:13px;color:var(--text-secondary)}
-.seg button[aria-selected=true]{background:var(--bg-card);color:var(--text-primary)}
-#notes,#wide{display:none}
-aside.notes #notes{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-aside.notes #wide{display:grid}
-aside.notes #log,aside.notes #ask,aside.notes #newchat{display:none}
+#notes{display:flex;flex-direction:column;gap:10px;width:min(760px,100%);min-height:0}
+#notes[hidden],#checkPane[hidden]{display:none}
+#checkPane{width:min(680px,100%);overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.55}
+#checkPane h2{font-size:18px;margin:6px 0}#checkPane header{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-secondary)}
+#checkPane .opt{display:flex;justify-content:flex-start;gap:14px;align-items:center;flex-shrink:0;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border)}
+#checkPane .opt:disabled{color:var(--text-primary);opacity:1;cursor:default}
+#checkPane .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+#checkPane .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.pickList{display:flex;flex-direction:column;gap:2px;max-height:min(52vh,420px);overflow:auto;margin:0 -10px}
+#dlg .pickRow{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-shrink:0;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:12px}
+#dlg .pickRow:not(:disabled):is(:hover,:focus-visible){background:var(--bg-secondary)}#dlg .pickRow:disabled{opacity:.45}
+.pickIc{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--bg-secondary);color:var(--text-secondary)}
+.pickRow:hover .pickIc{background:var(--bg-card)}
+.pickTx{flex:1;min-width:0;display:flex;flex-direction:column}.pickTx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickTx small{font-size:12px;color:var(--text-secondary)}
+.pickRow>.ic{flex:none;width:16px;height:16px;color:var(--text-secondary);opacity:0}.pickRow:not(:disabled):is(:hover,:focus-visible)>.ic{opacity:1}
+#checkPane .row{display:flex;gap:8px;justify-content:flex-end}
+.gsQuiz{display:block;margin:18px 0 8px;border-radius:999px;padding:8px 16px}
 #fmt{display:flex;gap:2px;border-bottom:1px solid var(--border);padding-bottom:6px}
 #fmt button{display:grid;place-items:center;width:30px;height:30px;padding:0}
 #pad{flex:1;overflow:auto;outline:0;line-height:1.65;padding:4px 2px}
@@ -98,8 +107,6 @@ aside.notes #log,aside.notes #ask,aside.notes #newchat{display:none}
 #pad .pref{display:inline-block;margin-left:8px;color:var(--primary);cursor:pointer;font-size:12px;user-select:none;filter:brightness(1.35)}
 #genNotes{align-self:flex-start}#genNotes[hidden]{display:none}
 .nfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-#work.wide>main{display:none}#work.wide>aside{width:auto;flex:1;margin-left:6px}
-#work.wide #notes{width:min(760px,100%);align-self:center}
 /* voice tutor */
 #voice{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-primary)}
 #voice[hidden]{display:none}
@@ -437,10 +444,15 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .nfoot[hidden]{display:none}
 /* in Notes the menu button lists the study guide sections */
 #chat{position:relative}
-#secList{position:absolute;top:50px;left:12px;z-index:6;width:min(280px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;padding:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform-origin:top left;transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out)}
-#secList[hidden]{display:none}@starting-style{#secList:not(.now){opacity:0;transform:scale(.97)}}
+#guideView{flex:1;min-height:0;display:flex}#guideView[hidden],#row[hidden]{display:none}
+#secList{width:232px;flex:none;overflow:auto;padding:14px 8px;border-right:1px solid var(--border);box-sizing:border-box}
 #secList p{margin:0;padding:6px 10px;font-size:12px;color:var(--text-secondary)}
 #secList button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px}
+#secList .final{margin-top:14px;background:var(--bg-secondary)}
+.gvMain{flex:1;min-width:0;display:flex;justify-content:center;padding:14px 24px}
+@media(max-width:900px){#guideView{flex-direction:column}.gvMain{padding:10px 12px;min-height:0}
+  #secList{width:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border)}#secList p{display:none}
+  #secList button,#secList .final{width:auto;flex:none;margin:0;white-space:nowrap}}
 @media (hover:hover) and (pointer:fine){#secList button:hover{background:var(--bg-secondary)}}
 /* the study guide, editable in the panel */
 #pad{font-size:14px}#pad h2{font-size:18px;flex:1;margin:0}
@@ -495,7 +507,6 @@ input,select,textarea{accent-color:var(--text-secondary)}
 #work>#toc header{min-height:53px;padding:0 10px 0 16px;border-bottom:1px solid var(--border);margin-bottom:8px}
 #work:has(>#toc:not([hidden]))>main{margin:6px 0 6px 8px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-page)}
 #work:has(>#toc:not([hidden])):not(:has(>#chat:not([hidden])))>main{margin-right:6px}
-#work.wide>#toc{display:none}
 /* not enough room for three: contents floats over the page */
 @media (max-width:1100px){
   #work:has(>#chat:not([hidden]))>#toc{position:absolute;left:0;top:59px;bottom:0;z-index:6;margin-left:12px;margin-bottom:12px;box-shadow:0 12px 32px rgb(0 0 0/.35)}
@@ -835,7 +846,7 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 .blockIn{animation:blockIn 240ms ease}
 @keyframes blockIn{from{opacity:0}}@keyframes thPulse{50%{transform:scale(1.35)}}@keyframes thTurn{to{transform:rotate(360deg)}}@keyframes thShine{to{background-position:-200% 0}}
 #toEnd{position:absolute;right:18px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#000;box-shadow:0 2px 8px #0004}#toEnd[hidden]{display:none}
-aside.notes #toEnd,aside.voice #toEnd{display:none}
+aside.voice #toEnd{display:none}
 #log .ai{line-height:1.6;overflow-wrap:anywhere}#log .ai>*{margin:0 0 8px}#log .ai h4{margin-top:6px;font-size:14px}#log .ai ul,#log .ai ol{padding-left:20px}
 #log .ai pre{overflow:auto;padding:10px 12px;border-radius:10px;background:var(--bg-secondary)}#log .ai code{font-size:13px}
 #log .me{white-space:pre-wrap;overflow-wrap:anywhere}#log .me q{display:block;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}#log .me small{display:block;color:var(--text-secondary)}
@@ -957,13 +968,22 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
 <div id="work">
   <nav id="toc" aria-label="Contents" hidden></nav>
   <main>
-    <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button></div>
+    <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="packFiles" aria-label="Files in this pack" title="Files in this pack" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></svg></button><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button></div>
     <div id="row"><div id="view" tabindex="-1"></div></div>
+    <section id="guideView" aria-label="Study guide" hidden><nav id="secList" aria-label="Study guide sections"></nav><div class="gvMain">
+    <div id="notes">
+      <div id="fmt" role="toolbar" aria-label="Formatting"><button class="flat" data-cmd="heading" aria-label="Heading" title="Heading"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10" /><path d="M7 5v14" /><path d="M17 5v14" /><path d="M15 19h4" /><path d="M15 5h4" /><path d="M5 19h4" /><path d="M5 5h4" /></svg></button><button class="flat" data-cmd="bold" aria-label="Bold (Ctrl+B)" title="Bold (Ctrl+B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6z" /><path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7" /></svg></button><button class="flat" data-cmd="italic" aria-label="Italic (Ctrl+I)" title="Italic (Ctrl+I)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l6 0" /><path d="M7 19l6 0" /><path d="M14 5l-4 14" /></svg></button><button class="flat" data-cmd="underline" aria-label="Underline (Ctrl+U)" title="Underline (Ctrl+U)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v5a5 5 0 0 0 10 0v-5" /><path d="M5 19h14" /></svg></button><button class="flat" data-cmd="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><button class="flat" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" /></svg></button><span class="gap"></span></div>
+      <div id="pad"></div>
+
+      <button id="genNotes"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></svg></span><span class="gt"><b id="genTitle">Generate study guide</b><small>Sections from this file that you can edit</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg></button>
+      <div class="nfoot"><span id="words" class="muted"></span></div>
+    </div>
+      <div id="checkPane" hidden></div>
+    </div></section>
     <div id="findbox" role="search" hidden><input id="findIn" aria-label="Find in file" autocomplete="off" spellcheck="false"><span id="findNo" aria-live="polite"></span><i></i><button class="flat" id="findPrev" aria-label="Previous match" title="Previous (Shift+Enter)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6 -6l6 6" /></svg></button><button class="flat" id="findNext" aria-label="Next match" title="Next (Enter)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><button class="flat" id="findX" aria-label="Close find" title="Close (Esc)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
   </main>
   <aside id="chat" aria-label="Chat">
-    <div class="chead"><button class="flat ib" id="hist" aria-label="Chat history" title="Chat history"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></svg></button><span></span><div class="seg" role="tablist"><button id="tabChat" role="tab">Chat</button><button id="tabNotes" role="tab">Study guide</button></div><span></span><button class="flat ib" id="wide" aria-label="Expand study guide" title="Expand study guide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l4 0l0 4" /><path d="M14 10l6 -6" /><path d="M8 20l-4 0l0 -4" /><path d="M4 20l6 -6" /></svg></button><button class="flat ib" id="newchat" aria-label="New chat" title="New chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button class="flat ib" id="chatX" aria-label="Hide chat" title="Hide chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
-    <nav id="secList" aria-label="Study guide sections" hidden></nav>
+    <div class="chead"><button class="flat ib" id="hist" aria-label="Chat history" title="Chat history"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></svg></button><span></span><b>Chat</b><span></span><button class="flat ib" id="newchat" aria-label="New chat" title="New chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button class="flat ib" id="chatX" aria-label="Hide chat" title="Hide chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
     <div id="log" aria-live="polite">
       <div id="hello"><h2>Hi, how can I help?</h2><p>Ask about the file you have open.</p>
         <button class="chip">Summarize the main points on this page</button><button class="chip">Explain this page in simple terms</button></div>
@@ -979,13 +999,6 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
       <div class="vBar"><button type="button" id="vMute" aria-pressed="false"></button><button type="button" id="vCc" aria-pressed="false">Captions</button><button type="button" id="vEnd">Back to typing</button></div>
     </section>
     <form id="ask"><button type="button" class="flat ib" id="attach" aria-label="Attach a file" title="Attach"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><input id="q" aria-label="Message" placeholder="Message Motown AI" autocomplete="off"><button type="button" class="flat ib" id="voiceBtn" aria-label="Voice tutor" title="Voice tutor"></button><button class="flat ib" aria-label="Send" title="Send"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l11 -11" /><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" /></svg></button></form>
-    <div id="notes">
-      <div id="fmt" role="toolbar" aria-label="Formatting"><button class="flat" data-cmd="heading" aria-label="Heading" title="Heading"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10" /><path d="M7 5v14" /><path d="M17 5v14" /><path d="M15 19h4" /><path d="M15 5h4" /><path d="M5 19h4" /><path d="M5 5h4" /></svg></button><button class="flat" data-cmd="bold" aria-label="Bold (Ctrl+B)" title="Bold (Ctrl+B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6z" /><path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7" /></svg></button><button class="flat" data-cmd="italic" aria-label="Italic (Ctrl+I)" title="Italic (Ctrl+I)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l6 0" /><path d="M7 19l6 0" /><path d="M14 5l-4 14" /></svg></button><button class="flat" data-cmd="underline" aria-label="Underline (Ctrl+U)" title="Underline (Ctrl+U)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v5a5 5 0 0 0 10 0v-5" /><path d="M5 19h14" /></svg></button><button class="flat" data-cmd="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><button class="flat" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" /></svg></button><span class="gap"></span></div>
-      <div id="pad"></div>
-
-      <button id="genNotes"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></svg></span><span class="gt"><b id="genTitle">Generate study guide</b><small>Sections from this file that you can edit</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg></button>
-      <div class="nfoot"><span id="words" class="muted"></span></div>
-    </div>
     <input type="file" id="attachFile" hidden accept="image/*,.pdf,.txt,.md">
   </aside>
   <div id="pop" role="toolbar" aria-label="Selection" hidden></div>
@@ -1043,7 +1056,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICONS={"player-stop":"<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" />","photo":"<path d=\"M15 8h.01\" /><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\" /><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\" />","layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />","share":"<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M8.7 10.7l6.6 -3.4\" /><path d=\"M8.7 13.3l6.6 3.4\" />","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M13.5 6.5l4 4\" />","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\" />","photo-up":"<path d=\"M15 8h.01\" /><path d=\"M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5\" /><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l3.5 3.5\" /><path d=\"M14 14l1 -1c.679 -.653 1.473 -.829 2.214 -.526\" /><path d=\"M19 22v-6\" /><path d=\"M22 19l-3 -3l-3 3\" />","voice-bars":"<path d=\"M4 10v4\" /><path d=\"M8 6v12\" /><path d=\"M12 3v18\" /><path d=\"M16 7v10\" /><path d=\"M20 10v4\" />","microphone-off":"<path d=\"M3 3l18 18\" /><path d=\"M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1\" /><path d=\"M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />","message-circle":"<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\" />","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 7v5l3 3\" />","filter":"<path d=\"M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227\" />","trash":"<path d=\"M4 7l16 0\" /><path d=\"M10 11l0 6\" /><path d=\"M14 11l0 6\" /><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" />","school":"<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\" /><path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\" />","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />","user":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\" /><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\" />","adjustments":"<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M6 4v4\" /><path d=\"M6 12v8\" /><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M12 4v10\" /><path d=\"M12 18v2\" /><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M18 4v1\" /><path d=\"M18 9v11\" />","shield-lock":"<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12l0 2.5\" />","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","device-desktop":"<path d=\"M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10\" /><path d=\"M7 20h10\" /><path d=\"M9 16v4\" /><path d=\"M15 16v4\" />","folder-open":"<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\" />","history":"<path d=\"M12 8l0 4l2 2\" /><path d=\"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5\" />","books":"<path d=\"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M5 8h4\" /><path d=\"M9 16h4\" /><path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z\" /><path d=\"M14 9l4 -1\" /><path d=\"M16 16l3.923 -.98\" />","brand-youtube":"<path d=\"M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8z\" /><path d=\"M10 9l5 3l-5 3z\" />","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" /><path d=\"M9.7 17l4.6 0\" />","copy":"<path d=\"M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z\" /><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\" />","search":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" />","layout-sidebar-right":"<path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /><path d=\"M15 4l0 16\" />","zoom-in":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M10 7l0 6\" /><path d=\"M21 21l-6 -6\" />","zoom-out":"<path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M7 10l6 0\" /><path d=\"M21 21l-6 -6\" />","sun-moon":"<path d=\"M9.173 14.83a4 4 0 1 1 5.657 -5.657\" /><path d=\"M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914\" /><path d=\"M3 12h1\" /><path d=\"M12 3v1\" /><path d=\"M5.6 5.6l.7 .7\" /><path d=\"M3 21l18 -18\" />","cards":"<path d=\"M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z\" /><path d=\"M15 4h1a1 1 0 0 1 1 1v3.5\" /><path d=\"M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374\" />","list-check":"<path d=\"M3.5 5.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 11.5l1.5 1.5l2.5 -2.5\" /><path d=\"M3.5 17.5l1.5 1.5l2.5 -2.5\" /><path d=\"M11 6l9 0\" /><path d=\"M11 12l9 0\" /><path d=\"M11 18l9 0\" />","forms":"<path d=\"M12 3a3 3 0 0 0 -3 3v12a3 3 0 0 0 3 3\" /><path d=\"M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3\" /><path d=\"M13 7h7a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-7\" /><path d=\"M5 7h-1a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1h1\" /><path d=\"M17 12h.01\" /><path d=\"M13 12h.01\" />","notes":"<path d=\"M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z\" /><path d=\"M9 7l6 0\" /><path d=\"M9 11l6 0\" /><path d=\"M9 15l4 0\" />","microphone-2":"<path d=\"M15 12.9a5 5 0 1 0 -3.902 -3.9\" /><path d=\"M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z\" />","volume":"<path d=\"M15 8a5 5 0 0 1 0 8\" /><path d=\"M17.7 5a9 9 0 0 1 0 14\" /><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\" />","headset":"<path d=\"M4 14v-3a8 8 0 1 1 16 0v3\" /><path d=\"M18 19c0 1.657 -2.686 3 -6 3\" /><path d=\"M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" /><path d=\"M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3z\" />","math-symbols":"<path d=\"M3 12l18 0\" /><path d=\"M12 3l0 18\" /><path d=\"M16.5 4.5l3 3\" /><path d=\"M19.5 4.5l-3 3\" /><path d=\"M6 4l0 4\" /><path d=\"M4 6l4 0\" /><path d=\"M18 16l.01 0\" /><path d=\"M18 20l.01 0\" /><path d=\"M4 18l4 0\" />","clock-play":"<path d=\"M12 7v5l2 2\" /><path d=\"M17 22l5 -3l-5 -3z\" /><path d=\"M13.017 20.943a9 9 0 1 1 7.831 -7.292\" />","broadcast":"<path d=\"M18.364 19.364a9 9 0 1 0 -12.728 0\" /><path d=\"M15.536 16.536a5 5 0 1 0 -7.072 0\" /><path d=\"M12 13m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","login-2":"<path d=\"M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2\" /><path d=\"M3 12h13l-3 -3\" /><path d=\"M13 15l3 -3\" />","users-group":"<path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\" /><path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M17 10h2a2 2 0 0 1 2 2v1\" /><path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\" />","swords":"<path d=\"M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11z\" /><path d=\"M5 13l6 6\" /><path d=\"M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365\" /><path d=\"M10 5.5l-2 -2.5h-5v5l3 2.5\" />","trophy":"<path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" /><path d=\"M7 4l10 0\" /><path d=\"M17 4v8a5 5 0 0 1 -10 0v-8\" /><path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />","compass":"<path d=\"M8 16l2 -6l6 -2l-2 6l-6 2\" /><path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 3l0 2\" /><path d=\"M12 19l0 2\" /><path d=\"M3 12l2 0\" /><path d=\"M19 12l2 0\" />","credit-card":"<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /><path d=\"M3 10l18 0\" /><path d=\"M7 15l.01 0\" /><path d=\"M11 15l2 0\" />","settings":"<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />","logout":"<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\" /><path d=\"M9 12h12l-3 -3\" /><path d=\"M18 15l3 -3\" />","keyboard":"<path d=\"M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z\" /><path d=\"M6 10l0 .01\" /><path d=\"M10 10l0 .01\" /><path d=\"M14 10l0 .01\" /><path d=\"M18 10l0 .01\" /><path d=\"M6 14l0 .01\" /><path d=\"M18 14l0 .01\" /><path d=\"M10 14l4 .01\" />","message-2":"<path d=\"M8 9h8\" /><path d=\"M8 13h6\" /><path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3z\" />","chevron-left":"<path d=\"M15 6l-6 6l6 6\" />","chevron-right":"<path d=\"M9 6l6 6l-6 6\" />","x":"<path d=\"M18 6l-12 12\" /><path d=\"M6 6l12 12\" />","plus":"<path d=\"M12 5l0 14\" /><path d=\"M5 12l14 0\" />","minus":"<path d=\"M5 12l14 0\" />","file-type-pdf":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M17 18h2\" /><path d=\"M20 15h-3v6\" /><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" />","file-type-ppt":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M11 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M16.5 15h3\" /><path d=\"M18 15v6\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" />","file-type-docx":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M2 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" /><path d=\"M17 16.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0\" /><path d=\"M9.5 15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -3 0v-3a1.5 1.5 0 0 1 1.5 -1.5z\" /><path d=\"M19.5 15l3 6\" /><path d=\"M19.5 21l3 -6\" />","file-text":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /><path d=\"M9 9l1 0\" /><path d=\"M9 13l6 0\" /><path d=\"M9 17l6 0\" />","player-pause":"<path d=\"M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" /><path d=\"M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\" />","player-play":"<path d=\"M7 4v16l13 -8z\" />","check":"<path d=\"M5 12l5 5l10 -10\" />","arrow-back-up":"<path d=\"M9 14l-4 -4l4 -4\" /><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\" />","send":"<path d=\"M10 14l11 -11\" /><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" />","user-circle":"<path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855\" />","arrow-autofit-width":"<path d=\"M4 12v-6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6\" /><path d=\"M10 18h-7\" /><path d=\"M21 18h-7\" /><path d=\"M6 15l-3 3l3 3\" /><path d=\"M18 15l3 3l-3 3\" />","arrow-autofit-height":"<path d=\"M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6\" /><path d=\"M18 14v7\" /><path d=\"M18 3v7\" /><path d=\"M15 18l3 3l3 -3\" /><path d=\"M15 6l3 -3l3 3\" />","menu-2":"<path d=\"M4 6l16 0\" /><path d=\"M4 12l16 0\" /><path d=\"M4 18l16 0\" />","dots":"<path d=\"M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","highlight":"<path d=\"M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M12.5 5.5l4 4\" /><path d=\"M4.5 13.5l4 4\" /><path d=\"M21 15v4h-8l4 -4z\" />","list":"<path d=\"M9 6l11 0\" /><path d=\"M9 12l11 0\" /><path d=\"M9 18l11 0\" /><path d=\"M5 6l0 .01\" /><path d=\"M5 12l0 .01\" /><path d=\"M5 18l0 .01\" />","rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\" />","chevron-up":"<path d=\"M6 15l6 -6l6 6\" />","chevron-down":"<path d=\"M6 9l6 6l6 -6\" />","eraser":"<path d=\"M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3\" /><path d=\"M18 13.3l-6.3 -6.3\" />","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\" />","player-track-prev":"<path d=\"M21 5v14l-8 -7z\" /><path d=\"M10 5v14l-8 -7z\" />","player-track-next":"<path d=\"M3 5v14l8 -7z\" /><path d=\"M14 5v14l8 -7z\" />","bold":"<path d=\"M7 5h6a3.5 3.5 0 0 1 0 7h-6z\" /><path d=\"M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7\" />","italic":"<path d=\"M11 5l6 0\" /><path d=\"M7 19l6 0\" /><path d=\"M14 5l-4 14\" />","underline":"<path d=\"M7 5v5a5 5 0 0 0 10 0v-5\" /><path d=\"M5 19h14\" />","heading":"<path d=\"M7 12h10\" /><path d=\"M7 5v14\" /><path d=\"M17 5v14\" /><path d=\"M15 19h4\" /><path d=\"M15 5h4\" /><path d=\"M5 19h4\" /><path d=\"M5 5h4\" />","list-numbers":"<path d=\"M11 6h9\" /><path d=\"M11 12h9\" /><path d=\"M12 18h8\" /><path d=\"M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4\" /><path d=\"M6 10v-6l-2 2\" />","arrows-diagonal":"<path d=\"M16 4l4 0l0 4\" /><path d=\"M14 10l6 -6\" /><path d=\"M8 20l-4 0l0 -4\" /><path d=\"M4 20l6 -6\" />","arrows-diagonal-minimize-2":"<path d=\"M18 10h-4v-4\" /><path d=\"M20 4l-6 6\" /><path d=\"M6 14h4v4\" /><path d=\"M10 14l-6 6\" />","book":"<path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" />","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />","microphone":"<path d=\"M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z\" /><path d=\"M5 10a7 7 0 0 0 14 0\" /><path d=\"M8 21l8 0\" /><path d=\"M12 17l0 4\" />","wifi-off":"<path d=\"M3 3l18 18\"/><path d=\"M8.5 16.5a5 5 0 0 1 7 0\"/><path d=\"M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-3-2\"/><path d=\"M12 20h.01\"/>","alert":"<path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/><path d=\"M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z\"/>","file-x":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"m10 12 4 4m0-4-4 4\"/>","home":"<path d=\"M5 12H3l9-9 9 9h-2\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/><path d=\"M10 21v-6h4v6\"/>","help":"<path d=\"M9 8a3 3 0 1 1 4 3c-1 .5-1 1-1 2\"/><path d=\"M12 17h.01\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","pin":"<path d=\"M9 4h6l-1 6 3 3v2H7v-2l3-3z\"/><path d=\"M12 15v5\"/>"};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
-const S={screen:'doc',panel:'chat',topics:null,tier:null,chat:true,zoom:1,fit:'width',page:0,theme:'dark',name:'',doc:null};
+const S={screen:'doc',topics:null,tier:null,chat:true,zoom:1,fit:'width',page:0,theme:'dark',name:'',doc:null};
 let prefs={theme:null};try{Object.assign(prefs,JSON.parse(localStorage.getItem('mt-prefs'))||{});}catch(_){}
 
 let ratio=16/9,sizing,tocOpen=false,found=[],cur=0,seq=0,loading=0;
@@ -1087,11 +1100,14 @@ function render(){
   if(d?.virtual&&S.screen==='doc')S.screen='cards';
   if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
-  $('tabs').hidden=!study_||solving;$('tabs').innerHTML=study_&&!solving?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
+  const tabbed=!solving&&!!d&&(study_||getGuide().length>0);
+  $('guideView').hidden=true;$('row').hidden=false;
+  $('tabs').hidden=!tabbed;$('tabs').innerHTML=tabbed?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>`<button class="${k===S.screen?'on':''}" data-tool="${k}">${icon(TOOLICON[k])}${TOOLS[k]}</button>`).join(''):'';
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
-  if(study_){closeFind();setWide(false);showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
+  if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
   showPanel();
+  packFilesButton();
   v.classList.add('doc');
   if(v.dataset.key!==String(d.id)){v.dataset.key=d.id;v.innerHTML='<div id="pages"></div>';v.scrollTop=0;build($('pages'));layout();drawMarks();buildToc();closeFind();}
   else layout();
@@ -1154,6 +1170,8 @@ const isOpen=()=>$('veil').classList.contains('on');
 const shut=()=>{if(!isOpen())return;$('veil').classList.toggle('now',byKey);$('veil').classList.remove('on');back?.focus?.();};
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1600);};
 addEventListener('keydown',()=>byKey=true,true);addEventListener('pointerdown',()=>byKey=false,true);
+/* a list to choose from: the whole row opens it */
+const picks=list=>`<div class="pickList">${list.map(([name,note,i],n)=>`<button type="button" class="pickRow" data-n="${n}"><span class="pickIc">${icon(i)}</span><span class="pickTx"><b>${name}</b>${note?`<small>${note}</small>`:''}</span>${icon('chevron-right')}</button>`).join('')}</div>`;
 const rows=(list,btn,ico)=>list.map(([a,b,i])=>`<div class="item"><span class="what">${icon(i||ico)}<span>${a}<br><span class="muted">${b}</span></span></span>${btn?`<button>${btn}</button>`:''}</div>`).join('');
 const pageEls=()=>[...($('pages')?.children||[])];
 const textRoot=el=>el.pdf?el.querySelector('.textLayer'):el;
@@ -1233,8 +1251,8 @@ async function start(){drawHome();}
 async function openRecent(){
   const list=await recent();
   if(!list.length)return dialog('Open recent','<p>Files you open will show here.</p>');
-  dialog('Open recent',rows(list.map(x=>[esc(x.name),when(x.at),fileIcon(x.name)]),'Open','file-text'));
-  $('dlg').querySelectorAll('.item button').forEach((b,i)=>b.onclick=()=>{shut();reopen(list[i]);});
+  dialog('Open recent',picks(list.map(x=>[esc(x.name),when(x.at),fileIcon(x.name)])));
+  $('dlg').querySelectorAll('.pickRow').forEach((b,i)=>b.onclick=()=>{shut();reopen(list[i]);});
 }
 function rotate(){
   if(!S.doc)return;
@@ -1645,7 +1663,7 @@ const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
 const packs=load_('mt-packs',{}),study=load_('mt-study',{}),guides=load_('mt-guide',{}),jobs={};
 const CARDS=[],QUIZ=[],FILLS=[],WHY={},ITEM_TOPIC={};
-const TOOLS={doc:'File',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
+const TOOLS={doc:'File',guide:'Study guide',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',guide:'notes',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
 const RATES={cards:[0.2],quiz:[0.5],fill:[0.5]};
 const KINDS={cards:{tab:'Flashcards',noun:'cards',hint:'Flip and self-check',make:'generate-flashcards',type:'flashcards',key:'flashcards'},quiz:{tab:'Quiz',noun:'questions',hint:'Multiple choice with explanations',make:'generate-quiz',type:'quiz',key:'quiz'},fill:{tab:'Fill-ins',noun:'blanks',hint:'Type the missing word',make:'generate-fill-ins',type:'fill_in',key:'fill_in'}};
 const TIERS=['unfamiliar','learning','familiar','mastered'];
@@ -1739,7 +1757,15 @@ async function uploadPack(say){
   }
   throw new Stop('Your file is still being read. Try again in a minute.');
 }
-const content=(id,tool)=>api(`/library/pack/${id}/resource-content?type=${KINDS[tool].type}&group=0`).catch(e=>{if(e.message==='signin')throw e;return {ok:false,error:e.message};});
+const content=(id,tool,g=0)=>api(`/library/pack/${id}/resource-content?type=${KINDS[tool].type}&group=${g}`).catch(e=>{if(e.message==='signin')throw e;return {ok:false,error:e.message};});
+/* a pack made from several videos keeps a set for each part; show them as one */
+const packStatus=id=>api(`/library/pack/${id}/resource-status`).then(j=>j.statuses||{}).catch(()=>({}));
+async function sets(id,tool,st){
+  st||=await packStatus(id);
+  const pre=KINDS[tool].type+':group:',more=Object.keys(st).filter(k=>k.startsWith(pre)&&st[k]==='done').map(k=>+k.slice(pre.length)).filter(g=>g>0).sort((a,b)=>a-b),out=[];
+  for(const g of [0,...more]){const c=await content(id,tool,g),list=c.content?.[KINDS[tool].key]||[];if(list.length)out.push({g,resource_id:c.resource_id,list});}
+  return out;
+}
 async function generate(tool,n,topics=[]){
   const k=KINDS[tool],key=fileKey(),jk=tool+key;
   if(jobs[jk])return;
@@ -1750,8 +1776,9 @@ async function generate(tool,n,topics=[]){
   const shown=()=>{delete jobs[jk];if(fileKey()===key){fillSets();if(S.screen===tool){S.deck=null;S.qzKeep=null;render();}else toast(k.tab+' ready');}};
   try{
     const id=await ensurePack(say);
+    const extra=(await sets(id,tool)).filter(p=>p.g>0).flatMap(p=>p.list);
     for(const [b,[topic,count]] of batches.entries()){
-      const before=mine[tool].length;
+      const before=Math.max(0,mine[tool].length-extra.length);
       say((({quiz:'Writing questions…',fill:'Writing sentences…'})[tool]||'Writing flashcards…')+(batches.length>1?` (topic ${b+1} of ${batches.length})`:''));
       const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:count,...(topic?{topic}:{})}});
       let got=null;
@@ -1761,7 +1788,7 @@ async function generate(tool,n,topics=[]){
         if(list.length&&(list.length>before||r.status!=='generating'))got=list;else if(r.status!=='generating'&&i>2)break;else await wait(2500);
       }
       if(!got)throw new Stop(r.message||'Nothing new came back. Try again.');
-      mine[tool]=got;save_('mt-study',study);
+      mine[tool]=[...got,...extra];save_('mt-study',study);
     }
     if(start&&mine[tool].length<=start)toast('No new '+k.noun+' to add');
     shown();
@@ -1914,10 +1941,12 @@ async function redoItem(button){
   if(!id)return toast('This one can’t be rewritten. Open its file to make more.');
   redoing=true;button.classList.add('spinning');toast('Writing a new one…');
   try{
-    const have=await content(id,tool),list=have.content?.[KINDS[tool].key]||[],index=list.findIndex(r=>JSON.stringify(as(r))===JSON.stringify(x));
-    if(index<0||!have.resource_id)throw new Stop('This item is no longer in your library.');
-    await api(`/library/pack/${id}/assessment-item/regenerate`,{method:'POST',json:{resource_type:KINDS[tool].type,resource_id:have.resource_id,item_index:index,fingerprint:'',topic:list[index].topic||null}});
-    const now=(await content(id,tool)).content?.[KINDS[tool].key]||[],raw=now[index],fresh=raw&&as(raw);
+    const all_=await sets(id,tool);let part,index=-1;
+    for(const p of all_){index=p.list.findIndex(r=>JSON.stringify(as(r))===JSON.stringify(x));if(index>=0){part=p;break;}}
+    if(!part?.resource_id)throw new Stop('This item is no longer in your library.');
+    await api(`/library/pack/${id}/assessment-item/regenerate`,{method:'POST',json:{resource_type:KINDS[tool].type,resource_id:part.resource_id,item_index:index,fingerprint:'',topic:part.list[index].topic||null}});
+    part.list=(await content(id,tool,part.g)).content?.[KINDS[tool].key]||[];
+    const now=all_.flatMap(p=>p.list),raw=part.list[index],fresh=raw&&as(raw);
     if(!fresh)throw new Stop('Nothing new came back. Try again.');
     study[key][tool]=now;save_('mt-study',study);
     if(fileKey()!==key)return;
@@ -2043,6 +2072,11 @@ async function renderVideos(v,at=0){
 function renderStudy(v){
   const s=S.screen;
   if(s==='video')return renderVideos(v);
+  if(s==='guide'){
+    v.innerHTML='';v.dataset.key='';$('row').hidden=true;$('guideView').hidden=false;
+    if(shownGuide!==fileKey()){secAt=0;renderPad();$('genTitle').textContent=jobs['guide'+fileKey()]||'Generate study guide';}
+    return;
+  }
   S.loading=!!jobs[s+fileKey()];
   if(!S.deck||(!S.deck.length&&allItems(s).length&&!S.tier&&!S.topics))deal();
   ({cards:renderCards,quiz:renderQuiz,fill:renderFill})[s](v);
@@ -2051,8 +2085,8 @@ function renderStudy(v){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
-  const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc')return;
-  if(b.dataset.tool){const t=b.dataset.tool;return t==='doc'||t==='video'?go(t):startTool(t);}
+  const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
+  if(b.dataset.tool){const t=b.dataset.tool;return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
@@ -2085,7 +2119,8 @@ function renderPad(){
   const list=getGuide();shownGuide=fileKey();
   $('pad').innerHTML=list.length?list.map((x,i)=>`<section class="gs" data-i="${i}"><header><h2>${esc2(x.t)}</h2>${x.id?`<button class="flat" data-sec="reset" aria-label="Reset to original" title="Reset to original">${icon('arrow-back-up')}</button><button class="flat" data-sec="regen" aria-label="Write this section again" title="Regenerate section">${icon('refresh')}</button>`:''}</header><div class="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc2(x.t)}">${clean(x.html)}</div></section>`).join('')
     :`<p class="muted">${esc2(jobs['guide'+fileKey()]||'No study guide for this file yet.')}</p>`;
-  showSection(Math.min(secAt,Math.max(0,list.length-1)));guideState();
+  secEls().forEach((el,i)=>{if(list[i].id&&list[i].n!==0)el.insertAdjacentHTML('beforeend',`<button class="gsQuiz" data-gq="${i}">Take section quiz</button>`);});
+  drawSecs();showSection(Math.min(secAt,Math.max(0,list.length-1)));guideState();
 }
 function guideState(saved){
   const list=getGuide(),words=secEls().map(el=>el.querySelector('.body').textContent).join(' ').replace(/Page \d+/g,'').split(/\s+/).filter(Boolean).length;
@@ -2094,7 +2129,59 @@ function guideState(saved){
   document.querySelector('.nfoot').hidden=!list.length;
   $('words').textContent=words+(words===1?' word':' words')+(saved?' · Saved':'');
 }
-function showSection(i){const all=secEls();if(!all[i])return;secAt=i;all.forEach((el,n)=>el.classList.toggle('on',n===i));$('pad').scrollTop=0;}
+function showSection(i){closeCheck();const all=secEls();if(!all[i])return;secAt=i;all.forEach((el,n)=>el.classList.toggle('on',n===i));$('secList').querySelectorAll('[data-sec-at]').forEach((b,n)=>b.classList.toggle('on',n===i));$('pad').scrollTop=0;}
+function drawSecs(){
+  const box=$('secList'),list=getGuide();box.replaceChildren();
+  const head=document.createElement('p');head.textContent=list.length?'Sections':'No study guide yet';box.append(head);
+  list.forEach((x,i)=>{const b=document.createElement('button'),no=document.createElement('span'),name=document.createElement('span');b.dataset.secAt=i;no.className='no';no.textContent=i+1;name.textContent=x.t;b.append(no,name);b.onclick=()=>showSection(i);box.append(b);});
+  if(list.some(x=>x.id)){const b=document.createElement('button');b.className='final';b.textContent='Final assessment';b.onclick=()=>startCheck(null);box.append(b);}
+}
+/* the website's section quizzes and final assessment, answered beside the guide */
+let check=null,checkTick;
+function closeCheck(){clearInterval(checkTick);check=null;$('checkPane').hidden=true;$('notes').hidden=false;}
+const asCheck=q=>{
+  const opts=(q.options||[]).map((o,i)=>typeof o==='object'?{l:String(o.letter||'ABCDEF'[i]).toUpperCase(),t:o.text||o.label||''}:{l:'ABCDEF'[i],t:String(o)});
+  const right=String(q.correct_answer||'').trim().toUpperCase(),hit=opts.find(o=>o.l===right||o.t.toUpperCase()===right);
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  return hit&&{q:q.question,opts,right:hit.l,why:q.explanation||''};
+};
+async function startCheck(i){
+  const key=fileKey(),id=packs[key],sec=i===null?null:getGuide()[i];
+  if(!id)return;
+  try{
+    const j=await api(sec?`/library/api/pack/${id}/section/${sec.id}/checkpoints`:`/library/api/pack/${id}/final-assessment`);
+    const qs=((sec?j.checkpoints:j.questions)||[]).map(asCheck).filter(Boolean);
+    if(fileKey()!==key||S.screen!=='guide')return;
+    if(!qs.length)return toast(sec?'No quiz for this section yet':'No final assessment for this pack yet');
+    closeCheck();check={id,sec,at:secAt,title:sec?sec.t:'Final assessment',qs,i:0,picks:[],end:quizTimed()?Date.now()+qs.length*60000:0,done:false};
+    $('notes').hidden=true;$('checkPane').hidden=false;drawCheck();
+    if(check.end)checkTick=setInterval(()=>{if(!check||check.done)return clearInterval(checkTick);const left=check.end-Date.now(),t=$('checkTime');if(t)t.textContent=clock(left);if(left<=0)finishCheck();},500);
+  }catch(e){problem(e);}
+}
+function drawCheck(){
+  const c=check,box=$('checkPane');
+  if(c.done){
+    const n=c.qs.filter((q,i)=>c.picks[i]===q.right).length;
+    box.innerHTML=`<header><span>${esc2(c.title)}</span></header><h2>You got ${n} of ${c.qs.length}</h2><div class="row"><button data-cp="back">Back to the guide</button><button class="primary" data-cp="again">Try again</button></div>`;
+    return;
+  }
+  const q=c.qs[c.i],pick=c.picks[c.i],last=c.i===c.qs.length-1;
+  box.innerHTML=`<header><span>${esc2(c.title)} · Question ${c.i+1} of ${c.qs.length}</span><span id="checkTime">${c.end?clock(c.end-Date.now()):''}</span></header><h2>${esc2(q.q)}</h2>`
+    +q.opts.map((o,n)=>`<button class="opt${pick?o.l===q.right?' right':o.l===pick?' wrong':'':''}" data-cp="pick" data-v="${n}"${pick?' disabled':''}><b>${'ABCDEF'[n]}</b><span>${esc2(o.t)}</span></button>`).join('')
+    +(pick&&q.why?`<p class="muted">${esc2(q.why)}</p>`:'')
+    +`<div class="row"><button data-cp="back">Leave</button>${pick?`<button class="primary" data-cp="next">${last?'Finish':'Next'}</button>`:''}</div>`;
+}
+function finishCheck(){
+  clearInterval(checkTick);const c=check;c.done=true;drawCheck();
+  if(c.sec)api(`/library/api/pack/${c.id}/section/${c.sec.id}/complete`,{method:'POST',json:{score:c.qs.filter((q,i)=>c.picks[i]===q.right).length,total:c.qs.length}}).catch(()=>toast('Score not saved'));
+}
+$('checkPane').onclick=e=>{
+  const b=e.target.closest('[data-cp]');if(!b||!check)return;const a=b.dataset.cp,c=check;
+  if(a==='pick'){c.picks[c.i]=c.qs[c.i].opts[+b.dataset.v].l;drawCheck();}
+  if(a==='next'){if(c.i<c.qs.length-1){c.i++;drawCheck();}else finishCheck();}
+  if(a==='back')showSection(c.at);
+  if(a==='again')startCheck(c.sec?getGuide().findIndex(x=>x.id===c.sec.id):null);
+};
 /* edits are kept here at once, and sent to the server after a pause */
 function saveGuide(){
   const key=fileKey(),list=getGuide(),els=secEls();
@@ -2121,7 +2208,7 @@ async function makeGuide(){
       await wait(2500);
     }
     const out=[];
-    for(const s of j.sections){const c=await sectionHtml(id,s.id);if(c.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited});}
+    for(const s of j.sections){const c=await sectionHtml(id,s.id);if(c.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count});}
     if(!out.length)throw new Stop('Motown AI could not write the guide. Try again.');
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();
     delete jobs[jk];
@@ -2133,7 +2220,7 @@ function addQuote(html,page){
   if(!getGuide().length){guides[fileKey()]=[{t:'Your notes',html:''}];renderPad();}
   const i=Math.min(secAt,getGuide().length-1),body=secEls()[i].querySelector('.body');
   body.insertAdjacentHTML('beforeend',`<blockquote>${html}<span class="pref" contenteditable="false" data-page="${page}">Page ${page+1}</span></blockquote>`);
-  saveGuide();if(S.chat&&S.panel==='notes')body.lastElementChild.scrollIntoView({block:'nearest'});toast('Added to '+getGuide()[i].t);
+  saveGuide();if(S.screen==='doc'&&$('tabs').hidden)render();if(S.screen==='guide')body.lastElementChild.scrollIntoView({block:'nearest'});toast('Added to '+getGuide()[i].t);
 }
 async function cardFrom(text){
   const key=fileKey();
@@ -2146,26 +2233,14 @@ async function cardFrom(text){
     toast(r.status==='no_new'?'You already have that card':'Added to flashcards');
   }catch(e){problem(e);}
 }
-function showPanel(){
-  const n=S.panel==='notes';
-  hideSecs();
-  $('hist').title=n?'Study guide sections':'Chat history';$('hist').setAttribute('aria-label',$('hist').title);
-  $('chat').classList.toggle('notes',n);$('chat').setAttribute('aria-label',n?'Study guide':'Chat');
-  $('tabChat').setAttribute('aria-selected',!n);$('tabNotes').setAttribute('aria-selected',n);
-  $('chatX').title=n?'Hide study guide':'Hide chat';$('chatX').setAttribute('aria-label',$('chatX').title);
-  if(!S.chat||!n)setWide(false);
-  if(n&&shownGuide!==fileKey()){secAt=0;renderPad();$('genTitle').textContent=jobs['guide'+fileKey()]||'Generate study guide';}
-}
-function setWide(on){$('work').classList.toggle('wide',on);$('wide').innerHTML=icon(on?'arrows-diagonal-minimize-2':'arrows-diagonal');$('wide').title=on?'Show the file again':'Expand study guide';$('wide').setAttribute('aria-label',$('wide').title);}
-function openNotes(){if(!S.doc)return toast('Open a file first');if(S.screen!=='doc')go('doc');S.chat=prefs.chat=true;S.panel='notes';render();$('pad').focus({preventScroll:true});}
-const hideSecs=()=>{$('secList').hidden=true;$('hist').setAttribute('aria-expanded','false');};
-$('tabChat').onclick=()=>{S.panel='chat';render();};$('tabNotes').onclick=()=>{S.panel='notes';render();};
-$('wide').onclick=()=>setWide(!$('work').classList.contains('wide'));
+function showPanel(){$('chat').setAttribute('aria-label','Chat');}
+function openNotes(){if(!S.doc)return toast('Open a file first');if(S.screen!=='guide')go('guide');$('pad').focus({preventScroll:true});}
 $('pad').oninput=saveGuide;
 $('pad').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));};
 $('pad').ondrop=e=>e.preventDefault();
 $('pad').onclick=e=>{
-  const l=e.target.closest('.pref');if(l){setWide(false);S.page=+l.dataset.page;jump(S.page);status();return;}
+  const l=e.target.closest('.pref');if(l){const p=+l.dataset.page;if(S.doc.virtual)return;go('doc');S.page=p;jump(p);status();return;}
+  const q=e.target.closest('[data-gq]');if(q)return startCheck(+q.dataset.gq);
   const b=e.target.closest('[data-sec]');if(!b)return;
   const key=fileKey(),i=+b.closest('.gs').dataset.i,x=getGuide()[i],base=`/library/api/pack/${packs[key]}/section/${x.id}`;
   const redo=async(step,msg)=>{try{clearTimeout(dirty[x.id]);toast(step==='reset'?'Resetting…':'Writing this section again…');await api(`${base}/${step}`,{method:'POST',json:{}});if(step==='regenerate')await api(`${base}/reset`,{method:'POST',json:{}});const c=await sectionHtml(packs[key],x.id);if(!c.ok)throw new Stop('The section is still being written. Try again shortly.');x.html=clean(c.html);x.edited=false;persist();if(fileKey()===key){renderPad();showSection(i);}toast(msg);}catch(err){problem(err);}};
@@ -2178,17 +2253,9 @@ $('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;
   const c=b.dataset.cmd;if(c==='heading')document.execCommand('formatBlock',false,document.queryCommandValue('formatBlock')==='h3'?'p':'h3');else document.execCommand(c);saveGuide();};
 $('genNotes').onclick=()=>dialog('Generate study guide',`<p>Motown AI writes a guide from “${esc2(S.name)}”. It uses 1 credit for each section.</p>${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,'Generate',makeGuide);
 const chatHistory=()=>{if(!chats.length)return toast('No earlier chats yet');
-  dialog('Chat history',rows(chats.map(c=>[esc(c.title),'']),'Open','message-2'));
-  $('dlg').querySelectorAll('.item button').forEach((b,n)=>b.onclick=()=>{shut();const [old]=chats.splice(n,1);newChat();history_=old.history;$('hello').hidden=true;$('log').append(...old.els);});};
-$('hist').onclick=()=>{
-  if(S.panel!=='notes')return chatHistory();
-  const box=$('secList');if(!box.hidden)return hideSecs();
-  const list=getGuide();box.replaceChildren();
-  const head=document.createElement('p');head.textContent=list.length?'Sections':'No study guide for this file yet';box.append(head);
-  list.forEach((x,i)=>{const b=document.createElement('button'),no=document.createElement('span'),name=document.createElement('span');no.className='no';no.textContent=i+1;name.textContent=x.t;b.append(no,name);if(i===secAt)b.className='on';b.onclick=()=>{hideSecs();showSection(i);};box.append(b);});
-  box.hidden=false;$('hist').setAttribute('aria-expanded','true');
-};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#secList,#hist'))hideSecs();});
+  dialog('Chat history',picks(chats.map(c=>[esc(c.title),'','message-2'])));
+  $('dlg').querySelectorAll('.pickRow').forEach((b,n)=>b.onclick=()=>{shut();const [old]=chats.splice(n,1);newChat();history_=old.history;$('hello').hidden=true;$('log').append(...old.els);});};
+$('hist').onclick=chatHistory;
 /* ---------- batch 4: solve a problem, the library and past papers ---------- */
 /* a library pack or past paper with no file of its own: the study tools work on it, there is no page to read */
 function openVirtual(key,name,screen){
@@ -2537,30 +2604,43 @@ async function lbOpen(x){
   toast('Opening…');
   try{
     if(x.quiz){const j=await api(`/api/solve/packs/${x.id}`);return quizFrom('solve:'+x.id,x.t,j.pack.questions||[]);}
-    const up=await api(`/library/pack/${x.id}/uploads`),f=up.uploads[0];
+    const up=await api(`/library/pack/${x.id}/uploads`);
+    const files=up.uploads.filter(f=>f.url).map(f=>({url:f.url,name:f.original_name||''}));
+    packFiles[x.id]={t:x.t,files};save_('mt-files',packFiles);
     let opened=false;
-    if(f?.url){
-      /* through the app's own server, which keeps a copy on this computer */
-      const res=await fetch(location.hostname==='127.0.0.1'?f.url.replace(/^https:\/\/res\.cloudinary\.com\//,'/__ext/res.cloudinary.com/'):f.url).catch(()=>null);
-      if(res?.ok){
-        const blob=await res.blob(),kind=(f.url.split('?')[0].match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||(f.original_name||'').match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||[])[1];
-        if(kind){const name=(f.original_name||x.t).replace(/\.[^.]+$/,'')+'.'+kind.toLowerCase(),file=new File([blob],name,{type:blob.type});
-          packs[name+':'+file.size]=x.id;save_('mt-packs',packs);await load(file);opened=S.doc?.key===name+':'+file.size;}
-      }
-    }
+    for(const f of files)if(opened=await openUpload(x.id,x.t,f))break;
     if(!opened){packs['pack:'+x.id]=x.id;save_('mt-packs',packs);openVirtual('pack:'+x.id,x.t,'cards');}
     await pullPack(x.id);
   }catch(e){problem(e);}
 }
+const packFiles=load_('mt-files',{});
+const fileType=f=>(f.url.split('?')[0].match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||f.name.match(/\.(pdf|png|jpe?g|webp|txt|md)$/i)||[])[1];
+async function openUpload(id,title,f){
+  const kind=fileType(f);if(!kind)return false;
+  /* through the app's own server, which keeps a copy on this computer */
+  const res=await fetch(location.hostname==='127.0.0.1'?f.url.replace(/^https:\/\/res\.cloudinary\.com\//,'/__ext/res.cloudinary.com/'):f.url).catch(()=>null);
+  if(!res?.ok)return false;
+  const blob=await res.blob(),name=(f.name||title).replace(/\.[^.]+$/,'')+'.'+kind.toLowerCase(),file=new File([blob],name,{type:blob.type});
+  packs[name+':'+file.size]=id;save_('mt-packs',packs);await load(file);
+  return S.doc?.key===name+':'+file.size;
+}
+function packFilesButton(){$('packFiles').hidden=!(packFiles[packs[fileKey()]]?.files.length>1);}
+$('packFiles').onclick=()=>{
+  const id=packs[fileKey()],p=packFiles[id];
+  dialog('Files in this pack',picks(p.files.map(f=>[esc(f.name||p.t),fileType(f)?'':'Can’t be opened here yet','file-text'])));
+  $('dlg').querySelectorAll('.pickRow').forEach((b,n)=>{b.disabled=!fileType(p.files[n]);b.onclick=async()=>{shut();toast('Opening…');
+    try{if(!await openUpload(id,p.t,p.files[n]))return toast('That file could not be opened');await pullPack(id);}catch(e){problem(e);}};});
+};
 /* what the pack already has, so nothing is generated twice */
 async function pullPack(id){
   const key=fileKey(),mine=data();
-  for(const tool of Object.keys(KINDS)){const list=(await content(id,tool)).content?.[KINDS[tool].key];if(list?.length)mine[tool]=list;}
+  const st=await packStatus(id);
+  for(const tool of Object.keys(KINDS)){const list=(await sets(id,tool,st)).flatMap(p=>p.list);if(list.length)mine[tool]=list;}
   save_('mt-study',study);
   const j=await api(`/library/api/pack/${id}/sections`).catch(()=>null);
-  if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited});}
+  if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count});}
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();}
-  if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;if(S.screen!=='doc'||S.panel==='notes')render();}
+  if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;render();}
 }
 /* ---------- batch 5: live quiz. motownai.com runs the game; these are the design's screens over its answers ---------- */
 const LV_TIMES=[20,30,45,60,90,120,180],LV_TINTS=['#8a6d5b','#4f7a6b','#5b6f8f','#8a5b74','#7a7a4a','#6d5b8a'];
@@ -2820,7 +2900,7 @@ function signOut(){
       const res=await fetch('/auth/logout',{method:'POST',body:new URLSearchParams({csrf_token:token})});
       if(res.headers.get('x-motown-offline')&&!res.ok)throw new Stop('You’re offline. This needs the internet.');
     }catch(e){return problem(e);}
-    for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened'])localStorage.removeItem(k);
+    for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened','mt-files'])localStorage.removeItem(k);
     localStorage.removeItem('mt-who');localStorage.setItem('mt-welcomed','1');location.href='/__desktop/reader';
   });
 }
@@ -2847,7 +2927,7 @@ function vCaption(who,text){
 function startVoice(){
   if(V.on)return;
   if(!S.doc)return toast('Open a file first');
-  if(S.screen!=='doc')go('doc');S.chat=prefs.chat=true;S.panel='chat';render();
+  if(S.screen!=='doc'&&S.screen!=='guide')go('doc');S.chat=prefs.chat=true;render();
   Object.assign(V,{on:true,mode:'chat',muted:false,amp:0,kick:0,t:0,noMic:!Recog,history:[],queue:[],audio:null,stop:null,page:-1});
   $('chat').classList.add('voice');$('voice').hidden=false;$('vCaps').replaceChildren();$('vType').hidden=!V.noMic;
   vMode('chat');vMuteButton();vCaptions();vListen();if(!V.noMic)vMicLevel();V.raf=requestAnimationFrame(vDraw);$('orb').focus({preventScroll:true});
@@ -2960,7 +3040,7 @@ $('vEnd').onclick=()=>{endVoice();$('q').focus({preventScroll:true});};
 $('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t.enabled=!V.muted);vMuteButton();if(V.muted){if(V.phase==='listening'){vDeaf();vPhase('muted');}}else if(V.phase==='muted')vListen();};
 $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.dataset.say));
 $('vType').onsubmit=e=>{e.preventDefault();const t=$('vText').value.trim();if(t){$('vText').value='';vAsk(t);}};
-$('tabNotes').addEventListener('click',endVoice);$('chatX').addEventListener('click',endVoice);
+$('chatX').addEventListener('click',endVoice);
 
 /* ---------- settings: as designed, filled from the signed-in account ---------- */
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
@@ -3152,7 +3232,7 @@ function pane(key){
     delete:deleteAccount
   })[b.dataset.st]());
 }
-const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened'])localStorage.removeItem(k);};
+const forget=()=>{for(const k of ['mt-packs','mt-study','mt-guide','mt-solved','mt-lib','mt-opened','mt-files'])localStorage.removeItem(k);};
 const csrf=async()=>(await api('/api/csrf-token')).csrf_token;
 async function saveProfile(changed,picture){
   const bar=$('dlg').querySelector('.stSave');if(bar)bar.disabled=true;
