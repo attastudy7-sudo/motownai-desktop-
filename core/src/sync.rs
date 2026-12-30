@@ -338,7 +338,7 @@ fn extra_sets(body: &[u8]) -> Vec<(String, u32)> {
         .filter_map(|(key, _)| {
             let (kind, group) = key.split_once(":group:")?;
             let group: u32 = group.parse().ok()?;
-            (group > 0 && ["flashcards", "quiz", "fill_in"].contains(&kind)).then(|| (kind.to_string(), group))
+            (kind == "micro_quiz" || group > 0 && ["flashcards", "quiz", "fill_in"].contains(&kind)).then(|| (kind.to_string(), group))
         })
         .collect()
 }
@@ -394,7 +394,7 @@ mod tests {
         assert_eq!(section_ids(br#"{"ok":true,"sections":[{"id":5},{"id":9}]}"#), vec![5, 9]);
         assert_eq!(resource_id(br#"{"ok":true,"resource_id":77}"#), Some(77));
         assert_eq!(upload_urls(br#"{"uploads":[{"url":"https://res.cloudinary.com/a.pdf"},{"url":"b"}]}"#), vec!["https://res.cloudinary.com/a.pdf", "b"]);
-        assert_eq!(extra_sets(br#"{"statuses":{"quiz:group:0":"done","quiz:group:2":"done","fill_in:group:1":"failed","notes:group:1":"done"}}"#), vec![("quiz".to_string(), 2)]);
+        assert_eq!(extra_sets(br#"{"statuses":{"quiz:group:0":"done","quiz:group:2":"done","fill_in:group:1":"failed","notes:group:1":"done","micro_quiz:group:0":"done"}}"#), vec![("micro_quiz".to_string(), 0), ("quiz".to_string(), 2)]);
         assert_eq!(quiz_ids(br#"{"ok":true,"packs":[{"id":3},{"id":4}]}"#), vec![3, 4]);
     }
 }

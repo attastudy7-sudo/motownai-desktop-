@@ -469,7 +469,12 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .gs header{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .gs header button{display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--text-secondary)}.gs header button[hidden]{display:none}
 .gs .body{outline:0;border-radius:8px;min-height:1.6em}
-#pad table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}#pad th,#pad td{border:1px solid var(--border);padding:5px 7px;text-align:left}
+#pad table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}#pad th,#pad td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+/* reading view: a book-like column, larger type and room between ideas */
+#notes{width:min(700px,100%)}#pad{font-size:16px;line-height:1.75}
+.gs header{margin:0 0 14px;padding:0;background:none;border:0}#pad .gs header h2{font-size:24px;line-height:1.3;letter-spacing:-.01em}
+#pad p{margin:12px 0}#pad h3{font-size:19px;line-height:1.4;margin:28px 0 8px}#pad h4{font-size:16px;margin:20px 0 6px}#pad .body>:first-child{margin-top:0}
+#pad ul,#pad ol{padding-left:24px;margin:12px 0}#pad li{margin:6px 0}#pad blockquote{margin:16px 0;padding:12px 16px}
 .nfoot #words{flex:1}
 #chat>#readbar{top:auto;bottom:66px;right:12px}
 #fmt .gap{flex:1}#mic[aria-pressed=true]{background:color-mix(in srgb,var(--text-primary) 16%,transparent)}
@@ -874,7 +879,8 @@ body.calm *,body.calm *::before,body.calm *::after{transition:none!important;ani
 .hRail{width:72px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:12px 6px;border-right:1px solid var(--border)}
 .hRail button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:10px;background:none;font-size:11px;line-height:14px;color:var(--text-secondary)}
 .hRail button:hover{background:var(--bg-card);color:var(--text-primary)}.hRail button[aria-current]{background:var(--bg-secondary);color:var(--text-primary);font-weight:600}.hRail .end{margin-top:auto}
-#tabs{order:-2;background:var(--bg-card);overflow-y:auto}#tabs[hidden]{display:none}#tabs .ic{width:20px;height:20px}
+#tabs{order:-2;background:var(--bg-card);overflow-y:auto;gap:2px}#tabs button{flex-shrink:0;padding:7px 0 5px}#tabs .ic{width:20px;height:20px}
+#tabs hr{flex-shrink:0;width:36px;margin:4px auto;border:0;border-top:1px solid var(--border)}#tabs button[aria-disabled=true]{opacity:.38}#tabs button[aria-disabled=true]:hover{background:none;color:var(--text-secondary)}
 .hPane{flex:1;min-width:0;overflow:auto;scrollbar-width:none}
 .hWrap{box-sizing:border-box;max-width:1096px;margin:0 auto;padding:32px 32px 64px}
 .hBack{display:flex;align-items:center;gap:6px;max-width:100%;margin:-8px 0 16px -6px;padding:4px 10px 4px 6px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--text-secondary)}.hBack:hover{background:var(--bg-card);color:var(--text-primary)}
@@ -975,7 +981,7 @@ body.mac header#bar{min-height:40px;padding-left:80px;user-select:none}
 <div id="menu" role="menu"></div>
 <div id="gate" role="main" hidden></div>
 <div id="work">
-  <nav id="tabs" class="hRail" hidden aria-label="Study tools"></nav>
+  <nav id="tabs" class="hRail" aria-label="Main"></nav>
   <nav id="toc" aria-label="Contents" hidden></nav>
   <main>
     <div id="docbar" role="toolbar" aria-label="Document"><button id="tocBtn" aria-label="Contents" title="Contents" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0" /><path d="M9 12l11 0" /><path d="M9 18l11 0" /><path d="M5 6l0 .01" /><path d="M5 12l0 .01" /><path d="M5 18l0 .01" /></svg></button><i></i><button id="hlBtn" aria-label="Highlight" title="Highlight" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M12.5 5.5l4 4" /><path d="M4.5 13.5l4 4" /><path d="M21 15v4h-8l4 -4z" /></svg></button><button id="hlMore" aria-label="Highlight colour" title="Highlight colour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6" /></svg></button><i></i><button id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6" /></svg></button><input id="pageIn" aria-label="Page number" inputmode="numeric"><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></button><i></i><button id="zout" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg></button><span id="zoomNo">100%</span><button id="zin" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg></button><button id="fit" aria-label="Fit to page" title="Fit to page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6" /><path d="M18 14v7" /><path d="M18 3v7" /><path d="M15 18l3 3l3 -3" /><path d="M15 6l3 -3l3 3" /></svg></button><button id="rotate" aria-label="Rotate" title="Rotate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></svg></button><i></i><button id="packFiles" aria-label="Files in this pack" title="Files in this pack" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></svg></button><button id="find" aria-label="Find in file" title="Find"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg></button></div>
@@ -1099,10 +1105,14 @@ const keepPrefs=()=>{try{localStorage.setItem('mt-prefs',JSON.stringify(prefs));
 function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();applyTheme();}
 
 const RAIL={doc:'File',guide:'Guide',cards:'Cards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'};
-const railHtml=d=>{
-  const item=(k,label,i,c='')=>`<button type="button" data-tool="${k}" class="${c}" title="${TOOLS[k]||label}"${k===S.screen?' aria-current="page"':''}>${icon(i)}${label}</button>`;
-  return item('home','Home','home')+Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>item(k,RAIL[k],TOOLICON[k])).join('')+item('settings','Settings','settings','end');
-};
+/* one rail on every screen: places in the app, then the views of the open file */
+function drawRail(){
+  const d=S.doc,home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
+  const item=(k,label,i,{on,off,c=''}={})=>`<button type="button" data-tool="${k}" class="${c}" title="${off||TOOLS[k]||label}"${on?' aria-current="page"':''}${off?' aria-disabled="true"':''}>${icon(i)}${label}</button>`;
+  const why=k=>!d?'Open a file first':k==='doc'&&d.virtual?'This pack has no file':k==='video'&&!packs[fileKey()]?'Videos come with a study pack':'';
+  $('tabs').innerHTML=item('home','Home','home',{on:home&&H.at!=='lib'})+item('lib','Library','books',{on:home&&H.at==='lib'})+item('open','Open','folder-open')+'<hr>'
+    +Object.keys(TOOLS).map(k=>item(k,RAIL[k],TOOLICON[k],{on:!home&&!!d&&k===S.screen,off:why(k)})).join('')+item('settings','Settings','settings',{c:'end'});
+}
 function render(){
   applyTheme();
   const d=S.doc,v=$('view');
@@ -1110,14 +1120,13 @@ function render(){
   $('hCtx').hidden=true;
   const home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
   v.classList.toggle('home',home);
-  if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;$('tabs').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
+  drawRail();
+  if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
   const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
-  if(d?.virtual&&S.screen==='doc')S.screen='cards';
-  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();$('tabs').hidden=true;v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
+  if(d?.virtual&&S.screen==='doc'){S.screen='cards';drawRail();}
+  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
-  const tabbed=!solving&&!!d;
   $('guideView').hidden=true;$('row').hidden=false;
-  $('tabs').hidden=!tabbed;$('tabs').innerHTML=tabbed?railHtml(d):'';
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
   if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
@@ -1777,10 +1786,18 @@ const content=(id,tool,g=0)=>api(`/library/pack/${id}/resource-content?type=${KI
 const packStatus=id=>api(`/library/pack/${id}/resource-status`).then(j=>j.statuses||{}).catch(()=>({}));
 async function sets(id,tool,st){
   st||=await packStatus(id);
-  const pre=KINDS[tool].type+':group:',more=Object.keys(st).filter(k=>k.startsWith(pre)&&st[k]==='done').map(k=>+k.slice(pre.length)).filter(g=>g>0).sort((a,b)=>a-b),out=[];
-  for(const g of [0,...more]){const c=await content(id,tool,g),list=c.content?.[KINDS[tool].key]||[];if(list.length)out.push({g,resource_id:c.resource_id,list});}
+  const groups=type=>Object.keys(st).filter(k=>k.startsWith(type+':group:')&&st[k]==='done').map(k=>+k.slice(type.length+7)).sort((a,b)=>a-b),out=[];
+  for(const g of [0,...groups(KINDS[tool].type).filter(g=>g>0)]){const c=await content(id,tool,g),list=listOf(c,tool);if(list.length)out.push({g,resource_id:c.resource_id,list});}
+  if(tool==='quiz'){
+    /* older packs keep questions in two more places: chat quizzes, and each study guide section (g -1: read only) */
+    for(const g of groups('micro_quiz')){const c=await api(`/library/pack/${id}/resource-content?type=micro_quiz&group=${g}`).catch(()=>null),list=listOf(c,tool);if(list.length)out.push({g:-1,list});}
+    const all=await api(`/library/api/pack/${id}/questions`).catch(()=>null),list=(all?.questions||[]).filter(q=>q.resource_type==='section_quiz').map(({topic_slug,...q})=>q);
+    if(list.length)out.push({g:-1,list});
+  }
   return out;
 }
+/* older sets name their list differently */
+const listOf=(c,tool)=>c?.content?.[KINDS[tool].key]||c?.content?.[({quiz:'questions',cards:'cards'})[tool]]||[];
 async function generate(tool,n,topics=[]){
   const k=KINDS[tool],key=fileKey(),jk=tool+key;
   if(jobs[jk])return;
@@ -1791,14 +1808,14 @@ async function generate(tool,n,topics=[]){
   const shown=()=>{delete jobs[jk];if(fileKey()===key){fillSets();if(S.screen===tool){S.deck=null;S.qzKeep=null;render();}else toast(k.tab+' ready');}};
   try{
     const id=await ensurePack(say);
-    const extra=(await sets(id,tool)).filter(p=>p.g>0).flatMap(p=>p.list);
+    const extra=(await sets(id,tool)).filter(p=>p.g!==0).flatMap(p=>p.list);
     for(const [b,[topic,count]] of batches.entries()){
       const before=Math.max(0,mine[tool].length-extra.length);
       say((({quiz:'Writing questions…',fill:'Writing sentences…'})[tool]||'Writing flashcards…')+(batches.length>1?` (topic ${b+1} of ${batches.length})`:''));
       const r=await api(`/library/pack/${id}/${k.make}${before?'/more':''}`,{method:'POST',json:{num_items:count,...(topic?{topic}:{})}});
       let got=null;
       for(let i=0;i<90&&!got;i++){
-        const c=await content(id,tool),list=c.content?.[k.key]||[];
+        const c=await content(id,tool),list=listOf(c,tool);
         if(c.status==='failed')throw new Stop('Motown AI could not write these. Try again.');
         if(list.length&&(list.length>before||r.status!=='generating'))got=list;else if(r.status!=='generating'&&i>2)break;else await wait(2500);
       }
@@ -1814,9 +1831,19 @@ function go(screen){
   if(S.screen==='quiz'&&S.deck)S.qzKeep={key:fileKey(),deck:S.deck,i:S.i,picks:S.picks,end:S.end,timeUp:S.timeUp,tier:S.tier};
   S.screen=screen;S.i=0;S.back=false;S.deck=null;S.tfOpen=false;S.qzW=undefined;
   if(screen==='quiz'&&S.qzKeep?.key===fileKey())Object.assign(S,S.qzKeep);
+  const key=fileKey(),old=screen==='guide'&&packs[key]&&!pulled[key]&&!getGuide().some(x=>x.id);
+  if(old)pullPack(packs[key]).catch(()=>{});
   render();
 }
-function startTool(tool){if(!S.doc)return toast('Open a file first');if(allItems(tool).length||jobs[tool+fileKey()])return go(tool);makeCard(tool,10);}
+async function startTool(tool){
+  if(!S.doc)return toast('Open a file first');
+  const key=fileKey();if(allItems(tool).length||jobs[tool+key])return go(tool);
+  if(packs[key]&&!pulled[key]){
+    const load=pullPack(packs[key]);go(tool);await load.catch(()=>{});
+    if(fileKey()!==key||S.screen!==tool||allItems(tool).length)return;
+  }
+  makeCard(tool,10);
+}
 async function listTopics(pick){
   const box=()=>$('dlg').querySelector('.mkTopics'),mine=box;
   let el;
@@ -1958,9 +1985,10 @@ async function redoItem(button){
   try{
     const all_=await sets(id,tool);let part,index=-1;
     for(const p of all_){index=p.list.findIndex(r=>JSON.stringify(as(r))===JSON.stringify(x));if(index>=0){part=p;break;}}
+    if(part&&part.g<0)throw new Stop('This question belongs to a study guide section and can’t be rewritten here.');
     if(!part?.resource_id)throw new Stop('This item is no longer in your library.');
     await api(`/library/pack/${id}/assessment-item/regenerate`,{method:'POST',json:{resource_type:KINDS[tool].type,resource_id:part.resource_id,item_index:index,fingerprint:'',topic:part.list[index].topic||null}});
-    part.list=(await content(id,tool,part.g)).content?.[KINDS[tool].key]||[];
+    part.list=listOf(await content(id,tool,part.g),tool);
     const now=all_.flatMap(p=>p.list),raw=part.list[index],fresh=raw&&as(raw);
     if(!fresh)throw new Stop('Nothing new came back. Try again.');
     study[key][tool]=now;save_('mt-study',study);
@@ -2101,7 +2129,7 @@ function renderStudy(v){
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
   const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
-  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
+  if(b.dataset.tool){const t=b.dataset.tool;if(b.getAttribute('aria-disabled'))return toast(b.title);if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
@@ -2489,10 +2517,8 @@ async function drawHome(){
   H.files=await recent();if(S.screen!=='home'&&S.doc)return;
   const v=$('view');if(!v.classList.contains('home'))return;
   libraryFromDisk();
-  if(!v.querySelector('.hRail'))buildHome(v);
+  if(!v.querySelector('.hPane'))buildHome(v);
   const lib=H.at==='lib',out=signedOut(),off=offLine(),q=H.q.toLowerCase(),pinned=pins(),who=whoKept();
-  v.querySelectorAll('.hRail [data-at]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.at===H.at));
-  const back=v.querySelector('.hBack');back.hidden=!S.doc;if(S.doc)back.querySelector('span').textContent='Back to '+S.name;
   const h=new Date().getHours();
   v.querySelector('.hTitle h1').innerHTML=lib?(H.folder!==''?`<button class="hCrumb">Library</button>${icon('chevron-right')}<span>${H.folder?esc2(folderName(H.folder)):'Unsorted'}</span>`:'Library')
     :`Good ${h<12?'morning':h<18?'afternoon':'evening'}${who?`<em>, ${esc2(who.name.split(' ')[0])}</em>`:''}`;
@@ -2534,10 +2560,7 @@ function hCard(x,pinned,off){
     <div class="hActs"><button data-pin aria-pressed="${isPin}" aria-label="${isPin?'Unpin':'Pin'} ${esc2(x.name)}" title="${isPin?'Unpin':'Pin on this computer'}">${icon('pin')}</button><button data-more aria-label="More for ${esc2(x.name)}">${icon('dots')}</button></div></article>`;
 }
 function buildHome(v){
-  const rail=(at,t,i,c='')=>`<button ${at?`data-at="${at}"`:`data-go="${i==='settings'?'settings':'open'}"`} class="${c}">${icon(i)}${t}</button>`;
-  v.innerHTML=`<nav class="hRail" aria-label="Home">${rail('home','Home','home')}${rail('lib','Library','books')}${rail('','Open','folder-open')}${rail('','Settings','settings','end')}</nav>
-    <div class="hPane"><div class="hWrap"><button class="hBack" data-go="back">${icon('chevron-left')}<span></span></button>
-    <div class="hTitle"><h1></h1><button class="hNew" data-go="folder">${icon('plus')}New folder</button></div>
+  v.innerHTML=`<div class="hPane"><div class="hWrap"><div class="hTitle"><h1></h1><button class="hNew" data-go="folder">${icon('plus')}New folder</button></div>
     <section class="hStart"><h2>Start something</h2><div class="hTiles">${[['open','folder-open','Open a file','PDF, image, text'],['solve','help','Solve a problem','Step by step'],['live','broadcast','Live quiz','Host or join']].map(([g,i,t,d])=>`<button data-go="${g}">${icon(i)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></section>
     <div class="hTabs" role="tablist">${[['recent','Recent'],['pin','Pinned'],['study','Study packs'],['quiz','Quiz packs']].map(([k,t])=>`<button role="tab" data-tab="${k}">${t}</button>`).join('')}<label class="hSearch">${icon('search')}<input placeholder="Search" aria-label="Search" autocomplete="off"></label></div>
     <div class="hList"></div></div></div>`;
@@ -2558,7 +2581,6 @@ function go_(what){
   if(what==='settings')return settings();
   if(what==='signin')return gate('signin');
   if(what==='retry')return refreshLibrary();
-  if(what==='back'){S.screen='doc';return render();}
   if(what==='folder'){H.naming={dir:null};return drawHome();}
 }
 function named(v){
@@ -2602,8 +2624,7 @@ $('view').addEventListener('contextmenu',e=>{
 });
 $('view').addEventListener('click',e=>{
   if(!$('view').classList.contains('home'))return;
-  const t=e.target,at=t.closest('[data-at]'),go=t.closest('[data-go]'),tab=t.closest('[data-tab]'),more=t.closest('[data-more]'),pin=t.closest('[data-pin]'),dir=t.closest('[data-dir]'),card=t.closest('[data-k]');
-  if(at)return goHome(at.dataset.at);
+  const t=e.target,go=t.closest('[data-go]'),tab=t.closest('[data-tab]'),more=t.closest('[data-more]'),pin=t.closest('[data-pin]'),dir=t.closest('[data-dir]'),card=t.closest('[data-k]');
   if(go)return go_(go.dataset.go);
   if(tab){H.tab=tab.dataset.tab;H.folder='';H.naming=null;return drawHome();}
   if(t.closest('.hCrumb')){H.folder='';return drawHome();}
@@ -2682,15 +2703,21 @@ $('packFiles').onclick=()=>{
     try{if(!await openUpload(id,p.t,p.files[n]))return toast('That file could not be opened');await pullPack(id);}catch(e){problem(e);}};});
 };
 /* what the pack already has, so nothing is generated twice */
-async function pullPack(id){
-  const key=fileKey(),mine=data();
+const pulled={},pulling={};
+const pullPack=id=>{const key=fileKey();return pulling[key]||(pulling[key]=loadPack(id,key).finally(()=>delete pulling[key]));};
+async function loadPack(id,key){
+  const mine=data(),busy=[];
+  for(const tool of [...Object.keys(KINDS),'guide']){const jk=tool+key;if(!jobs[jk]){jobs[jk]=tool==='guide'?'Loading your study guide…':'Loading from your pack…';busy.push(jk);}}
+  const redraw=()=>{if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;render();}};
+  try{
   const st=await packStatus(id);
   for(const tool of Object.keys(KINDS)){const list=(await sets(id,tool,st)).flatMap(p=>p.list);if(list.length)mine[tool]=list;}
   save_('mt-study',study);
   const j=await api(`/library/api/pack/${id}/sections`).catch(()=>null);
   if(j?.sections?.length){const out=[];for(const s of j.sections){const c=await sectionHtml(id,s.id).catch(()=>null);if(c?.ok)out.push({id:s.id,t:s.title,html:clean(c.html),edited:c.is_edited,n:s.checkpoint_count});}
     guides[key]=[...out,...(guides[key]||[]).filter(x=>!x.id)];persist();}
-  if(fileKey()===key){fillSets();shownGuide=null;S.deck=null;render();}
+    if(navigator.onLine)pulled[key]=true;
+  }finally{busy.forEach(jk=>delete jobs[jk]);redraw();}
 }
 /* ---------- batch 5: live quiz. motownai.com runs the game; these are the design's screens over its answers ---------- */
 const LV_TIMES=[20,30,45,60,90,120,180],LV_TINTS=['#8a6d5b','#4f7a6b','#5b6f8f','#8a5b74','#7a7a4a','#6d5b8a'];
