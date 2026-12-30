@@ -888,7 +888,12 @@ body:has(#player:not([hidden])) .filters{bottom:84px}
 #chat,#chat *{scrollbar-width:none}#chat ::-webkit-scrollbar{display:none}
 #chat,#log,#pad{overflow-x:hidden}#log,#pad{min-width:0;overflow-wrap:anywhere}
 #chat pre{white-space:pre-wrap;overflow-wrap:anywhere}#chat img{max-width:100%;height:auto}
-.tex mjx-container{margin:0!important}.tex.block{display:block;margin:8px 0;text-align:center}
+.tex mjx-container{margin:0!important}
+#notes.editing .body .tex{cursor:pointer;border-radius:6px;box-shadow:0 0 0 1px var(--border);padding:0 3px}#notes.editing .body .tex:hover{background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
+#dlg.math{width:min(560px,100%)}.mfWrap math-field{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-input);color:var(--text-primary);font-size:22px;--caret-color:var(--text-primary);--selection-background-color:color-mix(in srgb,var(--text-primary) 18%,transparent);--contains-highlight-background-color:transparent}
+.mfWrap math-field::part(virtual-keyboard-toggle),.mfWrap math-field::part(menu-toggle){display:none}
+.mfKeys{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}#dlg .mfKeys button{padding:0;height:34px;border-radius:8px;font-size:14px}
+.mfTex summary{cursor:pointer;font-size:13px;color:var(--text-secondary)}.mfTex textarea{width:100%;box-sizing:border-box;margin-top:8px;font:13px ui-monospace,monospace;resize:vertical}.tex.block{display:block;margin:8px 0;text-align:center}
 .tex svg{max-width:100%;overflow:visible}.tex.block svg{height:auto}
 #log::after{content:'';flex:0 0 var(--room,0px)}
 @media(min-width:721px){#chat{position:relative}}
@@ -1115,6 +1120,7 @@ function typeset(root){
   }
 }
 window.typesetMath=typeset;
+window.drawTex=draw;
 /* the same markup with the formulas back as they were written, for saving */
 window.untexHtml=el=>{const c=el.cloneNode(true);c.querySelectorAll('.tex').forEach(x=>x.replaceWith(x.dataset.tex));return c.innerHTML;};
 MathJax.startup.promise.then(()=>{
@@ -2266,6 +2272,8 @@ function setEditing(on){
   editing=on;$('notes').classList.toggle('editing',on);$('fmt').hidden=!on;$('swatches').hidden=true;
   $('editBtn').setAttribute('aria-pressed',on);$('editBtn').querySelector('span').textContent=on?'Done':'Edit';
   secEls().forEach(el=>el.querySelector('.body').contentEditable=on);
+  /* formulas typed while editing are drawn once editing ends */
+  if(!on){if($('pad').contains(document.activeElement))document.activeElement.blur();secEls().forEach(el=>{const b=el.querySelector('.body');b.normalize();window.typesetMath?.(b);});}
 }
 const secEls=()=>[...$('pad').querySelectorAll('.gs')];
 const getGuide=()=>guides[fileKey()]||[];
@@ -2434,6 +2442,49 @@ $('pad').onclick=e=>{
   if(b.dataset.sec==='reset')dialog('Reset this section?',`<p>Your edits to “${esc2(x.t)}” will be replaced with the original.</p>`,'Reset',()=>redo('reset','Section reset'));
   else dialog('Write this section again?',`<p>This replaces “${esc2(x.t)}”, including your edits. It uses 1 credit.</p>`,'Regenerate',()=>redo('regenerate','Section rewritten'));
 };
+/* formulas in the guide: click one while editing to change it as it looks, with symbol buttons */
+const MATH_KEYS=[['x/y','Fraction','\\frac{#@}{#?}'],['√','Square root','\\sqrt{#0}'],['xⁿ','Power','#@^{#?}'],['xₙ','Subscript','#@_{#?}'],['( )','Brackets','\\left(#0\\right)'],['∑','Sum','\\sum_{#?}^{#?}'],['∫','Integral','\\int_{#?}^{#?}'],['lim','Limit','\\lim_{#?\\to #?}'],['[ ]','Matrix','\\begin{pmatrix}#?&#?\\\\#?&#?\\end{pmatrix}'],
+  ['π','Pi','\\pi'],['θ','Theta','\\theta'],['α','Alpha','\\alpha'],['β','Beta','\\beta'],['Δ','Delta','\\Delta'],['λ','Lambda','\\lambda'],['μ','Mu','\\mu'],['σ','Sigma','\\sigma'],['∞','Infinity','\\infty'],
+  ['±','Plus or minus','\\pm'],['×','Times','\\times'],['≤','At most','\\le'],['≥','At least','\\ge'],['≠','Not equal','\\ne'],['≈','About equal','\\approx'],['→','Arrow','\\to'],['∂','Partial','\\partial'],['→v','Vector','\\vec{#0}']];
+let mathLoad=null;
+function loadMathEditor(){
+  return mathLoad||=new Promise((ok,no)=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href='/__desktop/mathlive.css';
+    const js=document.createElement('script');js.src='/__desktop/mathlive.js';
+    js.onload=()=>{MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;ok();};
+    js.onerror=()=>{mathLoad=null;js.remove();no();};
+    document.head.append(css,js);
+  });
+}
+async function mathDialog(box){
+  const at=edRange,src=box?.dataset.tex||'',open_=src.startsWith('$$')?'$$':src.startsWith('\\[')?'\\[':src.startsWith('\\(')?'\\(':'$';
+  const tex=src?src.slice(open_.length,-open_.length).trim():'';
+  try{await loadMathEditor();}catch(_){return toast('The formula editor could not load');}
+  if(!editing)return;
+  dialog(box?'Edit formula':'Insert formula',`<div class="mfWrap"></div><div class="mfKeys" role="group" aria-label="Symbols">${MATH_KEYS.map(([face,name],i)=>`<button type="button" data-k="${i}" title="${name}" aria-label="${name}">${face}</button>`).join('')}</div><details class="mfTex"><summary>LaTeX</summary><textarea id="mfTex" rows="2" spellcheck="false" aria-label="LaTeX"></textarea></details>`,
+    box?'Update':'Insert',()=>setTimeout(()=>putMath(box,at,$('mfTex').value.trim(),open_),0),'math');
+  const mf=new MathfieldElement(),raw=$('mfTex');
+  mf.mathVirtualKeyboardPolicy='manual';mf.setAttribute('aria-label','Formula');$('dlg').querySelector('.mfWrap').append(mf);
+  mf.value=tex;raw.value=tex;mf.menuItems=[];
+  mf.addEventListener('input',()=>raw.value=mf.getValue('latex-expanded'));
+  raw.oninput=()=>mf.value=raw.value;
+  $('dlg').querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{mf.insert(MATH_KEYS[b.dataset.k][2],{selectionMode:'placeholder'});raw.value=mf.getValue('latex-expanded');mf.focus();};});
+  setTimeout(()=>mf.focus(),50);
+}
+/* the formula goes back where it was, or in at the cursor */
+function putMath(box,at,tex,open_){
+  tex=tex.replace(/\\placeholder(\{\})?/g,'').trim();
+  if(!tex){if(box?.isConnected){box.remove();saveGuide();}return;}
+  const next=drawTex(open_+tex+(open_==='\\['?'\\]':open_==='\\('?'\\)':open_));
+  if(!next)return toast('That formula has a mistake in it, so it was not saved');
+  if(box){if(!box.isConnected)return;box.replaceWith(next);}
+  else{
+    if(!at?.startContainer.isConnected)return toast('Click into the text first');
+    at.collapse(false);at.insertNode(next);next.after(' ');
+  }
+  saveGuide();
+}
+$('pad').addEventListener('click',e=>{const box=editing&&e.target.closest('.body .tex');if(box){e.preventDefault();mathDialog(box);}});
 /* the website's editing toolbar: hidden until Edit is pressed */
 const INK={color:['#f87171','#fbbf24','#34d399','#60a5fa','inherit'],highlight:['#fde04766','#86efac66','#93c5fd66','#f9a8d466','transparent']};
 $('editBtn').onclick=()=>{setEditing(!editing);if(editing)secEls()[secAt]?.querySelector('.body').focus({preventScroll:true});};
@@ -2458,7 +2509,7 @@ $('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;c
   if(c==='quote')return edit('formatBlock','blockquote');
   if(c==='code')return edit('formatBlock','pre');
   if(c==='align')return edit(document.queryCommandState('justifyCenter')?'justifyRight':document.queryCommandState('justifyRight')?'justifyLeft':'justifyCenter');
-  if(c==='math')return ask('Insert math','LaTeX, for example x^2',v=>edit('insertText','$'+v+'$'));
+  if(c==='math')return mathDialog(null);
   if(c==='link')return ask('Add link','Web address',v=>/^https?:\/\//i.test(v)?edit('createLink',v):toast('Use an address that starts with https://'));
   if(c==='table')return edit('insertHTML','<table><tbody><tr><th>Heading</th><th>Heading</th></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>');
   if(c==='cards'){const t=String(getSelection()).trim();return t.length<20?toast('Select a few sentences first'):cardFrom(t);}

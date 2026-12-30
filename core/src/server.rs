@@ -29,6 +29,9 @@ const WELCOME_HTML: &str = include_str!("../assets/welcome.html");
 const READER_HTML: &str = include_str!("../assets/reader/reader.html");
 const PDF_JS: &str = include_str!("../assets/reader/pdf.min.js");
 const MATH_JS: &str = include_str!("../assets/reader/mathjax.js");
+// the formula editor in the study guide, loaded when it is first opened
+const MATHLIVE_JS: &str = include_str!("../assets/reader/mathlive.js");
+const MATHLIVE_CSS: &str = include_str!("../assets/reader/mathlive.css");
 const PDF_WORKER_JS: &str = include_str!("../assets/reader/pdf.worker.min.js");
 const HOME: &str = "/__desktop/reader";
 const GATE_COOKIE: &str = "motown_desktop";
@@ -94,6 +97,8 @@ async fn handle(State(app): State<Arc<App>>, req: Request) -> Response {
         HOME => return asset(READER_HTML, "text/html; charset=utf-8"),
         "/__desktop/pdf.js" => return asset(PDF_JS, "application/javascript; charset=utf-8"),
         "/__desktop/mathjax.js" => return asset(MATH_JS, "application/javascript; charset=utf-8"),
+        "/__desktop/mathlive.js" => return asset(MATHLIVE_JS, "application/javascript; charset=utf-8"),
+        "/__desktop/mathlive.css" => return asset(MATHLIVE_CSS, "text/css; charset=utf-8"),
         "/__desktop/pdf.worker.js" => return asset(PDF_WORKER_JS, "application/javascript; charset=utf-8"),
         "/__desktop/status" => return status(&app),
         "/__desktop/open" => return open_outside(req.uri().query().unwrap_or("")),
