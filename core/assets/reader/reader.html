@@ -2266,6 +2266,8 @@ function setEditing(on){
   editing=on;$('notes').classList.toggle('editing',on);$('fmt').hidden=!on;$('swatches').hidden=true;
   $('editBtn').setAttribute('aria-pressed',on);$('editBtn').querySelector('span').textContent=on?'Done':'Edit';
   secEls().forEach(el=>el.querySelector('.body').contentEditable=on);
+  /* formulas typed while editing are drawn once editing ends */
+  if(!on){if($('pad').contains(document.activeElement))document.activeElement.blur();secEls().forEach(el=>{const b=el.querySelector('.body');b.normalize();window.typesetMath?.(b);});}
 }
 const secEls=()=>[...$('pad').querySelectorAll('.gs')];
 const getGuide=()=>guides[fileKey()]||[];
