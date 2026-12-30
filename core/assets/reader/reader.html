@@ -568,7 +568,7 @@ input,select,textarea{accent-color:var(--text-secondary)}
 .make label:has(>input[type=radio]:checked){background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
 .make label:has(>:focus-visible){outline:2px solid var(--text-primary);outline-offset:-2px}
 #dlg.make .mkTopics>b{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;margin-bottom:6px}.make .mkTopics[hidden]{display:none}
-#dlg.make .mkTopics>div{max-height:min(230px,30vh);overflow:auto;scrollbar-width:none;margin:0 -10px}
+#dlg.make .mkTopics>.mkWait{margin:0}#dlg.make .mkTopics>div:not(.mkWait){max-height:min(230px,30vh);overflow:auto;scrollbar-width:none;margin:0 -10px}
 #dlg.make .mkTopics label{display:flex;flex-direction:row;align-items:center;gap:12px;padding:9px 10px;margin:0;border-radius:8px;cursor:pointer;font-size:14px}
 #dlg.make .mkTopics label:hover{background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
 #dlg.make .mkTopics input{appearance:none;width:18px;height:18px;flex-shrink:0;margin:0;padding:0;border:1.5px solid color-mix(in srgb,var(--text-primary) 35%,transparent);border-radius:50%;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .12s,border-color .12s}
@@ -576,7 +576,11 @@ input,select,textarea{accent-color:var(--text-secondary)}
 #dlg.make .mkTopics input:checked::after{content:'';width:4px;height:8px;margin-top:-2px;border:solid var(--bg-page);border-width:0 2px 2px 0;transform:rotate(45deg)}
 #dlg.make .mkTopics input:disabled{opacity:.35;cursor:default}
 #dlg.make .mkTopics input:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
-.make .mkTopics .muted{display:flex;align-items:center;gap:8px;margin:0}
+.mkWait p{display:flex;align-items:center;gap:12px;margin:0;height:39px}
+.mkWait i{height:10px;border-radius:5px;background:color-mix(in srgb,var(--text-primary) 11%,transparent);animation:mkPulse 1.3s ease-in-out infinite}
+.mkWait i:first-child{flex:none;width:18px;height:18px;border-radius:50%}
+.mkWait p:nth-child(2) i{animation-delay:.12s}.mkWait p:nth-child(3) i{animation-delay:.24s}.mkWait p:nth-child(4) i{animation-delay:.36s}
+@keyframes mkPulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.mkWait i{animation:none}}
 .fcTools .spinning .ic{animation:spinIt 1s linear infinite}@keyframes spinIt{to{transform:rotate(360deg)}}
 .make .mkTopics>b small{font-size:12px;font-weight:400;color:var(--text-secondary)}
 .make .mkLine>span:first-child small{display:block;font-weight:400;color:var(--text-secondary)}
@@ -1885,10 +1889,12 @@ async function listTopics(pick){
   queueMicrotask(()=>el=box());
   await 0;
   const show=html=>{if(el&&el===mine()){el.hidden=!html;el.innerHTML=html;}};
-  const wait_=t=>show(`<p class="muted"><span class="fcSpin" aria-hidden="true"></span>${t}</p>`);
+  /* placeholder rows where the topics will land, so the card stays usable and barely moves */
+  const wait_=t=>show(`<b>Topics<small role="status">${t}</small></b><div class="mkWait" aria-hidden="true">${[62,44,71,53].map(w=>`<p><i></i><i style="width:${w}%"></i></p>`).join('')}</div>`);
   try{
     wait_('Reading topics…');
-    const id=await ensurePack(()=>wait_('Reading topics…'));
+    const id=await ensurePack(wait_);
+    wait_('Finding topics…');
     const list=(await api(`/library/pack/${id}/topics`)).topics||[];
     if(!list.length)return show('');
     const row=(v,label)=>`<label><input type="checkbox" value="${esc2(v)}"><span>${esc2(label)}</span></label>`;
