@@ -98,8 +98,8 @@ main{position:relative}#row{flex:1;display:flex;min-height:0}
 .pickRow>.ic{flex:none;width:16px;height:16px;color:var(--text-secondary);opacity:0}.pickRow:not(:disabled):is(:hover,:focus-visible)>.ic{opacity:1}
 #checkPane .row{display:flex;gap:8px;justify-content:flex-end}
 .gsQuiz{display:block;margin:18px 0 8px;border-radius:999px;padding:8px 16px}
-#gbar{position:relative;display:flex;align-items:flex-start;justify-content:flex-end;gap:8px;min-height:42px}
-#fmt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+#gbar{position:relative;display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-height:42px}
+#fmt{order:2;flex:1 0 100%;box-sizing:border-box;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 6px 18px rgba(0,0,0,.16)}
 #fmt[hidden],#swatches[hidden]{display:none}
 #fmt button{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-secondary)}
 #fmt button:hover{background:var(--bg-secondary);color:var(--text-primary)}
@@ -454,11 +454,11 @@ input,select,textarea{accent-color:var(--text-secondary)}
 /* in Notes the menu button lists the study guide sections */
 #chat{position:relative}
 #guideView{flex:1;min-height:0;display:flex}#guideView[hidden],#row[hidden]{display:none}
-#secList{width:232px;flex:none;overflow:auto;padding:14px 8px;border-right:1px solid var(--border);box-sizing:border-box}
+#secList{width:200px;flex:none;overflow:auto;padding:14px 8px;border-right:1px solid var(--border);box-sizing:border-box}
 #secList p{margin:0;padding:6px 10px;font-size:12px;color:var(--text-secondary)}
 #secList button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px}
 #secList .final{margin-top:14px;background:var(--bg-secondary)}
-.gvMain{flex:1;min-width:0;display:flex;justify-content:center;padding:14px 24px}
+.gvMain{flex:1;min-width:0;display:flex;justify-content:center;padding:14px 20px}
 @media(max-width:900px){#guideView{flex-direction:column}.gvMain{padding:10px 12px;min-height:0}
   #secList{width:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border)}#secList p{display:none}
   #secList button,#secList .final{width:auto;flex:none;margin:0;white-space:nowrap}}
