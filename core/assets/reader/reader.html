@@ -450,7 +450,7 @@ aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--
 #veil.now,#veil.now #dlg{transition:none}
 #player{transition:transform 220ms var(--ease-out),opacity 220ms var(--ease-out)}
 @starting-style{#player{opacity:0;transform:translateY(100%)}}
-.ntWrap{display:grid;grid-template-columns:260px minmax(0,1fr);height:100%}#view.notes{padding:0;overflow:hidden}
+.ntWrap{display:grid;grid-template-columns:220px minmax(0,1fr);height:100%}#view.notes{padding:0;overflow:hidden}
 .ntList{display:flex;flex-direction:column;gap:8px;padding:14px 10px;border-right:1px solid var(--border);min-height:0}
 .ntTop{display:flex;align-items:center;justify-content:space-between;padding:0 4px}.ntTop b{font-size:15px}
 .ntList input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary);color:inherit;font:inherit;font-size:13px}
@@ -459,7 +459,7 @@ aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--
 .ntItems button:hover{background:var(--bg-secondary)}.ntItems button[aria-current=true]{background:var(--bg-card);border-color:var(--border)}
 .ntItems b,.ntItems small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ntItems b{font-size:13.5px;font-weight:600}.ntItems small{font-size:12px;color:var(--text-secondary)}
 .ntPage{overflow:auto;padding:28px 32px 80px}.ntSheet{max-width:680px;margin:0 auto}
-.ntMeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:34px;color:var(--text-secondary);font-size:12.5px}.ntMeta span:first-child{margin-right:auto}
+.ntMeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:34px;color:var(--text-secondary);font-size:12.5px}.ntMeta span:first-child{margin-right:auto}.ntMeta button{display:inline-flex;align-items:center;gap:6px}
 .ntTitle{width:100%;margin:14px 0 10px;padding:0;border:0;background:none;color:inherit;font:600 28px/1.3 var(--font-display,inherit);outline:0}
 .ntBody{min-height:50vh;outline:0;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}.ntBody:empty::before{content:attr(data-empty);color:var(--text-secondary);pointer-events:none}
 .ntBody h2{font-size:20px;margin:22px 0 8px}.ntBody p{margin:0 0 10px}.ntBody ul,.ntBody ol{padding-left:22px}.ntBody blockquote{margin:12px 0;padding:2px 14px;border-left:3px solid var(--border);color:var(--text-secondary)}
@@ -467,7 +467,7 @@ aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--
 .ntBar{position:fixed;z-index:35;display:flex;gap:2px;padding:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px #0003}.ntBar[hidden]{display:none}
 .ntBar button{min-width:30px;height:30px;padding:0 7px;border:0;border-radius:7px;background:none;color:inherit;font-size:13px}.ntBar button:hover{background:var(--bg-secondary)}
 .ntNone{display:grid;place-items:center;align-content:center;gap:10px;height:100%;color:var(--text-secondary);text-align:center}
-@media (max-width:760px){.ntWrap{grid-template-columns:200px minmax(0,1fr)}.ntPage{padding:20px 18px 60px}}
+@media (max-width:760px){.ntWrap{grid-template-columns:160px minmax(0,1fr)}.ntPage{padding:20px 18px 60px}}
 #toast{position:fixed;top:92px;right:16px;z-index:40;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .tst{display:flex;align-items:flex-start;gap:10px;padding:11px 10px 11px 14px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003,0 1px 2px #0002;font-size:13.5px;line-height:1.45;pointer-events:auto;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
 @starting-style{.tst{opacity:0;transform:translateX(12px)}}
@@ -1204,10 +1204,10 @@ function toggleTheme(){prefs.theme=S.theme==='dark'?'light':'dark';keepPrefs();a
 
 /* Home has its sidebar; the views of an open file are a row across the top, out of the way while reading */
 function drawNav(){
-  const d=S.doc,notes=S.screen==='notes',home=notes||S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
+  const d=S.doc,home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
   const item=(k,label,i,on,c='')=>`<button type="button" data-tool="${k}" class="${c}"${on?' aria-current="page"':''}>${icon(i)}${label}</button>`;
   $('side').hidden=!home;
-  $('side').innerHTML=item('home','Home','home',!notes&&H.at!=='lib')+item('lib','Library','books',!notes&&H.at==='lib')+item('notes','Notes','notes',notes)+item('open','Open','folder-open')+item('settings','Settings','settings',false,'end');
+  $('side').innerHTML=item('home','Home','home',H.at!=='lib')+item('lib','Library','books',H.at==='lib')+item('open','Open','folder-open')+item('settings','Settings','settings',false,'end');
   const row=!home&&!!d&&S.screen!=='solve'&&S.screen!=='live'&&(S.screen!=='doc'||document.body.classList.contains('noBar'));
   $('tabs').hidden=!row;
   $('tabs').innerHTML=row?Object.keys(TOOLS).filter(k=>(k!=='doc'||!d.virtual)&&(k!=='video'||packs[fileKey()])).map(k=>item(k,TOOLS[k],TOOLICON[k],k===S.screen)).join(''):'';
@@ -1218,19 +1218,18 @@ function render(){
   const d=S.doc,v=$('view');
   document.title=d?S.name+' — Motown AI':'Motown AI';
   $('hCtx').hidden=true;
-  const noting=S.screen==='notes',home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live'&&!noting;
-  v.classList.toggle('home',home);v.classList.toggle('notes',noting);
+  const home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
+  v.classList.toggle('home',home);v.classList.toggle('notes',!home&&S.screen==='notes');
   drawNav();
-  if(noting){$('guideView').hidden=true;$('row').hidden=false;}
   if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
-  const solving=S.screen==='solve'||S.screen==='live'||noting,study_=solving||!!d&&S.screen!=='doc';
+  const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
   if(d?.virtual&&S.screen==='doc'){S.screen='cards';drawNav();}
-  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return noting?renderNotes(v):S.screen==='live'?renderLive(v):renderSolve(v);}
+  if(solving){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return S.screen==='live'?renderLive(v):renderSolve(v);}
   document.querySelector('.filters')?.remove();
   $('guideView').hidden=true;$('row').hidden=false;
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
-  if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
+  if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return S.screen==='notes'?renderNotes(v):renderStudy(v);}
   showPanel();
   packFilesButton();
   v.classList.add('doc');
@@ -1453,7 +1452,7 @@ const MENUS={
  File:[['Home','',()=>goHome()],['Open file…','Ctrl+O',openFile],['Open recent','',openRecent],['Your library','Ctrl+L',()=>goHome('lib')],['Add YouTube link…',''],['Start from a topic…',''],['Settings','Ctrl+,',()=>settings()]],
  Edit:[['Copy','Ctrl+C',()=>{const t=String(getSelection());if(!t)return toast('Select some text first');navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Could not copy'));}],['Find in file…','Ctrl+F',()=>openFind()]],
  View:[['Show or hide chat','Ctrl+J',()=>toggleChat()],['Zoom in','Ctrl+=',()=>zoom(.1)],['Zoom out','Ctrl+-',()=>zoom(-.1)],['Contents','',()=>toggleToc()],['Rotate pages','',()=>rotate()],['Light or dark theme','',toggleTheme],['Focus timer in the menu bar','',()=>window.focusTimer.toggleChip()]],
- Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Notes','',()=>openNotepad()],['Read aloud',''],['Voice tutor','',()=>startVoice()],['Solve a problem','',()=>openSolve()]],
+ Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Notes','',()=>go('notes')],['Read aloud',''],['Voice tutor','',()=>startVoice()],['Solve a problem','',()=>openSolve()]],
  Live:[['Host a live quiz…','',()=>liveStart()],['Join with a code…','',()=>liveStart(true)]],
  Community:[['Groups',''],['Challenges',''],['Leaderboard','']],
  Me:[['Profile','',()=>settings('account')],['Plan and credits','',()=>settings('plan')],['Settings','Ctrl+,',()=>settings()],['Sign out','',()=>signOut()]],
@@ -1868,7 +1867,7 @@ const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
 const packs=load_('mt-packs',{}),study=load_('mt-study',{}),guides=load_('mt-guide',{}),jobs={};
 const CARDS=[],QUIZ=[],FILLS=[],WHY={},ITEM_TOPIC={};
-const TOOLS={doc:'File',guide:'Study guide',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',guide:'notes',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
+const TOOLS={doc:'File',guide:'Study guide',notes:'Notes',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',guide:'notes',notes:'pencil',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
 const RATES={cards:[0.2],quiz:[0.5],fill:[0.5]};
 const KINDS={cards:{tab:'Flashcards',noun:'cards',hint:'Flip and self-check',make:'generate-flashcards',type:'flashcards',key:'flashcards'},quiz:{tab:'Quiz',noun:'questions',hint:'Multiple choice with explanations',make:'generate-quiz',type:'quiz',key:'quiz'},fill:{tab:'Fill-ins',noun:'blanks',hint:'Type the missing word',make:'generate-fill-ins',type:'fill_in',key:'fill_in'}};
 const TIERS=['unfamiliar','learning','familiar','mastered'];
@@ -2321,7 +2320,7 @@ function renderStudy(v){
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
   const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
-  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='notes')return openNotepad();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
+  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','notes','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
@@ -3420,33 +3419,34 @@ const ntText=h=>new DOMParser().parseFromString(h.replace(/<\/(p|div|h2|li|block
 const ntPairs=n=>ntText(n.html).split('\n').map(l=>l.split('==')).filter(p=>p.length===2&&p[0].trim()&&p[1].trim()).map(p=>({front:p[0].trim(),back:p[1].trim()}));
 const ntFile=()=>S.doc?{key:S.doc.key,name:S.name}:{};
 function ntNew(title=''){const n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,html:'',at:Date.now(),...ntFile()};NT.list.unshift(n);NT.at=n.id;ntKeep();return n;}
-function openNotepad(){endVoice();if(S.screen!=='notes')NT.from=S.doc?S.screen:null;S.screen='notes';render();}
 /* from a highlight or an answer: it joins this file's note, made the first time */
 function sendToNote(html,page){
-  const key=fileKey(),n=NT.list.find(x=>x.key===key)||ntNew(S.name.replace(/\.[^.]+$/,''));
+  const key=fileKey(),n=ntMine().find(x=>x.key===key)||ntNew(S.name.replace(/\.[^.]+$/,''));
   n.html+=html+(S.doc.virtual||!S.doc.pages?'':`<p><span class="pref" contenteditable="false" data-page="${page}">Page ${page+1}</span></p>`);
   n.at=Date.now();NT.at=n.id;ntKeep();toast('Added to your note');
 }
+/* the open file's notes, newest first */
+const ntMine=()=>NT.list.filter(n=>n.key===fileKey()).sort((a,b)=>b.at-a.at);
 function ntItems(){
-  const q=NT.q.toLowerCase(),list=[...NT.list].sort((a,b)=>b.at-a.at).filter(n=>!q||(n.title+' '+ntText(n.html)).toLowerCase().includes(q));
+  const q=NT.q.toLowerCase(),mine=ntMine(),list=mine.filter(n=>!q||(n.title+' '+ntText(n.html)).toLowerCase().includes(q));
   return list.map(n=>`<button type="button" data-note="${n.id}" aria-current="${n.id===NT.at}"><b>${esc2(n.title||'Untitled')}</b><small>${esc2(when(n.at)+' · '+(ntText(n.html).trim().slice(0,60)||'Empty'))}</small></button>`).join('')
-    ||`<small class="muted">${NT.list.length?'No notes match.':'No notes yet.'}</small>`;
+    ||`<small class="muted">${mine.length?'No notes match.':'No notes for this file yet.'}</small>`;
 }
 function ntMeta(){
   const n=ntNow(),el=$('view').querySelector('.ntMeta');if(!n||!el)return;
-  const words=ntText(n.html).split(/\s+/).filter(Boolean).length,pairs=ntPairs(n).length,here=S.doc&&(!n.key||n.key===S.doc.key);
-  el.innerHTML=`<span>${words} word${words===1?'':'s'}${n.name?' · '+esc2(n.name):''}</span>`
-    +(pairs?here?`<button type="button" class="flat" data-nt="cards">${icon('cards')}Make ${pairs} flashcard${pairs===1?'':'s'}</button>`:`<span>Open ${esc2(n.name||'a file')} to make ${pairs} flashcard${pairs===1?'':'s'}</span>`:'')
-    +(S.doc?`<button type="button" class="flat" data-nt="back">Back to file</button>`:'')+`<button type="button" class="flat" data-nt="delete">Delete</button>`;
+  const words=ntText(n.html).split(/\s+/).filter(Boolean).length,pairs=ntPairs(n).length;
+  el.innerHTML=`<span>${words} word${words===1?'':'s'}</span>`
+    +(pairs?`<button type="button" class="flat" data-nt="cards">${icon('cards')}Make ${pairs} flashcard${pairs===1?'':'s'}</button>`:'')
+    +`<button type="button" class="flat" data-nt="delete">Delete</button>`;
 }
 function renderNotes(v){
-  if(!ntNow())NT.at=(NT.list.find(n=>S.doc&&n.key===S.doc.key)||[...NT.list].sort((a,b)=>b.at-a.at)[0])?.id||null;
+  if(ntNow()?.key!==fileKey())NT.at=ntMine()[0]?.id||null;
   const n=ntNow();
   v.innerHTML=`<div class="ntWrap"><aside class="ntList"><div class="ntTop"><b>Notes</b><button type="button" class="flat ib" data-nt="new" aria-label="New note" title="New note">${icon('plus')}</button></div>
     <input type="search" class="ntFind" placeholder="Search notes" aria-label="Search notes" value="${esc2(NT.q)}"><div class="ntItems">${ntItems()}</div></aside>
     <div class="ntPage">${n?`<div class="ntSheet"><div class="ntMeta"></div><input class="ntTitle" aria-label="Title" placeholder="Untitled" value="${esc2(n.title)}">
       <div class="ntBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-empty="Start writing. Type - for a list, # for a heading, or Question == Answer for a flashcard.">${n.html}</div></div>`
-    :`<div class="ntNone"><p>Write beside what you are reading.</p><button type="button" class="go" data-nt="new">New note</button></div>`}</div></div>
+    :`<div class="ntNone"><p>Write your own notes on this file.</p><button type="button" class="go" data-nt="new">New note</button></div>`}</div></div>
     <div class="ntBar" role="toolbar" aria-label="Formatting" hidden>${[['bold','<b>B</b>','Bold'],['italic','<i>I</i>','Italic'],['underline','<u>U</u>','Underline'],['h2','H','Heading'],['insertUnorderedList','• List','Bulleted list'],['insertOrderedList','1. List','Numbered list'],['blockquote','“ ”','Quote']].map(([c,face,t])=>`<button type="button" data-fx="${c}" title="${t}" aria-label="${t}">${face}</button>`).join('')}</div>`;
   ntMeta();
 }
@@ -3457,10 +3457,9 @@ $('view').addEventListener('click',e=>{
   if(S.screen!=='notes')return;
   const item=e.target.closest('[data-note]');if(item){NT.at=item.dataset.note;return render();}
   const page=e.target.closest('.ntBody .pref');
-  if(page){const n=ntNow();if(!S.doc||n.key!==S.doc.key)return toast(`Open ${n.name||'that file'} to see this page`);go('doc');S.page=+page.dataset.page;jump(S.page);return status();}
+  if(page){if(S.doc.virtual)return;go('doc');S.page=+page.dataset.page;jump(S.page);return status();}
   const a=e.target.closest('[data-nt]')?.dataset.nt;
   if(a==='new'){NT.q='';ntNew();render();return $('view').querySelector('.ntTitle').focus();}
-  if(a==='back'){S.screen=NT.from&&NT.from!=='notes'?NT.from:'doc';return render();}
   if(a==='delete'){const n=ntNow();return dialog('Delete this note?',`<p>“${esc2(n.title||'Untitled')}” will be removed from this computer.</p>`,'Delete',()=>{NT.list=NT.list.filter(x=>x!==n);NT.at=null;ntKeep();render();toast('Removed');});}
   if(a==='cards'){const d=data(),have=new Set([...d.cards,...(d.own||[])].map(c=>c.front||c.question)),fresh=ntPairs(ntNow()).filter(c=>!have.has(c.front));
     if(!fresh.length)return toast('You already have those cards');
