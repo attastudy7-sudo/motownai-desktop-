@@ -464,12 +464,11 @@ aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--
 .ntBody{min-height:50vh;outline:0;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}.ntBody:empty::before{content:attr(data-empty);color:var(--text-secondary);pointer-events:none}
 .ntBody h2{font-size:20px;margin:22px 0 8px}.ntBody p{margin:0 0 10px}.ntBody ul,.ntBody ol{padding-left:22px}.ntBody blockquote{margin:12px 0;padding:2px 14px;border-left:3px solid var(--border);color:var(--text-secondary)}
 .ntBody .pref{display:inline-block;margin:0 0 12px;padding:2px 8px;border-radius:999px;background:var(--bg-secondary);font-size:12px;cursor:pointer;user-select:none}
-.ntBar{position:fixed;z-index:35;display:flex;gap:2px;padding:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px #0003}.ntBar[hidden]{display:none}
-.ntBar button{min-width:30px;height:30px;padding:0 7px;border:0;border-radius:7px;background:none;color:inherit;font-size:13px}.ntBar button:hover{background:var(--bg-secondary)}
 .ntNone{display:grid;place-items:center;align-content:center;gap:10px;height:100%;color:var(--text-secondary);text-align:center}
 @media (max-width:760px){.ntWrap{grid-template-columns:160px minmax(0,1fr)}.ntPage{padding:20px 18px 60px}}
 .aiBox{position:fixed;z-index:36;width:min(368px,calc(100vw - 16px));max-height:min(440px,calc(100vh - 16px));display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px #0004;font-size:13.5px}.aiBox[hidden]{display:none}
 .aiBox button{border:0;border-radius:8px;background:none;color:inherit;font:inherit}.aiBox button:hover{background:var(--bg-secondary)}
+.aiFx{display:flex;justify-content:space-between;gap:2px;padding-bottom:6px;border-bottom:1px solid var(--border)}.aiBox .aiFx button{min-width:34px;height:30px;padding:0 6px;font-size:13px}
 .aiList{display:flex;flex-direction:column;overflow:auto}.aiList button{display:flex;align-items:center;gap:9px;padding:7px 9px;text-align:left}.aiList .ic{width:16px;height:16px;color:var(--text-secondary)}
 .aiBox form input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-secondary);color:inherit;font:inherit}
 .aiOut{overflow:auto;padding:6px 9px;line-height:1.6;overflow-wrap:anywhere}.aiOut p{margin:0 0 8px}.aiOut ul,.aiOut ol{margin:0 0 8px;padding-left:20px}
@@ -3456,13 +3455,12 @@ function renderNotes(v){
     <input type="search" class="ntFind" placeholder="Search notes" aria-label="Search notes" value="${esc2(NT.q)}"><div class="ntItems">${ntItems()}</div></aside>
     <div class="ntPage">${n?`<div class="ntSheet"><div class="ntMeta"></div><input class="ntTitle" aria-label="Title" placeholder="Untitled" value="${esc2(n.title)}">
       <div class="ntBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-empty="Start writing. Type - for a list, # for a heading, or Question == Answer for a flashcard.">${n.html}</div></div>`
-    :`<div class="ntNone"><p>Write your own notes on this file.</p><button type="button" class="go" data-nt="new">New note</button></div>`}</div></div>
-    <div class="ntBar" role="toolbar" aria-label="Formatting" hidden>${[['bold','<b>B</b>','Bold'],['italic','<i>I</i>','Italic'],['underline','<u>U</u>','Underline'],['h2','H','Heading'],['insertUnorderedList','• List','Bulleted list'],['insertOrderedList','1. List','Numbered list'],['blockquote','“ ”','Quote']].map(([c,face,t])=>`<button type="button" data-fx="${c}" title="${t}" aria-label="${t}">${face}</button>`).join('')}<button type="button" data-fx="ai" title="Change with AI" aria-label="Change with AI">${icon('sparkles')}</button></div>`;
+    :`<div class="ntNone"><p>Write your own notes on this file.</p><button type="button" class="go" data-nt="new">New note</button></div>`}</div></div>`;
   ntMeta();
 }
 const ntBody=()=>$('view').querySelector('.ntBody');
 function ntSave(){const n=ntNow(),b=ntBody();if(!n||!b)return;n.html=b.textContent.trim()||b.querySelector('li,.pref')?untexHtml(b):'';n.title=$('view').querySelector('.ntTitle').value;n.at=Date.now();ntKeep();ntMeta();$('view').querySelector('.ntItems').innerHTML=ntItems();}
-const ntFormat=c=>{if(c==='ai')return aiOpen(aiTarget());document.execCommand(c==='h2'||c==='blockquote'?'formatBlock':c,false,c==='h2'||c==='blockquote'?c:undefined);ntSave();};
+const ntFormat=c=>{document.execCommand(c==='h2'||c==='blockquote'?'formatBlock':c,false,c==='h2'||c==='blockquote'?c:undefined);ntSave();};
 $('view').addEventListener('click',e=>{
   if(S.screen!=='notes')return;
   const item=e.target.closest('[data-note]');if(item){NT.at=item.dataset.note;return render();}
@@ -3490,16 +3488,9 @@ $('view').addEventListener('input',e=>{
 $('view').addEventListener('paste',e=>{if(S.screen!=='notes'||!e.target.closest('.ntBody'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});
 $('view').addEventListener('drop',e=>{if(S.screen==='notes'&&e.target.closest('.ntBody')){e.preventDefault();e.stopPropagation();}});
 $('view').addEventListener('keydown',e=>{if(S.screen==='notes'&&e.key==='Enter'&&e.target.matches('.ntTitle')){e.preventDefault();ntBody().focus();}});
-$('view').addEventListener('pointerdown',e=>{const b=e.target.closest('.ntBar button');if(b){e.preventDefault();ntFormat(b.dataset.fx);}});
-$('view').addEventListener('keydown',e=>{const b=e.target.closest('.ntBar button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ntFormat(b.dataset.fx);}});
-document.addEventListener('selectionchange',()=>{
-  const bar=$('view').querySelector('.ntBar');if(!bar)return;
-  const s_=getSelection(),inside=!s_.isCollapsed&&ntBody()?.contains(s_.anchorNode);bar.hidden=!inside;
-  if(inside){const r=s_.getRangeAt(0).getBoundingClientRect();bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left+r.width/2-bar.offsetWidth/2))+'px';bar.style.top=Math.max(8,r.top-bar.offsetHeight-8)+'px';}
-});
-
 /* ---------- change with AI: select text in a note or the study guide ---------- */
 const AI={t:null,run:0,say:''};
+const NT_FX=[['bold','<b>B</b>','Bold'],['italic','<i>I</i>','Italic'],['underline','<u>U</u>','Underline'],['h2','H','Heading'],['insertUnorderedList','• List','Bulleted list'],['insertOrderedList','1. List','Numbered list'],['blockquote','“ ”','Quote']];
 const AI_DO=[['pencil','Improve the writing','Improve the writing. Keep the meaning and every fact.'],['check','Fix spelling and grammar','Fix spelling, grammar and punctuation only.'],['list','Turn into bullet points','Turn it into a concise bulleted list.'],
   ['minus','Make it shorter','Make it about half as long and keep the key facts.'],['help','Explain it more simply','Rewrite it in plain, simple language a student new to the topic can follow.'],['plus','Add more detail','Expand it with a little more explanation and one short example.']];
 /* the selection, if it sits inside one note or one guide section */
@@ -3524,8 +3515,11 @@ function aiOpen(t){
   if(!t)return toast('Select some text first');
   if(t.text.length>6000)return toast('Select a shorter passage');
   AI.t=t;AI.run++;$('aiChip').hidden=true;const b=$('aiBox');
-  b.innerHTML=`<form><input aria-label="What should change?" placeholder="Tell AI what to change…" autocomplete="off"></form><div class="aiList">${AI_DO.map(([i,label],n)=>`<button type="button" data-ai="${n}">${icon(i)}${label}</button>`).join('')}</div>`;
-  b.hidden=false;aiPlace();b.querySelector('input').focus({preventScroll:true});
+  const fx=t.body.closest('#pad')?'':`<div class="aiFx" role="toolbar" aria-label="Formatting">${NT_FX.map(([c,face,label])=>`<button type="button" data-fx="${c}" title="${label}" aria-label="${label}">${face}</button>`).join('')}</div>`;
+  b.innerHTML=fx+`<form><input aria-label="What should change?" placeholder="Tell AI what to change…" autocomplete="off"></form><div class="aiList">${AI_DO.map(([i,label],n)=>`<button type="button" data-ai="${n}">${icon(i)}${label}</button>`).join('')}</div>`;
+  b.hidden=false;aiPlace();
+  // In a note the words stay highlighted until the student clicks into the box.
+  if(!fx)b.querySelector('input').focus({preventScroll:true});
 }
 async function aiRun(say){
   const t=AI.t,run=++AI.run,b=$('aiBox');AI.say=say;
@@ -3566,19 +3560,25 @@ function aiApply(below){
   aiShut();toast(below?'Added below':'Replaced');
 }
 $('aiBox').addEventListener('pointerdown',e=>{if(!e.target.closest('input'))e.preventDefault();});
-$('aiBox').onclick=e=>{const a=e.target.closest('[data-ai]')?.dataset.ai;if(a===undefined)return;e.stopPropagation();
+/* formatting acts on the words the menu was opened for */
+function aiFormat(c){
+  const {body,range}=AI.t;aiShut();if(!range.startContainer.isConnected)return;
+  body.focus({preventScroll:true});const s_=getSelection();s_.removeAllRanges();s_.addRange(range);ntFormat(c);
+}
+$('aiBox').onclick=e=>{const fx=e.target.closest('[data-fx]')?.dataset.fx;if(fx){e.stopPropagation();return aiFormat(fx);}const a=e.target.closest('[data-ai]')?.dataset.ai;if(a===undefined)return;e.stopPropagation();
   if(a==='shut')return aiShut();if(a==='again')return aiRun(AI.say);if(a==='replace'||a==='below')return aiApply(a==='below');aiRun(AI_DO[+a][2]);};
 $('aiBox').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v)aiRun(v);};
 $('aiChip').innerHTML=icon('sparkles')+'Change with AI';
 $('aiChip').addEventListener('pointerdown',e=>e.preventDefault());
 $('aiChip').onclick=e=>{e.stopPropagation();aiOpen(aiTarget());};
 document.addEventListener('contextmenu',e=>{const t=e.target.closest?.('#pad .body,.ntBody')&&aiTarget();if(!t)return;e.preventDefault();t.rect={left:e.clientX,top:e.clientY,bottom:e.clientY};aiOpen(t);});
-document.addEventListener('pointerdown',e=>{if(!$('aiBox').hidden&&!e.target.closest('#aiBox,.ntBar'))aiShut();},true);
+document.addEventListener('pointerdown',e=>{if(!$('aiBox').hidden&&!e.target.closest('#aiBox'))aiShut();},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiBox').hidden){e.stopPropagation();e.preventDefault();aiShut();}},true);
 addEventListener('scroll',()=>{$('aiChip').hidden=true;},true);
-/* the notes toolbar has its own button, so the chip is for the study guide */
+/* a small chip for those who don't right-click; both open the same menu */
 document.addEventListener('selectionchange',()=>{
-  const chip=$('aiChip'),t=$('aiBox').hidden&&aiTarget();chip.hidden=!t||!t.body.closest('#pad');
+  const chip=$('aiChip'),t=$('aiBox').hidden&&aiTarget();chip.hidden=!t;
+  if(t)chip.innerHTML=icon('sparkles')+(t.body.closest('#pad')?'Change with AI':'Format or ask AI');
   if(!chip.hidden){chip.style.left=Math.max(8,Math.min(innerWidth-chip.offsetWidth-8,t.rect.left))+'px';chip.style.top=Math.max(8,Math.min(innerHeight-chip.offsetHeight-8,t.rect.bottom+8))+'px';}
 });
 
