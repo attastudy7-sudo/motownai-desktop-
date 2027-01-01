@@ -3723,7 +3723,7 @@ function pane(key){
       return `<div class="stPlan"><div><b>${esc2(ME.plan)} plan</b><span>Current</span></div>${daily?`<p><strong>${num(c.daily_remaining)}</strong> of ${num(c.daily_allowance)} credits left today</p><span class="stBar" role="meter" aria-valuemin="0" aria-valuemax="${num(c.daily_allowance)}" aria-valuenow="${num(c.daily_remaining)}" aria-label="Credits left today"><i style="width:${Math.min(100,c.daily_remaining/c.daily_allowance*100)}%"></i></span>`:`<p><strong>${all==null?'Unlimited':num(all)}</strong> credits left</p>`}${c.balance?`<small>Plus ${num(c.balance)} bought or earned.</small>`:''}</div>`
       +(all==null?'':`<section class="stGroup"><h4>Your ${num(all)} credits can make any one of these</h4><div class="stBuys">${[['cards','Flashcards',RATES.cards[0]],['list-check','Quiz questions',RATES.quiz[0]],['forms','Fill-ins',RATES.fill[0]],['file-text','Guide sections',1]].map(([i,t,r])=>`<div>${icon(i)}<strong>${Math.floor(all/r+1e-9)}</strong><small>${t}</small></div>`).join('')}</div></section>`)
       +(ME.promo?`<form class="stPromo">${stGroup('Promo code',`<div class="stCode"><input type="text" required placeholder="Enter a community code" aria-label="Promo code" autocomplete="off"><button>Redeem</button></div>`)}</form>`:'')
-      +`<p class="stHint">New plans are no longer sold while Motown AI moves to desktop. A plan you already have is unchanged.</p>`;},
+      +stGroup('',stRow('Get more','30-day passes and credits. Opens in your browser.','<button data-st="plans">See plans</button>'));},
     privacy:()=>stGroup('Your data',(ok?stRow('Export your data','Notes, flashcards, quizzes, chats, uploads and audio, as a ZIP file. Opens in your browser.','<button data-st="export">Export</button>'):'')
         +stRow('Saved on this computer','Study sets and solve history kept for offline use.','<button data-st="clear">Remove…</button>'))
       +(ok?stGroup('Danger zone',stRow('Delete account','Closes your account for good. Email support@motownai.com first if you want your study content erased, and cancel any renewing plan.','<button class="stDanger" data-st="delete">Delete…</button>')):stWait())
@@ -3770,6 +3770,7 @@ function pane(key){
     photo:()=>photo.click(),
     discard:()=>pane('account'),
     export:()=>site(ME.exportAt),
+    plans:()=>site('/pricing?app=desktop'),
     clear:()=>dialog('Remove saved files?','<p>Study sets and solve history kept on this computer are removed. Anything saved to your account stays, and so do highlights.</p>','Remove',()=>{forget();toast('Removed');}),
     delete:deleteAccount
   })[b.dataset.st]());
