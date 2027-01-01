@@ -475,6 +475,7 @@ aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--
 .aiActs{display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--border);padding-top:6px}.aiActs button{padding:6px 10px}.aiActs button.main{background:var(--text-primary);color:var(--bg-page)}
 .aiBox .think{padding:6px 9px}
 #aiChip{position:fixed;z-index:35;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-primary);box-shadow:0 8px 24px #0003;font-size:13px}#aiChip[hidden]{display:none}#aiChip .ic{width:15px;height:15px}
+.figAdd{display:flex;gap:6px;margin:4px 0 12px}.figAdd button{padding:5px 10px;border:1px solid var(--border);border-radius:999px;background:none;color:var(--text-secondary);font-size:12px}.figAdd button:hover{background:var(--bg-secondary);color:var(--text-primary)}
 #toast{position:fixed;top:92px;right:16px;z-index:40;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .tst{display:flex;align-items:flex-start;gap:10px;padding:11px 10px 11px 14px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003,0 1px 2px #0002;font-size:13.5px;line-height:1.45;pointer-events:auto;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
 @starting-style{.tst{opacity:0;transform:translateX(12px)}}
@@ -1165,7 +1166,7 @@ function typeset(root){
 window.typesetMath=typeset;
 window.drawTex=draw;
 /* the same markup with the formulas back as they were written, for saving */
-window.untexHtml=el=>{const c=el.cloneNode(true);c.querySelectorAll('.tex').forEach(x=>x.replaceWith(x.dataset.tex));return c.innerHTML;};
+window.untexHtml=el=>{const c=el.cloneNode(true);c.querySelectorAll('figure.fig[data-fig]').forEach(f=>{[...f.children].forEach(x=>x.tagName==='FIGCAPTION'||x.remove());['data-fig-state','role','aria-label'].forEach(a=>f.removeAttribute(a));});c.querySelectorAll('.tex').forEach(x=>x.replaceWith(x.dataset.tex));return c.innerHTML;};
 MathJax.startup.promise.then(()=>{
   document.head.append(MathJax.svgStylesheet());ready=true;typeset(document.body);
   new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)typeset(n);}).observe(document.body,{childList:true,subtree:true});
@@ -1620,7 +1621,7 @@ const attr=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</
 const FIG_WAIT='<div class="figWait" role="status"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="ax" d="M4 4V56H116"/><path class="ln" pathLength="100" d="M8 50C28 48 34 14 56 16S86 44 112 8"/></svg><span>Drawing diagram</span></div>';
 function figure(json){
   try{const f=JSON.parse(json);if(!/^(graph|chem|flow|circuit)$/.test(f.type))return '';
-    return `<figure class="fig" data-fig-type="${f.type}" data-fig="${attr(json.trim())}"><figcaption>${attr(f.caption||'Diagram')}</figcaption></figure>`;}catch(_){return '';}
+    return `<figure class="fig" contenteditable="false" data-fig-type="${f.type}" data-fig="${attr(json.trim())}"><figcaption>${attr(f.caption||'Diagram')}</figcaption></figure>`;}catch(_){return '';}
 }
 const noFig=t=>String(t).replace(FIG_RE,(_,j)=>{try{return '['+(JSON.parse(j).caption||'Diagram')+']';}catch(_){return '';}});
 /* live: the reply is still arriving, so a diagram is only announced */
@@ -1671,7 +1672,7 @@ function actions(mine){
 function chatAction(b){
   const acts=b.parentElement,msg=acts.previousElementSibling;
   if(b.dataset.act==='report')return feedback(msg._raw||msg.textContent);
-  if(b.dataset.act==='keep')return sendToNote(md(noFig(msg._raw||msg.textContent)),S.page);
+  if(b.dataset.act==='keep')return sendToNote(md(msg._raw||msg.textContent),S.page);
   if(b.dataset.act==='copy'){navigator.clipboard?.writeText(noFig(msg._raw||msg.textContent)).then(()=>{b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),1500);},()=>toast('Could not copy'));return;}
   if(busy)return;
   const at=history_.indexOf(msg._entry);if(msg._entry&&at>=0)history_.splice(at,2);
@@ -3433,6 +3434,7 @@ function sendToNote(html,page){
   const key=fileKey(),n=ntMine().find(x=>x.key===key)||ntNew(S.name.replace(/\.[^.]+$/,''));
   n.html+=html+(S.doc.virtual||!S.doc.pages?'':`<p><span class="pref" contenteditable="false" data-page="${page}">Page ${page+1}</span></p>`);
   n.at=Date.now();NT.at=n.id;ntKeep();toast('Added to your note');
+  if(S.screen==='notes')render();
 }
 /* the open file's notes, newest first */
 const ntMine=()=>NT.list.filter(n=>n.key===fileKey()).sort((a,b)=>b.at-a.at);
@@ -3459,7 +3461,7 @@ function renderNotes(v){
   ntMeta();
 }
 const ntBody=()=>$('view').querySelector('.ntBody');
-function ntSave(){const n=ntNow(),b=ntBody();if(!n||!b)return;n.html=b.textContent.trim()||b.querySelector('li,.pref')?untexHtml(b):'';n.title=$('view').querySelector('.ntTitle').value;n.at=Date.now();ntKeep();ntMeta();$('view').querySelector('.ntItems').innerHTML=ntItems();}
+function ntSave(){const n=ntNow(),b=ntBody();if(!n||!b)return;n.html=b.textContent.trim()||b.querySelector('li,.pref,figure')?untexHtml(b):'';n.title=$('view').querySelector('.ntTitle').value;n.at=Date.now();ntKeep();ntMeta();$('view').querySelector('.ntItems').innerHTML=ntItems();}
 const ntFormat=c=>{document.execCommand(c==='h2'||c==='blockquote'?'formatBlock':c,false,c==='h2'||c==='blockquote'?c:undefined);ntSave();};
 $('view').addEventListener('click',e=>{
   if(S.screen!=='notes')return;
@@ -3488,6 +3490,22 @@ $('view').addEventListener('input',e=>{
 $('view').addEventListener('paste',e=>{if(S.screen!=='notes'||!e.target.closest('.ntBody'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});
 $('view').addEventListener('drop',e=>{if(S.screen==='notes'&&e.target.closest('.ntBody')){e.preventDefault();e.stopPropagation();}});
 $('view').addEventListener('keydown',e=>{if(S.screen==='notes'&&e.key==='Enter'&&e.target.matches('.ntTitle')){e.preventDefault();ntBody().focus();}});
+/* ---------- a diagram in the chat can be kept in a note or the study guide ---------- */
+new MutationObserver(()=>{$('log').querySelectorAll('figure.fig[data-fig]').forEach(f=>{
+  if(f.nextElementSibling?.classList.contains('figAdd'))return;
+  f.insertAdjacentHTML('afterend','<div class="figAdd"><button type="button" data-fig-to="note">Add to note</button><button type="button" data-fig-to="guide">Add to study guide</button></div>');
+});}).observe($('log'),{childList:true,subtree:true});
+$('log').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fig-to]');if(!b)return;
+  const fig=b.parentElement.previousElementSibling,html=figure(fig.dataset.fig)+'<p><br></p>';
+  if(!S.doc)return toast('Open a file first');
+  if(b.dataset.figTo==='note')return sendToNote(html,S.page);
+  if(!getGuide().length)return toast('This file has no study guide yet');
+  if(shownGuide!==fileKey())renderPad();
+  const at=Math.min(secAt,getGuide().length-1);
+  secEls()[at].querySelector('.body').insertAdjacentHTML('beforeend',html);saveGuide();toast('Added to '+getGuide()[at].t);
+});
+
 /* ---------- change with AI: select text in a note or the study guide ---------- */
 const AI={t:null,run:0,say:''};
 const NT_FX=[['bold','<b>B</b>','Bold'],['italic','<i>I</i>','Italic'],['underline','<u>U</u>','Underline'],['h2','H','Heading'],['insertUnorderedList','• List','Bulleted list'],['insertOrderedList','1. List','Numbered list'],['blockquote','“ ”','Quote']];
@@ -3499,7 +3517,9 @@ function aiTarget(){
   const r=s_.getRangeAt(0),el=n=>n.nodeType===1?n:n.parentElement,body=el(r.startContainer)?.closest('#pad .body,.ntBody');
   if(!body||el(r.endContainer)?.closest('#pad .body,.ntBody')!==body)return null;
   const box=document.createElement('div');box.append(r.cloneContents());
-  const pages=[...box.querySelectorAll('.pref')].map(p=>p.outerHTML).join('');box.querySelectorAll('.pref').forEach(p=>p.remove());
+  box.innerHTML=untexHtml(box);
+  // Page links and diagrams are not words to rewrite, so they are kept as they are.
+  const keep='.pref,figure.fig',pages=[...box.querySelectorAll(keep)].map(p=>p.outerHTML).join('');box.querySelectorAll(keep).forEach(p=>p.remove());
   box.querySelectorAll('.tex').forEach(x=>x.replaceWith(x.dataset.tex));
   box.querySelectorAll('li').forEach(x=>x.prepend('- '));box.querySelectorAll('p,div,li,h2,h3,blockquote,tr,br').forEach(x=>x.append('\n'));
   const text=box.textContent.replace(/\n{3,}/g,'\n\n').trim();
@@ -3527,7 +3547,7 @@ async function aiRun(say){
   let out='',error='';
   try{
     const token=(await api('/api/csrf-token')).csrf_token;
-    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token,'X-Requested-With':'XMLHttpRequest'},
+    const res=await fetch('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token,'X-Requested-With':'XMLHttpRequest'},
       body:JSON.stringify({message:`Edit a passage from my study notes. Instruction: ${say}\nReply with the edited passage only: no introduction, no comments, no quotation marks. Markdown is fine. Keep formulas written as $...$.\n\nPassage:\n${t.text}`,history:[],tool_hint:'plain_chat'})});
     if(res.status===401){aiShut();return gate('signin');}
     if(res.headers.get('x-motown-offline'))error='You’re offline. This needs the internet.';
