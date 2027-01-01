@@ -450,6 +450,24 @@ aside:where(#chat){width:clamp(320px,33vw,460px);flex-shrink:0;background:var(--
 #veil.now,#veil.now #dlg{transition:none}
 #player{transition:transform 220ms var(--ease-out),opacity 220ms var(--ease-out)}
 @starting-style{#player{opacity:0;transform:translateY(100%)}}
+.ntWrap{display:grid;grid-template-columns:220px minmax(0,1fr);height:100%}#view.notes{padding:0;overflow:hidden}
+.ntList{display:flex;flex-direction:column;gap:8px;padding:14px 10px;border-right:1px solid var(--border);min-height:0}
+.ntTop{display:flex;align-items:center;justify-content:space-between;padding:0 4px}.ntTop b{font-size:15px}
+.ntList input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary);color:inherit;font:inherit;font-size:13px}
+.ntItems{overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ntItems button{display:block;width:100%;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:10px;background:none;color:inherit}
+.ntItems button:hover{background:var(--bg-secondary)}.ntItems button[aria-current=true]{background:var(--bg-card);border-color:var(--border)}
+.ntItems b,.ntItems small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ntItems b{font-size:13.5px;font-weight:600}.ntItems small{font-size:12px;color:var(--text-secondary)}
+.ntPage{overflow:auto;padding:28px 32px 80px}.ntSheet{max-width:680px;margin:0 auto}
+.ntMeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:34px;color:var(--text-secondary);font-size:12.5px}.ntMeta span:first-child{margin-right:auto}.ntMeta button{display:inline-flex;align-items:center;gap:6px}
+.ntTitle{width:100%;margin:14px 0 10px;padding:0;border:0;background:none;color:inherit;font:600 28px/1.3 var(--font-display,inherit);outline:0}
+.ntBody{min-height:50vh;outline:0;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}.ntBody:empty::before{content:attr(data-empty);color:var(--text-secondary);pointer-events:none}
+.ntBody h2{font-size:20px;margin:22px 0 8px}.ntBody p{margin:0 0 10px}.ntBody ul,.ntBody ol{padding-left:22px}.ntBody blockquote{margin:12px 0;padding:2px 14px;border-left:3px solid var(--border);color:var(--text-secondary)}
+.ntBody .pref{display:inline-block;margin:0 0 12px;padding:2px 8px;border-radius:999px;background:var(--bg-secondary);font-size:12px;cursor:pointer;user-select:none}
+.ntBar{position:fixed;z-index:35;display:flex;gap:2px;padding:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px #0003}.ntBar[hidden]{display:none}
+.ntBar button{min-width:30px;height:30px;padding:0 7px;border:0;border-radius:7px;background:none;color:inherit;font-size:13px}.ntBar button:hover{background:var(--bg-secondary)}
+.ntNone{display:grid;place-items:center;align-content:center;gap:10px;height:100%;color:var(--text-secondary);text-align:center}
+@media (max-width:760px){.ntWrap{grid-template-columns:160px minmax(0,1fr)}.ntPage{padding:20px 18px 60px}}
 #toast{position:fixed;top:92px;right:16px;z-index:40;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .tst{display:flex;align-items:flex-start;gap:10px;padding:11px 10px 11px 14px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003,0 1px 2px #0002;font-size:13.5px;line-height:1.45;pointer-events:auto;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
 @starting-style{.tst{opacity:0;transform:translateX(12px)}}
@@ -1201,7 +1219,7 @@ function render(){
   document.title=d?S.name+' — Motown AI':'Motown AI';
   $('hCtx').hidden=true;
   const home=S.screen==='home'||!d&&S.screen!=='solve'&&S.screen!=='live';
-  v.classList.toggle('home',home);
+  v.classList.toggle('home',home);v.classList.toggle('notes',!home&&S.screen==='notes');
   drawNav();
   if(home){$('docbar').hidden=true;$('chat').hidden=true;$('chatFab').hidden=true;$('toc').hidden=true;hidePop();closeFind();document.querySelector('.filters')?.remove();v.classList.remove('doc');v.dataset.key='';return start();}
   const solving=S.screen==='solve'||S.screen==='live',study_=solving||!!d&&S.screen!=='doc';
@@ -1211,7 +1229,7 @@ function render(){
   $('guideView').hidden=true;$('row').hidden=false;
   $('docbar').hidden=!d||study_;S.chat=prefs.chat!==false;$('chat').hidden=!d||!S.chat;$('chatFab').hidden=!d||S.chat;hidePop();$('toc').hidden=!d||!tocOpen||study_;
   if(!d){v.classList.remove('doc');v.dataset.key='';return start();}
-  if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return renderStudy(v);}
+  if(study_){closeFind();showPanel();v.classList.remove('doc');v.dataset.key='';return S.screen==='notes'?renderNotes(v):renderStudy(v);}
   showPanel();
   packFilesButton();
   v.classList.add('doc');
@@ -1434,7 +1452,7 @@ const MENUS={
  File:[['Home','',()=>goHome()],['Open file…','Ctrl+O',openFile],['Open recent','',openRecent],['Your library','Ctrl+L',()=>goHome('lib')],['Add YouTube link…',''],['Start from a topic…',''],['Settings','Ctrl+,',()=>settings()]],
  Edit:[['Copy','Ctrl+C',()=>{const t=String(getSelection());if(!t)return toast('Select some text first');navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Could not copy'));}],['Find in file…','Ctrl+F',()=>openFind()]],
  View:[['Show or hide chat','Ctrl+J',()=>toggleChat()],['Zoom in','Ctrl+=',()=>zoom(.1)],['Zoom out','Ctrl+-',()=>zoom(-.1)],['Contents','',()=>toggleToc()],['Rotate pages','',()=>rotate()],['Light or dark theme','',toggleTheme],['Focus timer in the menu bar','',()=>window.focusTimer.toggleChip()]],
- Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Read aloud',''],['Voice tutor','',()=>startVoice()],['Solve a problem','',()=>openSolve()]],
+ Study:[['Flashcards…','Ctrl+1',()=>startTool('cards')],['Quiz…','Ctrl+2',()=>startTool('quiz')],['Fill-ins…','Ctrl+3',()=>startTool('fill')],['Study guide','Ctrl+4',()=>openNotes()],['Notes','',()=>go('notes')],['Read aloud',''],['Voice tutor','',()=>startVoice()],['Solve a problem','',()=>openSolve()]],
  Live:[['Host a live quiz…','',()=>liveStart()],['Join with a code…','',()=>liveStart(true)]],
  Community:[['Groups',''],['Challenges',''],['Leaderboard','']],
  Me:[['Profile','',()=>settings('account')],['Plan and credits','',()=>settings('plan')],['Settings','Ctrl+,',()=>settings()],['Sign out','',()=>signOut()]],
@@ -1542,7 +1560,7 @@ function selectionDone(){
   if(!S.doc)return;
   sel=readSelection();if(!sel.length)return hidePop();
   if(marking)return addMarks(sel,colour);
-  popMode='sel';showPop(hlRow()+`<button data-pop="copy">${icon('copy')}Copy</button><button data-pop="note">${icon('notes')}Add to guide</button><button data-pop="card">${icon('cards')}Flashcard</button>`+askRow(),getSelection().getRangeAt(0).getBoundingClientRect());
+  popMode='sel';showPop(hlRow()+`<button data-pop="copy">${icon('copy')}Copy</button><button data-pop="note">${icon('notes')}Add to guide</button><button data-pop="send">${icon('pencil')}Send to note</button><button data-pop="card">${icon('cards')}Flashcard</button>`+askRow(),getSelection().getRangeAt(0).getBoundingClientRect());
 }
 /* as pdf.js's own viewer does: while dragging, the catcher sits from the pointer down */
 $('view').addEventListener('pointerdown',e=>{const t=e.target.closest?.('.textLayer'),end=t?.querySelector('.endOfContent');if(!end||e.button||e.target===t)return;
@@ -1568,6 +1586,7 @@ $('pop').addEventListener('click',e=>{
   const text=sel.map(x=>x.text).join(' ').replace(/\s+/g,' ').trim();
   if(b.dataset.pop==='copy')navigator.clipboard?.writeText(sel.map(x=>x.text).join('\n').trim()).then(()=>toast('Copied'),()=>toast('Could not copy'));
   if(b.dataset.pop==='note')addQuote(esc(text),sel[0].p);
+  if(b.dataset.pop==='send')sendToNote(`<blockquote>${esc(text)}</blockquote>`,sel[0].p);
   if(b.dataset.pop==='card')cardFrom(text);
   if(b.dataset.pop==='remove'){marks[fileKey()]=myMarks().filter(m=>m!==hit);keepMarks();drawMarks();}
   if(b.dataset.pop==='clear'){marks[fileKey()]=[];keepMarks();drawMarks();toast('Highlights removed');}
@@ -1637,12 +1656,13 @@ function toEndState(){const l=$('log'),b=$('toEnd');b.hidden=!l.clientHeight||be
 function bubble(cls){$('hello').hidden=true;const d=document.createElement('div');d.className=cls;$('log').append(d);return d;}
 function actions(mine){
   const a=document.createElement('div');a.className='acts'+(mine?' mine':'');
-  a.innerHTML=`<button type="button" data-act="copy" aria-label="Copy" title="Copy">${icon('copy')}</button>${mine?`<button type="button" data-act="edit" aria-label="Edit" title="Edit">${icon('pencil')}</button>`:`<button type="button" data-act="report" aria-label="Report this answer" title="Report this answer">${icon('flag')}<span>Report</span></button>`}`;
+  a.innerHTML=`<button type="button" data-act="copy" aria-label="Copy" title="Copy">${icon('copy')}</button>${mine?'':`<button type="button" data-act="keep" aria-label="Send to note" title="Send to note">${icon('notes')}</button>`}${mine?`<button type="button" data-act="edit" aria-label="Edit" title="Edit">${icon('pencil')}</button>`:`<button type="button" data-act="report" aria-label="Report this answer" title="Report this answer">${icon('flag')}<span>Report</span></button>`}`;
   $('log').append(a);return a;
 }
 function chatAction(b){
   const acts=b.parentElement,msg=acts.previousElementSibling;
   if(b.dataset.act==='report')return feedback(msg._raw||msg.textContent);
+  if(b.dataset.act==='keep')return sendToNote(md(noFig(msg._raw||msg.textContent)),S.page);
   if(b.dataset.act==='copy'){navigator.clipboard?.writeText(noFig(msg._raw||msg.textContent)).then(()=>{b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),1500);},()=>toast('Could not copy'));return;}
   if(busy)return;
   const at=history_.indexOf(msg._entry);if(msg._entry&&at>=0)history_.splice(at,2);
@@ -1847,7 +1867,7 @@ const load_=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
 const packs=load_('mt-packs',{}),study=load_('mt-study',{}),guides=load_('mt-guide',{}),jobs={};
 const CARDS=[],QUIZ=[],FILLS=[],WHY={},ITEM_TOPIC={};
-const TOOLS={doc:'File',guide:'Study guide',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',guide:'notes',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
+const TOOLS={doc:'File',guide:'Study guide',notes:'Notes',cards:'Flashcards',quiz:'Quiz',fill:'Fill-ins',video:'Videos'},TOOLICON={doc:'file-text',guide:'notes',notes:'pencil',cards:'cards',quiz:'list-check',fill:'forms',video:'brand-youtube'};
 const RATES={cards:[0.2],quiz:[0.5],fill:[0.5]};
 const KINDS={cards:{tab:'Flashcards',noun:'cards',hint:'Flip and self-check',make:'generate-flashcards',type:'flashcards',key:'flashcards'},quiz:{tab:'Quiz',noun:'questions',hint:'Multiple choice with explanations',make:'generate-quiz',type:'quiz',key:'quiz'},fill:{tab:'Fill-ins',noun:'blanks',hint:'Type the missing word',make:'generate-fill-ins',type:'fill_in',key:'fill_in'}};
 const TIERS=['unfamiliar','learning','familiar','mastered'];
@@ -1882,7 +1902,7 @@ function asFill(f){
 }
 function fillSets(){
   const d=data();
-  for(const [list,src,as] of [[CARDS,d.cards,asCard],[QUIZ,d.quiz,asQuiz],[FILLS,d.fill,asFill]]){
+  for(const [list,src,as] of [[CARDS,[...d.cards,...(d.own||[])],asCard],[QUIZ,d.quiz,asQuiz],[FILLS,d.fill,asFill]]){
     list.length=0;
     for(const raw of src){const x=as(raw);if(x&&!d.removed.includes(x[0])){list.push(x);if(raw.topic)ITEM_TOPIC[x[0]]=raw.topic;}}
   }
@@ -2300,7 +2320,7 @@ function renderStudy(v){
 document.addEventListener('click',e=>{
   if(e.target.closest('#menu,#bar,#dlg,.filters'))return;
   const b=e.target.closest('button')||e.target.closest('.fcCard');if(!b||S.screen==='doc'&&!b.dataset.tool)return;
-  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','video'].includes(t)?go(t):startTool(t);}
+  if(b.dataset.tool){const t=b.dataset.tool;if(t==='home')return goHome();if(t==='lib')return goHome('lib');if(t==='open')return openFile();if(t==='settings')return settings();return ['doc','guide','notes','video'].includes(t)?go(t):startTool(t);}
   if(b.dataset.pick!==undefined)return pickOption(+b.dataset.pick);
   const a=b.dataset.act;
   if(a==='flip'){S.back=!S.back;const c=$('view').querySelector('.fcCard');c.classList.remove('fromLeft','fromRight');c.classList.toggle('flipped',S.back);sides();if(!byKey)c.focus({preventScroll:true});}
@@ -3389,6 +3409,84 @@ $('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t
 $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.dataset.say));
 $('vType').onsubmit=e=>{e.preventDefault();const t=$('vText').value.trim();if(t){$('vText').value='';vAsk(t);}};
 $('chatX').addEventListener('click',endVoice);
+
+/* ---------- notes: the student's own pages, kept on this computer ---------- */
+const NT={list:load_('mt-notes',[]),at:null,q:''};
+const ntKeep=()=>{if(!save_('mt-notes',NT.list))toast('Could not save. This computer is out of space for notes.');};
+const ntNow=()=>NT.list.find(n=>n.id===NT.at);
+const ntText=h=>new DOMParser().parseFromString(h.replace(/<\/(p|div|h2|li|blockquote)>|<br>/gi,'$&\n'),'text/html').body.textContent;
+/* a line such as "Osmosis == water moving across a membrane" is a flashcard waiting to be made */
+const ntPairs=n=>ntText(n.html).split('\n').map(l=>l.split('==')).filter(p=>p.length===2&&p[0].trim()&&p[1].trim()).map(p=>({front:p[0].trim(),back:p[1].trim()}));
+const ntFile=()=>S.doc?{key:S.doc.key,name:S.name}:{};
+function ntNew(title=''){const n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,html:'',at:Date.now(),...ntFile()};NT.list.unshift(n);NT.at=n.id;ntKeep();return n;}
+/* from a highlight or an answer: it joins this file's note, made the first time */
+function sendToNote(html,page){
+  const key=fileKey(),n=ntMine().find(x=>x.key===key)||ntNew(S.name.replace(/\.[^.]+$/,''));
+  n.html+=html+(S.doc.virtual||!S.doc.pages?'':`<p><span class="pref" contenteditable="false" data-page="${page}">Page ${page+1}</span></p>`);
+  n.at=Date.now();NT.at=n.id;ntKeep();toast('Added to your note');
+}
+/* the open file's notes, newest first */
+const ntMine=()=>NT.list.filter(n=>n.key===fileKey()).sort((a,b)=>b.at-a.at);
+function ntItems(){
+  const q=NT.q.toLowerCase(),mine=ntMine(),list=mine.filter(n=>!q||(n.title+' '+ntText(n.html)).toLowerCase().includes(q));
+  return list.map(n=>`<button type="button" data-note="${n.id}" aria-current="${n.id===NT.at}"><b>${esc2(n.title||'Untitled')}</b><small>${esc2(when(n.at)+' · '+(ntText(n.html).trim().slice(0,60)||'Empty'))}</small></button>`).join('')
+    ||`<small class="muted">${mine.length?'No notes match.':'No notes for this file yet.'}</small>`;
+}
+function ntMeta(){
+  const n=ntNow(),el=$('view').querySelector('.ntMeta');if(!n||!el)return;
+  const words=ntText(n.html).split(/\s+/).filter(Boolean).length,pairs=ntPairs(n).length;
+  el.innerHTML=`<span>${words} word${words===1?'':'s'}</span>`
+    +(pairs?`<button type="button" class="flat" data-nt="cards">${icon('cards')}Make ${pairs} flashcard${pairs===1?'':'s'}</button>`:'')
+    +`<button type="button" class="flat" data-nt="delete">Delete</button>`;
+}
+function renderNotes(v){
+  if(ntNow()?.key!==fileKey())NT.at=ntMine()[0]?.id||null;
+  const n=ntNow();
+  v.innerHTML=`<div class="ntWrap"><aside class="ntList"><div class="ntTop"><b>Notes</b><button type="button" class="flat ib" data-nt="new" aria-label="New note" title="New note">${icon('plus')}</button></div>
+    <input type="search" class="ntFind" placeholder="Search notes" aria-label="Search notes" value="${esc2(NT.q)}"><div class="ntItems">${ntItems()}</div></aside>
+    <div class="ntPage">${n?`<div class="ntSheet"><div class="ntMeta"></div><input class="ntTitle" aria-label="Title" placeholder="Untitled" value="${esc2(n.title)}">
+      <div class="ntBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-empty="Start writing. Type - for a list, # for a heading, or Question == Answer for a flashcard.">${n.html}</div></div>`
+    :`<div class="ntNone"><p>Write your own notes on this file.</p><button type="button" class="go" data-nt="new">New note</button></div>`}</div></div>
+    <div class="ntBar" role="toolbar" aria-label="Formatting" hidden>${[['bold','<b>B</b>','Bold'],['italic','<i>I</i>','Italic'],['underline','<u>U</u>','Underline'],['h2','H','Heading'],['insertUnorderedList','• List','Bulleted list'],['insertOrderedList','1. List','Numbered list'],['blockquote','“ ”','Quote']].map(([c,face,t])=>`<button type="button" data-fx="${c}" title="${t}" aria-label="${t}">${face}</button>`).join('')}</div>`;
+  ntMeta();
+}
+const ntBody=()=>$('view').querySelector('.ntBody');
+function ntSave(){const n=ntNow(),b=ntBody();if(!n||!b)return;n.html=b.textContent.trim()||b.querySelector('li,.pref')?untexHtml(b):'';n.title=$('view').querySelector('.ntTitle').value;n.at=Date.now();ntKeep();ntMeta();$('view').querySelector('.ntItems').innerHTML=ntItems();}
+const ntFormat=c=>{document.execCommand(c==='h2'||c==='blockquote'?'formatBlock':c,false,c==='h2'||c==='blockquote'?c:undefined);ntSave();};
+$('view').addEventListener('click',e=>{
+  if(S.screen!=='notes')return;
+  const item=e.target.closest('[data-note]');if(item){NT.at=item.dataset.note;return render();}
+  const page=e.target.closest('.ntBody .pref');
+  if(page){if(S.doc.virtual)return;go('doc');S.page=+page.dataset.page;jump(S.page);return status();}
+  const a=e.target.closest('[data-nt]')?.dataset.nt;
+  if(a==='new'){NT.q='';ntNew();render();return $('view').querySelector('.ntTitle').focus();}
+  if(a==='delete'){const n=ntNow();return dialog('Delete this note?',`<p>“${esc2(n.title||'Untitled')}” will be removed from this computer.</p>`,'Delete',()=>{NT.list=NT.list.filter(x=>x!==n);NT.at=null;ntKeep();render();toast('Removed');});}
+  if(a==='cards'){const d=data(),have=new Set([...d.cards,...(d.own||[])].map(c=>c.front||c.question)),fresh=ntPairs(ntNow()).filter(c=>!have.has(c.front));
+    if(!fresh.length)return toast('You already have those cards');
+    d.own=[...(d.own||[]),...fresh];save_('mt-study',study);fillSets();toast(`${fresh.length} flashcard${fresh.length===1?'':'s'} added`);}
+});
+$('view').addEventListener('input',e=>{
+  if(S.screen!=='notes')return;
+  if(e.target.matches('.ntFind')){NT.q=e.target.value;$('view').querySelector('.ntItems').innerHTML=ntItems();return;}
+  if(!e.target.closest('.ntTitle,.ntBody'))return;
+  // "# ", "- ", "1. " and "> " at the start of a line shape it, as they do in most note apps.
+  const sel_=getSelection(),node=sel_.anchorNode;
+  if(e.data&&/\s/.test(e.data)&&e.target.closest('.ntBody')&&node?.nodeType===3&&!node.previousSibling){
+    const typed=node.textContent.slice(0,sel_.anchorOffset).replace(/\u00a0/g,' '),c={'# ':'h2','- ':'insertUnorderedList','* ':'insertUnorderedList','1. ':'insertOrderedList','> ':'blockquote'}[typed];
+    if(c){const r=document.createRange();r.setStart(node,0);r.setEnd(node,sel_.anchorOffset);sel_.removeAllRanges();sel_.addRange(r);document.execCommand('delete');return ntFormat(c);}
+  }
+  ntSave();
+});
+$('view').addEventListener('paste',e=>{if(S.screen!=='notes'||!e.target.closest('.ntBody'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});
+$('view').addEventListener('drop',e=>{if(S.screen==='notes'&&e.target.closest('.ntBody')){e.preventDefault();e.stopPropagation();}});
+$('view').addEventListener('keydown',e=>{if(S.screen==='notes'&&e.key==='Enter'&&e.target.matches('.ntTitle')){e.preventDefault();ntBody().focus();}});
+$('view').addEventListener('pointerdown',e=>{const b=e.target.closest('.ntBar button');if(b){e.preventDefault();ntFormat(b.dataset.fx);}});
+$('view').addEventListener('keydown',e=>{const b=e.target.closest('.ntBar button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ntFormat(b.dataset.fx);}});
+document.addEventListener('selectionchange',()=>{
+  const bar=$('view').querySelector('.ntBar');if(!bar)return;
+  const s_=getSelection(),inside=!s_.isCollapsed&&ntBody()?.contains(s_.anchorNode);bar.hidden=!inside;
+  if(inside){const r=s_.getRangeAt(0).getBoundingClientRect();bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left+r.width/2-bar.offsetWidth/2))+'px';bar.style.top=Math.max(8,r.top-bar.offsetHeight-8)+'px';}
+});
 
 /* ---------- settings: as designed, filled from the signed-in account ---------- */
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
