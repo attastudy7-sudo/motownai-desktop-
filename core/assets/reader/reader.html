@@ -360,7 +360,7 @@ aside.voice #hist{display:grid;visibility:hidden}
 /* join, as on the web */
 .lv.home,.lv.join,.lv.lobby:not(.steps){justify-content:flex-start;padding-top:0;gap:0}
 .lvTop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0;padding:0;border:0;background:none;flex:none}
-.lvTop.solo{justify-content:center}
+.lvTop.solo{justify-content:center;position:relative}#view .lv .lvTop.solo button{position:absolute;left:0;display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 14px 0 10px}
 .lvTop b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view .lv .lvTop button,.lvTop>span{width:44px;height:44px;flex:none}
 #view .lv .lvTop button{display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:var(--bg-secondary)}
@@ -507,6 +507,7 @@ input,select,textarea{accent-color:var(--text-secondary)}
 /* generate notes: one quiet suggestion row */
 #genNotes{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;background:var(--bg-secondary);border:1px solid transparent}
 #genNotes[hidden]{display:none}
+#notes.noGuide>#gbar,#notes.noGuide>#genNotes{display:none}#notes.noGuide #pad{display:flex;flex-direction:column}#pad .gdNone h2{flex:none}#pad .gdNone p{margin:0;font-size:13px}#pad .gdNone h2{font-size:21px;margin:0}#pad .gdNone .fcCta{font-size:14px}#notes.noGuide #pad{padding:24px}
 #genNotes .gi{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--bg-card);flex-shrink:0}
 #genNotes .gt{flex:1;min-width:0;display:flex;flex-direction:column}#genNotes b{font-weight:600}#genNotes small{color:var(--text-secondary);font-size:12px}
 #genNotes .go{color:var(--text-secondary);transition:transform 160ms var(--ease-out)}
@@ -2300,11 +2301,12 @@ document.addEventListener('input',e=>{
 /* the videos the site found for this pack */
 const videos={};
 async function renderVideos(v,at=0){
-  const id=packs[fileKey()],note=t=>{v.innerHTML=`<p class="vdNote">${t}</p>`;};
+  const id=packs[fileKey()],note=(t,retry)=>{v.innerHTML=retry?`<div class="center fcWrap"><div class="fcState">${icon('brand-youtube')}<h2>Couldn’t load videos</h2><p class="muted">${t}</p><button type="button" class="fcCta" data-vretry>Try again</button></div></div>`:`<p class="vdNote">${t}</p>`;
+    const b=v.querySelector('[data-vretry]');if(b)b.onclick=()=>renderVideos(v,at);};
   if(!videos[id]){note('Loading…');
     try{const j=await api(`/library/pack/${id}/videos-data`),list=(j.videos||[]).filter(x=>/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(x.embed_url));
       if(j.ready&&list.length)videos[id]=list;
-    }catch(e){if(S.screen==='video')note(e instanceof Stop&&e.message!=='signin'?esc2(e.message):'Sign in to see this pack’s videos.');return;}}
+    }catch(e){if(S.screen==='video')note(e instanceof Stop&&e.message!=='signin'?esc2(e.message):'Sign in to see this pack’s videos.',true);return;}}
   if(S.screen!=='video'||packs[fileKey()]!==id)return;
   const list=videos[id];
   if(!list)return note('No videos for this pack yet.');
@@ -2372,7 +2374,8 @@ const persist=()=>save_('mt-guide',guides);
 function renderPad(){
   const list=getGuide();if(shownGuide!==fileKey())setEditing(false);shownGuide=fileKey();$('editBtn').hidden=!list.length;
   $('pad').innerHTML=list.length?list.map((x,i)=>`<section class="gs" data-i="${i}"><header><h2>${esc2(x.t)}</h2>${x.id?`<button class="flat" data-sec="reset" aria-label="Reset to original" title="Reset to original">${icon('arrow-back-up')}</button><button class="flat" data-sec="regen" aria-label="Write this section again" title="Regenerate section">${icon('refresh')}</button>`:''}</header><div class="body" contenteditable="${editing}" role="textbox" aria-multiline="true" aria-label="${esc2(x.t)}">${clean(x.html)}</div></section>`).join('')
-    :`<p class="muted">${esc2(jobs['guide'+fileKey()]||'No study guide for this file yet.')}</p>`;
+    :`<div class="fcState gdNone">${icon('notes')}<h2>No study guide yet</h2><p class="muted">${esc2(jobs['guide'+fileKey()]||'Sections written from this file, which you can edit.')}</p><button type="button" class="fcCta" data-gd="make"${jobs['guide'+fileKey()]?' disabled':''}>Generate study guide</button></div>`;
+  $('notes').classList.toggle('noGuide',!list.length);
   drawSecs();showSection(Math.min(secAt,Math.max(0,list.length-1)));guideState();
 }
 function guideState(saved){
@@ -2608,6 +2611,7 @@ $('fmt').onclick=e=>{const b=e.target.closest('button[data-cmd]');if(!b)return;c
 };
 $('swatches').onclick=e=>{const b=e.target.closest('[data-ink]');if(!b)return;document.execCommand('styleWithCSS',false,true);
   edit(b.dataset.ink==='color'?'foreColor':'hiliteColor',b.dataset.v);document.execCommand('styleWithCSS',false,false);$('swatches').hidden=true;};
+$('pad').addEventListener('click',e=>{if(e.target.closest('[data-gd=make]'))$('genNotes').onclick();});
 $('genNotes').onclick=()=>dialog('Generate study guide',`<p>Motown AI writes a guide from “${esc2(S.name)}”. It uses 1 credit for each section.</p>${packs[fileKey()]?'':'<p class="muted">This saves the file to your Motown AI library.</p>'}`,'Generate',makeGuide);
 const chatHistory=()=>{if(!chats.length)return toast('No earlier chats yet');
   dialog('Chat history',picks(chats.map(c=>[esc(c.title),'','message-2'])));
@@ -2639,11 +2643,11 @@ function renderSolve(v){
       :`<section class="svPaper done"><h3>${esc2(P.title)}</h3><p>${P.questions.length} question${P.questions.length===1?'':'s'} found</p><ol>${P.questions.slice(0,5).map(q=>`<li>${esc2(q.question||'')}</li>`).join('')}</ol><div class="svRow"><button type="button" class="svGo" data-sv="practise">Practise as a quiz</button><button type="button" data-sv="nopaper">Discard</button></div></section>`)+'<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden data-kind="paper">'
     :(prefs.noPaper?'':`<div class="svOffer"><button type="button" class="svPaper" data-sv="paper">${icon('file-text')}<span><b>Have a past paper or worksheet?</b>Pull out its questions and practise them as a quiz.</span></button><button type="button" class="svX" data-sv="hidepaper" aria-label="Dismiss" data-tip="Dismiss">${icon('x')}</button></div>`)+`<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden data-kind="paper">`;
   v.innerHTML=`<div class="sv${solving?' solving':''}">${solving?`
-      <header class="svHead">${S.doc?'<button type="button" data-sv="back">Back to file</button>':''}<span>${esc2(SV.subject)}</span><button type="button" data-sv="new">${icon('plus')}New problem</button></header>
+      <header class="svHead"><button type="button" data-sv="back">${S.doc?'Back to file':'Home'}</button><span>${esc2(SV.subject)}</span><button type="button" data-sv="new">${icon('plus')}New problem</button></header>
       ${SV.thread.map((t,i)=>`<article><div class="svAsk">${t.shots.length?`<div class="svShots">${svShots(t.shots)}</div>`:t.had?'<p class="muted">Screenshot</p>':''}${t.q?`<p>${esc2(t.q)}</p>`:''}</div>
         ${t.a?`<div class="svAns">${t.a}<div class="svRow">${S.doc&&!S.doc.virtual&&!t.signin?`<button type="button" data-sv="card" data-i="${i}">${icon('cards')}Make a flashcard</button>`:''}<button type="button" data-sv="copy" data-i="${i}">Copy</button></div></div>`:`<div class="think" role="status"><i aria-hidden="true"></i><span>Working it out…</span></div>`}</article>`).join('')}
       ${composer(true)}`:`
-      ${S.doc?'<button type="button" class="svBack" data-sv="back">Back to file</button>':''}<h1>Solve a problem</h1><p class="svSub">Type it, paste a screenshot, or drop a photo. You get the working, not just the answer.</p>
+      <button type="button" class="svBack" data-sv="back">${S.doc?'Back to file':'Home'}</button><h1>Solve a problem</h1><p class="svSub">Type it, paste a screenshot, or drop a photo. You get the working, not just the answer.</p>
       ${composer(false)}${paper}
       ${SV.recent.length?`<section class="svRecent"><h3>Recent</h3>${SV.recent.map((r,i)=>`<button type="button" data-sv="open" data-i="${i}"><span>${esc2(r.title)}</span><small>${esc2(r.subject)}</small></button>`).join('')}</section>`:''}`}
     </div>`;
@@ -2717,7 +2721,7 @@ function quizFrom(key,name,questions){
 function openSolve(){S.screen='solve';render();$('view').querySelector('textarea')?.focus({preventScroll:true});}
 $('view').addEventListener('click',e=>{
   const b=e.target.closest('[data-sv]');if(!b||S.screen!=='solve')return;const a=b.dataset.sv,i=+b.dataset.i;
-  if(a==='back'){S.screen='doc';render();}
+  if(a==='back'){if(!S.doc)return goHome();S.screen='doc';render();}
   if(a==='signin')gate('signin');
   if(a==='pick')$('view').querySelector('[data-kind=shot]').click();
   if(a==='paper')$('view').querySelector('[data-kind=paper]').click();
@@ -3090,7 +3094,7 @@ function lvHtml(){
     <footer class="lvFoot">${back===true?`<button type="button" class="lvQuiet" data-lv="back">${icon('chevron-left')}Back</button>`:back||''}<p class="lvErr" aria-live="polite"></p>${next}</footer>`;
   const next=(to,label='Continue')=>`<button type="button" class="lvCta" data-lv="${to}">${label}</button>`;
   const bar=(back,title)=>`<header class="lvTop"><button type="button" data-lv="${back}" aria-label="${back==='home'?'Back':'Leave'}">${icon(back==='home'?'chevron-left':'x')}</button><b>${title}</b><span></span></header>`;
-  if(LV.stage==='home')return `<header class="lvTop solo"><b>Live quiz</b></header><form class="lvMid" data-form="join"><h1>Join a quiz</h1>
+  if(LV.stage==='home')return `<header class="lvTop solo"><button type="button" data-lv="out">${icon('chevron-left')}${S.doc?'Back to file':'Home'}</button><b>Live quiz</b></header><form class="lvMid" data-form="join"><h1>Join a quiz</h1>
     <input class="lvIn code" name="code" maxlength="12" placeholder="Game code" aria-label="Game code" autocomplete="off" spellcheck="false">
     <p class="lvErr" aria-live="polite"></p><button class="lvBtn">Join</button><button type="button" class="lvBtn alt" data-lv="source">Host a quiz</button></form>`;
   if(LV.stage==='join'){
@@ -3164,6 +3168,7 @@ async function lvEnter(code){
 }
 $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-lv]');if(!b||S.screen!=='live')return;const a=b.dataset.lv,v=b.dataset.v;
+  if(a==='out'){if(!S.doc)return goHome();S.screen='doc';return render();}
   if(a==='home')return lvHome();
   if(a==='source')return lvGo('source');
   if(a==='pickSource'){LV.source=v;LV.pick=null;if(v!=='pick'&&LV.count==='all')LV.count=10;lvGo(v==='file'?'settings':'content');
@@ -3421,9 +3426,28 @@ $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.datase
 $('vType').onsubmit=e=>{e.preventDefault();const t=$('vText').value.trim();if(t){$('vText').value='';vAsk(t);}};
 $('chatX').addEventListener('click',endVoice);
 
-/* ---------- notes: the student's own pages, kept on this computer ---------- */
+/* ---------- notes: the student's own pages, kept here and backed up to the account ---------- */
 const NT={list:load_('mt-notes',[]),at:null,q:''};
-const ntKeep=()=>{if(!save_('mt-notes',NT.list))toast('Could not save. This computer is out of space for notes.');};
+const ntKeep=()=>{if(!save_('mt-notes',NT.list))toast('Could not save. This computer is out of space for notes.');ntSoon();};
+/* Backup: the newest copy of each note wins. A deleted note leaves its id behind so it stays deleted.
+   Each note carries the account that backed it up, so the server never moves it to someone else's. */
+let ntGone=load_('mt-notes-gone',{}),ntTimer,ntBusy=false;
+const ntSoon=()=>{clearTimeout(ntTimer);ntTimer=setTimeout(ntSync,4000);};
+async function ntSync(){
+  if(ntBusy)return ntSoon();ntBusy=true;
+  try{
+    const j=await api('/api/desktop-notes/sync',{method:'POST',json:{notes:NT.list,gone:ntGone}});
+    const mine=new Map(NT.list.map(n=>[n.id,n]));let news=false;
+    for(const n of j.notes){const have=mine.get(n.id);if((ntGone[n.id]||0)>=n.at)continue;
+      if(!have||n.at>have.at){mine.set(n.id,n);news=true;}else have.u=j.owner;}
+    for(const [id,at] of Object.entries(j.gone||{}))if(mine.get(id)&&mine.get(id).at<=at){mine.delete(id);news=true;}
+    NT.list=[...mine.values()];save_('mt-notes',NT.list);
+    /* never redraw under the student's cursor */
+    if(news&&S.screen==='notes'&&!document.activeElement?.closest('.ntTitle,.ntBody,.ntFind'))render();
+  }catch(_){/* signed out or offline: it stays on this computer and goes up next time */}
+  ntBusy=false;
+}
+addEventListener('online',ntSoon);
 const ntNow=()=>NT.list.find(n=>n.id===NT.at);
 const ntText=h=>new DOMParser().parseFromString(h.replace(/<\/(p|div|h2|li|blockquote)>|<br>/gi,'$&\n'),'text/html').body.textContent;
 /* a line such as "Osmosis == water moving across a membrane" is a flashcard waiting to be made */
@@ -3472,7 +3496,7 @@ $('view').addEventListener('click',e=>{
   if(page){if(S.doc.virtual)return;go('doc');S.page=+page.dataset.page;jump(S.page);return status();}
   const a=e.target.closest('[data-nt]')?.dataset.nt;
   if(a==='new'){NT.q='';ntNew();render();return $('view').querySelector('.ntTitle').focus();}
-  if(a==='delete'){const n=ntNow();return dialog('Delete this note?',`<p>“${esc2(n.title||'Untitled')}” will be removed from this computer.</p>`,'Delete',()=>{NT.list=NT.list.filter(x=>x!==n);NT.at=null;ntKeep();render();toast('Removed');});}
+  if(a==='delete'){const n=ntNow();return dialog('Delete this note?',`<p>“${esc2(n.title||'Untitled')}” will be deleted.</p>`,'Delete',()=>{ntGone[n.id]=Date.now();save_('mt-notes-gone',ntGone);NT.list=NT.list.filter(x=>x!==n);NT.at=null;ntKeep();render();toast('Removed');});}
   if(a==='cards'){const d=data(),have=new Set([...d.cards,...(d.own||[])].map(c=>c.front||c.question)),fresh=ntPairs(ntNow()).filter(c=>!have.has(c.front));
     if(!fresh.length)return toast('You already have those cards');
     d.own=[...(d.own||[]),...fresh];save_('mt-study',study);fillSets();toast(`${fresh.length} flashcard${fresh.length===1?'':'s'} added`);}
@@ -3631,7 +3655,7 @@ async function loadMe(){
     const res=await fetch('/api/credits/balance',{headers:{'X-Requested-With':'XMLHttpRequest'}});
     if(res.headers.get('x-motown-offline'))throw new Stop('offline');
     if(res.status===401){ME=CREDITS=null;meState='out';return;}
-    CREDITS=await res.json();ME=await fetchMe();meState=ME?'in':'error';
+    CREDITS=await res.json();ME=await fetchMe();meState=ME?'in':'error';if(ME)ntSoon();
   }catch(e){meState=navigator.onLine?'error':'offline';}
   paintAcct();
 }
