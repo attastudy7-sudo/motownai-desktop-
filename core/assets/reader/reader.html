@@ -3242,7 +3242,7 @@ function signOut(){
 var V={on:false,turns:0};
 const Recog=window.SpeechRecognition||window.webkitSpeechRecognition,synthV=window.speechSynthesis,calm=matchMedia('(prefers-reduced-motion: reduce)');
 const vLabels={listening:'Listening',thinking:'Thinking',speaking:'Speaking',muted:'Muted'};
-function vHint(t){$('vHint').textContent=t??({listening:V.noMic?'Type your question below.':'Just talk. Pause when you’re done.',thinking:'',speaking:'Tap the orb to interrupt',muted:'Unmute to keep talking'})[V.phase];}
+function vHint(t){$('vHint').textContent=t??({listening:V.noMic?'Type your question below.':'Just talk. Pause when you’re done.',thinking:'',speaking:V.noMic?'Tap the orb to interrupt':'Start talking to interrupt',muted:'Unmute to keep talking'})[V.phase];}
 function vPhase(p){V.phase=p;$('voice').dataset.phase=p;$('vState').textContent=p==='listening'&&V.noMic?'Ready':vLabels[p];vHint();}
 function vCaption(who,text){
   let el=$('vCaps').querySelector(`[data-who="${who}"]`);
@@ -3253,7 +3253,7 @@ function startVoice(){
   if(V.on)return;
   if(!S.doc)return toast('Open a file first');
   if(S.screen!=='doc'&&S.screen!=='guide')go('doc');S.chat=prefs.chat=true;render();
-  Object.assign(V,{on:true,mode:'chat',muted:false,amp:0,kick:0,t:0,noMic:!Recog,history:[],queue:[],audio:null,stop:null,page:-1});
+  Object.assign(V,{on:true,mode:'chat',muted:false,amp:0,kick:0,t:0,noMic:!Recog,history:[],queue:[],audio:null,words:new Set(),floor:.05,loud:0,held:false,stop:null,page:-1});
   $('chat').classList.add('voice');$('voice').hidden=false;$('vCaps').replaceChildren();$('vType').hidden=!V.noMic;
   vMode('chat');vMuteButton();vCaptions();vListen();if(!V.noMic)vMicLevel();V.raf=requestAnimationFrame(vDraw);$('orb').focus({preventScroll:true});
 }
@@ -3267,15 +3267,37 @@ function vMode(m){V.mode=m;$('vMode').textContent={chat:'Chat mode',quiz:'Quiz m
 function vDeaf(){const r=V.rec;V.rec=null;clearTimeout(V.commit);try{r?.abort();}catch(_){}}
 function vNoMic(why){V.noMic=true;V.rec=null;$('vType').hidden=false;vPhase('listening');vHint(why+' Type your question below.');}
 function vListen(){
-  if(!V.on)return;vDeaf();vPhase(V.muted?'muted':'listening');
-  if(V.muted||V.noMic)return;
+  if(!V.on)return;vDeaf();vPhase(V.muted?'muted':'listening');vHear();
+}
+const vWords=t=>t.toLowerCase().match(/[\p{L}\p{N}']+/gu)||[];
+/* The mic stays open while the tutor thinks and talks, so you can cut in. Words it is saying itself do not count. */
+function vBargeIn(said){
+  const words=vWords(said),fresh=words.filter(w=>!V.words.has(w));
+  if(!fresh.some(w=>w==='stop'||w==='wait')&&(fresh.length<2||fresh.length*2<words.length))return '';
+  // Still thinking means you had not finished: keep the first half of the question.
+  const before=V.phase==='thinking'&&V.asking?V.asking+' ':'';
+  const all=said.split(/\s+/),from=all.findIndex(w=>vWords(w).some(x=>!V.words.has(x)));
+  vQuiet();vPhase('listening');$('vCaps').replaceChildren();
+  return before+all.slice(Math.max(0,from)).join(' ');
+}
+function vHear(){
+  vDeaf();if(!V.on||V.muted||V.noMic)return;
   const r=new Recog();let final='';r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';
   r.onresult=e=>{if(r!==V.rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)final+=x[0].transcript+' ';else interim+=x[0].transcript;}
-    const said=(final+interim).trim();if(!said)return;vCaption('you',said);V.kick=.5;
+    let said=(final+interim).trim();if(!said)return;
+    if(V.phase!=='listening'){said=vBargeIn(said);if(!said){if(!interim)final='';return;}final=interim?'':said+' ';}
+    vCaption('you',said);V.kick=.5;
     clearTimeout(V.commit);V.commit=setTimeout(()=>vAsk(said),interim?1800:1200);};
   r.onerror=e=>{if(r!==V.rec)return;if(['not-allowed','audio-capture','network','service-not-allowed','language-not-supported'].includes(e.error))vNoMic(e.error==='network'?'Voice input is not working on this computer.':'The microphone is blocked.');};
-  r.onend=()=>{if(r===V.rec&&V.on&&V.phase==='listening')setTimeout(()=>{if(r===V.rec)vListen();},400);};
+  r.onend=()=>{if(r===V.rec&&V.on)setTimeout(()=>{if(r===V.rec)vHear();},400);};
   V.rec=r;try{r.start();}catch(_){vNoMic('Voice input is not working on this computer.');}
+}
+/* Pause the moment a voice is heard over the tutor; carry on if it turns out not to be words. */
+function vHold(level,now){
+  const loud=level>Math.max(.16,V.floor*2.5);
+  if(loud){V.loud++;V.lastLoud=now;}else{V.loud=0;if(!V.held)V.floor+=(level-V.floor)*.05;}
+  if(!V.held&&V.loud>12){V.held=true;V.audio?.pause();synthV?.pause();}
+  else if(V.held&&now-V.lastLoud>1500){V.held=false;V.audio?.play().catch(()=>{});synthV?.resume();if(!V.speaking)vPlay(V.turns);}
 }
 function vMicLevel(){
   navigator.mediaDevices?.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(st=>{
@@ -3284,7 +3306,7 @@ function vMicLevel(){
   }).catch(()=>{});
 }
 /* stop whatever is being fetched or said */
-function vQuiet(){V.turns++;V.stop?.abort();V.stop=null;V.queue.forEach(n=>n.el&&URL.revokeObjectURL(n.el.src));V.queue=[];if(V.audio){V.audio.onended=V.audio.onerror=null;V.audio.pause();URL.revokeObjectURL(V.audio.src);V.audio=null;}synthV?.cancel();V.speaking=false;}
+function vQuiet(){V.turns++;V.stop?.abort();V.stop=null;V.queue.forEach(n=>n.el&&URL.revokeObjectURL(n.el.src));V.queue=[];if(V.audio){V.audio.onended=V.audio.onerror=null;V.audio.pause();URL.revokeObjectURL(V.audio.src);V.audio=null;}synthV?.cancel();synthV?.resume();V.speaking=V.held=false;V.loud=0;}
 /* load each piece as it arrives, so the next one starts the moment this one ends */
 function vReady(n){
   if(!n.audio_b64)return n;
@@ -3295,7 +3317,7 @@ function vReady(n){
 }
 /* the narrator's audio arrives a sentence at a time and plays in order */
 function vPlay(turn){
-  if(turn!==V.turns||!V.on||V.speaking)return;
+  if(turn!==V.turns||!V.on||V.speaking||V.held)return;
   const next=V.queue.shift();
   if(!next){if(V.ended)vListen();return;}
   V.speaking=true;vPhase('speaking');
@@ -3306,10 +3328,10 @@ function vPlay(turn){
   else{$('voice').classList.add('cc');setTimeout(done,Math.min(6000,next.text.length*55));} /* no voice here: show the words */
 }
 async function vAsk(said){
-  if(!V.on)return;vDeaf();vQuiet();const turn=V.turns;
+  if(!V.on)return;vQuiet();const turn=V.turns;V.asking=said;V.words=new Set();
   const t=said.toLowerCase();
   if(/back to chat|stop (the )?quiz/.test(t))vMode('chat');else if(/quiz me|quiz mode/.test(t))vMode('quiz');else if(/explain/.test(t))vMode('explain');
-  $('vCaps').replaceChildren();vCaption('you',said);vPhase('thinking');
+  $('vCaps').replaceChildren();vCaption('you',said);vPhase('thinking');vHear();
   const stop=V.stop=new AbortController();let heard='',reply='';V.ended=false;
   const fail=msg=>{if(turn!==V.turns)return;vListen();vHint(msg);};
   try{
@@ -3324,12 +3346,12 @@ async function vAsk(said){
     for(;;){const {value,done}=await r.read();if(done||turn!==V.turns)break;buf+=dec.decode(value,{stream:true});
       const parts=buf.split('\n\n');buf=parts.pop();
       for(const part of parts){if(!part.startsWith('data: '))continue;let e;try{e=JSON.parse(part.slice(6));}catch(_){continue;}
-        if(e.type==='audio'){heard+=(heard?' ':'')+e.text;vCaption('tutor',heard);V.queue.push(vReady(e));vPlay(turn);}
+        if(e.type==='audio'){heard+=(heard?' ':'')+e.text;V.words=new Set(vWords(heard));vCaption('tutor',heard);V.queue.push(vReady(e));vPlay(turn);}
         else if(e.type==='done')reply=e.reply||'';}}
     if(turn!==V.turns)return;
     const answer=heard||reply;
     if(!answer)return fail('No reply came back. Try again.');
-    if(!heard){vCaption('tutor',answer);V.queue.push({text:answer});}
+    if(!heard){vCaption('tutor',answer);V.queue.push({text:answer});V.words=new Set(vWords(answer));}
     V.history.push({role:'user',content:said},{role:'assistant',content:answer});
     /* the spoken turn is kept in the chat too */
     const mine=bubble('me');mine.textContent=said;mine.dataset.q=mine._raw=said;actions(true);const out=bubble('ai');out.innerHTML=md(answer);out._raw=answer;actions(false);
@@ -3349,6 +3371,7 @@ function vDraw(now){
   if(V.phase==='speaking')target=.22+.28*Math.abs(Math.sin(t*7.3)*Math.sin(t*2.1))+V.kick*.45;
   if(V.phase==='thinking')target=.1+.05*Math.sin(t*3.4);
   if(V.phase==='muted')target=0;
+  if(V.phase==='speaking'&&V.meter&&!V.noMic&&!V.muted){const a=new Uint8Array(V.meter.frequencyBinCount);V.meter.getByteTimeDomainData(a);vHold(Math.min(1,Math.sqrt(a.reduce((m,x)=>m+((x-128)/128)**2,0)/a.length)*3.2),now);if(V.held)target=.08;}
   V.kick*=.86;V.amp+=(target-V.amp)*(target>V.amp?.3:.08);
   const a=Math.min(1,V.amp),ink=getComputedStyle($('voice')).color,R=62+a*(still?6:16);
   g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,260,260);g.translate(130,130);g.fillStyle=ink;g.strokeStyle=ink;
@@ -3362,7 +3385,7 @@ $('voiceBtn').innerHTML=icon('voice-bars');$('voiceBtn').onclick=startVoice;
 $('orb').onclick=vInterrupt;
 $('vCc').onclick=()=>{prefs.captions=!prefs.captions;keepPrefs();vCaptions();};
 $('vEnd').onclick=()=>{endVoice();$('q').focus({preventScroll:true});};
-$('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t.enabled=!V.muted);vMuteButton();if(V.muted){if(V.phase==='listening'){vDeaf();vPhase('muted');}}else if(V.phase==='muted')vListen();};
+$('vMute').onclick=()=>{V.muted=!V.muted;V.stream?.getAudioTracks().forEach(t=>t.enabled=!V.muted);vMuteButton();if(V.muted){vDeaf();if(V.held){V.held=false;V.audio?.play().catch(()=>{});synthV?.resume();}if(V.phase==='listening')vPhase('muted');}else if(V.phase==='muted')vListen();else vHear();};
 $('voice').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>vAsk(b.dataset.say));
 $('vType').onsubmit=e=>{e.preventDefault();const t=$('vText').value.trim();if(t){$('vText').value='';vAsk(t);}};
 $('chatX').addEventListener('click',endVoice);
@@ -3532,6 +3555,8 @@ function pane(key){
   box.querySelectorAll('[data-st-timer]').forEach(x=>x.onchange=()=>window.focusTimer.toggleChip());
   box.querySelectorAll('[data-bind]').forEach(b=>b.onclick=()=>{recording=b.dataset.bind;repane(key,`[data-bind="${recording}"]`);});
   box.querySelectorAll('[data-unbind]').forEach(b=>b.onclick=()=>{recording=null;setKey(b.dataset.unbind,'');repane(key,`[data-bind="${b.dataset.unbind}"]`);});
+  // The window answers this itself (src-tauri): the page never actually goes anywhere.
+  box.querySelectorAll('[data-update]').forEach(b=>b.onclick=()=>{if(!window.__TAURI_INTERNALS__)return toast('Updates are checked in the installed app');toast('Checking for updates…');location.href='/__desktop/check-update';});
   box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{
     if(b.dataset.reset==='keys'){delete prefs.keys;toast('Shortcuts reset');}
     else{LOOK.forEach(k=>delete prefs[k]);if(!window.focusTimer.isShown())window.focusTimer.toggleChip();colour='yellow';S.fit='width';S.zoom=1;toast('Back to how it came');}

@@ -26,7 +26,7 @@ pub fn run() {
                 app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
                 let handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
-                    if let Err(e) = update(handle).await {
+                    if let Err(e) = update(handle, false).await {
                         tracing::warn!("update check failed: {e}");
                     }
                 });
@@ -70,9 +70,30 @@ pub fn run() {
         .expect("error while running Motown AI");
 }
 
-/// Look for a newer release once, at launch. Nothing is installed until the student says yes.
-async fn update(app: tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+/// "Check for updates" in Settings. The Store build has no updater: the Store looks after it.
+fn check_now(app: tauri::AppHandle) {
+    if !app.config().plugins.0.contains_key("updater") {
+        return tell(&app, "Updates for this copy come from the Microsoft Store.");
+    }
+    tauri::async_runtime::spawn(async move {
+        if let Err(e) = update(app.clone(), true).await {
+            tracing::warn!("update check failed: {e}");
+            tell(&app, "Could not check for updates. Check your internet and try again.");
+        }
+    });
+}
+
+fn tell(app: &tauri::AppHandle, message: &str) {
+    app.dialog().message(message).title("Motown AI").show(|_| {});
+}
+
+/// Look for a newer release, at launch and when asked. Nothing is installed until the student
+/// says yes. Only someone who asked is told there is nothing new.
+async fn update(app: tauri::AppHandle, asked_for: bool) -> Result<(), Box<dyn std::error::Error>> {
     let Some(update) = app.updater()?.check().await? else {
+        if asked_for {
+            tell(&app, &format!("You have the latest version, {}.", app.package_info().version));
+        }
         return Ok(());
     };
     let (answer, asked) = tokio::sync::oneshot::channel();
@@ -105,6 +126,10 @@ fn frame(app: &tauri::AppHandle, system: bool) {
 /// session lands in the app.
 fn navigate(app: &tauri::AppHandle, url: &url::Url, local_origin: &str, upstream: &url::Url) -> bool {
     let origin = url.origin().ascii_serialization();
+    if origin == local_origin && url.path() == "/__desktop/check-update" {
+        check_now(app.clone());
+        return false;
+    }
     // The video player inside the Videos tab: a frame, not somewhere the window is going.
     if matches!(url.host_str(), Some("www.youtube.com" | "www.youtube-nocookie.com")) && url.path().starts_with("/embed/") {
         return true;
