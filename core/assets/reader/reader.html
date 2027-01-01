@@ -233,9 +233,12 @@ aside.voice #hist{display:grid;visibility:hidden}
 .svAsk{align-self:flex-end;max-width:85%;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:var(--bg-secondary)}
 .svAsk p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .svAns{line-height:1.6;overflow-wrap:anywhere}.svAns hr,#log .ai hr{border:0;border-top:1px solid var(--border);margin:14px 0}
-.figWait{display:grid;place-items:center;max-width:600px;height:160px;margin:12px 0;border:1px solid var(--border);border-radius:14px;color:var(--text-secondary);font-size:13px;animation:figWait 1.6s ease-in-out infinite}
-@keyframes figWait{50%{background:var(--bg-secondary)}}
-@media (prefers-reduced-motion:reduce){.figWait{animation:none}}
+.figWait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;max-width:600px;height:160px;margin:12px 0;border:1px solid var(--border);border-radius:14px}
+.figWait svg{width:120px;height:60px;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.figWait .ax{stroke:var(--border)}.figWait .ln{stroke:var(--text-secondary);stroke-dasharray:100;animation:figDraw 2.4s ease-in-out infinite}
+.figWait span{font-size:13px;font-weight:500;color:transparent;background:linear-gradient(90deg,var(--text-secondary),var(--text-primary),var(--text-secondary)) 0/200% auto;-webkit-background-clip:text;background-clip:text;animation:thShine 3s linear infinite}
+@keyframes figDraw{0%{stroke-dashoffset:100;opacity:1}60%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.figWait .ln{animation:none;stroke-dasharray:none}.figWait span{animation:none;color:var(--text-secondary)}}
 .svAns h3{margin:0 0 8px;font-size:15px}.svAns p{margin:0 0 10px}
 .svSteps{margin:0 0 12px;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
 .svSteps li{counter-increment:st;position:relative;padding-left:34px}
@@ -1566,7 +1569,7 @@ const chats=[];
 const FIG_RE=/(?:```|~~~)figure[ \t]*\n([\s\S]*?)\n[ \t]*(?:```|~~~)/g;
 const FIG_OPEN_RE=/(?:```|~~~)f(?:i(?:g(?:u(?:r(?:e[\s\S]*)?)?)?)?)?$/;
 const attr=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const FIG_WAIT='<div class="figWait" role="status">Drawing diagram…</div>';
+const FIG_WAIT='<div class="figWait" role="status"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="ax" d="M4 4V56H116"/><path class="ln" pathLength="100" d="M8 50C28 48 34 14 56 16S86 44 112 8"/></svg><span>Drawing diagram</span></div>';
 function figure(json){
   try{const f=JSON.parse(json);if(!/^(graph|chem|flow|circuit)$/.test(f.type))return '';
     return `<figure class="fig" data-fig-type="${f.type}" data-fig="${attr(json.trim())}"><figcaption>${attr(f.caption||'Diagram')}</figcaption></figure>`;}catch(_){return '';}
@@ -2587,7 +2590,7 @@ function renderSolve(v){
   v.innerHTML=`<div class="sv${solving?' solving':''}">${solving?`
       <header class="svHead">${S.doc?'<button type="button" data-sv="back">Back to file</button>':''}<span>${esc2(SV.subject)}</span><button type="button" data-sv="new">${icon('plus')}New problem</button></header>
       ${SV.thread.map((t,i)=>`<article><div class="svAsk">${t.shots.length?`<div class="svShots">${svShots(t.shots)}</div>`:t.had?'<p class="muted">Screenshot</p>':''}${t.q?`<p>${esc2(t.q)}</p>`:''}</div>
-        ${t.a?`<div class="svAns">${t.a}<div class="svRow">${S.doc&&!S.doc.virtual&&!t.signin?`<button type="button" data-sv="card" data-i="${i}">${icon('cards')}Make a flashcard</button>`:''}<button type="button" data-sv="copy" data-i="${i}">Copy</button></div></div>`:`<p class="svWait" role="status"><span class="fcSpin" aria-hidden="true"></span>Working it out…</p>`}</article>`).join('')}
+        ${t.a?`<div class="svAns">${t.a}<div class="svRow">${S.doc&&!S.doc.virtual&&!t.signin?`<button type="button" data-sv="card" data-i="${i}">${icon('cards')}Make a flashcard</button>`:''}<button type="button" data-sv="copy" data-i="${i}">Copy</button></div></div>`:`<div class="think" role="status"><i aria-hidden="true"></i><span>Working it out…</span></div>`}</article>`).join('')}
       ${composer(true)}`:`
       ${S.doc?'<button type="button" class="svBack" data-sv="back">Back to file</button>':''}<h1>Solve a problem</h1><p class="svSub">Type it, paste a screenshot, or drop a photo. You get the working, not just the answer.</p>
       ${composer(false)}${paper}
