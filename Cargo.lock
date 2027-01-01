@@ -2409,7 +2409,7 @@ dependencies = [
 
 [[package]]
 name = "motown-core"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "anyhow",
  "axum",
@@ -2433,7 +2433,7 @@ dependencies = [
 
 [[package]]
 name = "motownai-desktop"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "motown-core",
  "open",
