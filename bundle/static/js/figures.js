@@ -195,6 +195,13 @@
           }
         }
         return spec;
+      case 'vector':
+        return Array.isArray(spec.vectors) && spec.vectors.length >= 1 && spec.vectors.length <= 6 &&
+          spec.vectors.every(function (a) {
+            return a && [a.from, a.to].every(function (p) {
+              return Array.isArray(p) && p.length === 2 && isNum(p[0], 1000) && isNum(p[1], 1000);
+            }) && (a.label === undefined || isText(a.label, 24));
+          }) ? spec : null;
       case 'chem':
         return typeof spec.smiles === 'string' && spec.smiles.length <= 200 &&
           /^[A-Za-z0-9@+\-\[\]()=#$:\/\\.%]+$/.test(spec.smiles) ? spec : null;
@@ -496,7 +503,68 @@
 
   // ── Orchestration ───────────────────────────────────────────────────────
 
-  var DRAW = { graph: drawGraph, chem: drawChem, flow: drawFlow, circuit: drawCircuit };
+  // ── vector (arrows on square axes, so lengths and angles are true) ──────
+
+  function drawVector(fig, holder, spec) {
+    var t = theme(fig), xs = [0], ys = [0];
+    spec.vectors.forEach(function (a) { xs.push(a.from[0], a.to[0]); ys.push(a.from[1], a.to[1]); });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var span = Math.max(x1 - x0, y1 - y0), pad = span * 0.18;
+    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    var width = Math.max(240, Math.min(440, holder.clientWidth || 400));
+    var unit = width / Math.max(x1 - x0, y1 - y0);
+    var w = (x1 - x0) * unit, h = (y1 - y0) * unit;
+    function X(x) { return (x - x0) * unit; }
+    function Y(y) { return (y1 - y) * unit; }
+    var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, 'font-family': t.font, 'font-size': 13 }, holder);
+    svg.style.maxWidth = '100%';
+    svg.style.height = 'auto';
+    // A gridline every 1, 2, 5, 10... whichever keeps them readable.
+    var step = Math.pow(10, Math.floor(Math.log10(span / 8)));
+    step *= span / step > 16 ? 5 : span / step > 8 ? 2 : 1;
+    function line(a, b, c, d, colour, size) { svgEl('line', { x1: a, y1: b, x2: c, y2: d, stroke: colour, 'stroke-width': size }, svg); }
+    for (var gx = Math.ceil(x0 / step) * step; gx <= x1; gx += step) line(X(gx), 0, X(gx), h, t.line, 1);
+    for (var gy = Math.ceil(y0 / step) * step; gy <= y1; gy += step) line(0, Y(gy), w, Y(gy), t.line, 1);
+    line(0, Y(0), w, Y(0), t.dim, 1.5);
+    line(X(0), 0, X(0), h, t.dim, 1.5);
+    var colours = [t.accent, t.accent2, t.ink];
+    spec.vectors.forEach(function (a, i) {
+      var colour = colours[i % colours.length];
+      var ax = X(a.from[0]), ay = Y(a.from[1]), bx = X(a.to[0]), by = Y(a.to[1]);
+      var angle = Math.atan2(by - ay, bx - ax), head = Math.min(11, Math.hypot(bx - ax, by - ay) * 0.4);
+      line(ax, ay, bx - Math.cos(angle) * head * 0.8, by - Math.sin(angle) * head * 0.8, colour, 2.5);
+      svgEl('polygon', { fill: colour, points: [[bx, by],
+        [bx - head * Math.cos(angle - 0.45), by - head * Math.sin(angle - 0.45)],
+        [bx - head * Math.cos(angle + 0.45), by - head * Math.sin(angle + 0.45)]].join(' ') }, svg);
+      if (a.label) {
+        var c = Math.cos(angle), n = Math.sin(angle);
+        var upright = Math.abs(c) < 0.3, flat = Math.abs(n) < 0.3;
+        // Off the line it would sit on: beside an upright arrow, above a flat one.
+        var label = svgEl('text', { x: bx + (upright ? 8 : c * 10), y: by + (flat ? -8 : n * 10), fill: colour, 'font-weight': 600,
+          'text-anchor': upright || c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle',
+          'dominant-baseline': flat || n < -0.3 ? 'auto' : n > 0.3 ? 'hanging' : 'middle' }, svg);
+        label.textContent = a.label;
+      }
+    });
+    // Widen the picture to whatever the labels reach, so none is cut off.
+    if (svg.getBBox) {
+      var b = svg.getBBox(), left = Math.min(0, b.x - 4), top = Math.min(0, b.y - 4);
+      var right = Math.max(w, b.x + b.width + 4), bottom = Math.max(h, b.y + b.height + 4);
+      if (b.width) {
+        svg.setAttribute('viewBox', [left, top, right - left, bottom - top].join(' '));
+        svg.setAttribute('width', right - left);
+        svg.setAttribute('height', bottom - top);
+      }
+    }
+  }
+
+  if (document.addEventListener) document.addEventListener('keydown', function (e) {
+    var fig = e.target.closest && e.target.closest('figure.fig[data-fig-state="ready"]');
+    if (fig && e.target === fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); zoom(fig); }
+  }, true);
+
+  var DRAW = { vector: drawVector, graph: drawGraph, chem: drawChem, flow: drawFlow, circuit: drawCircuit };
 
   function fail(fig) {
     var canvas = fig.querySelector('.fig-canvas');
@@ -519,6 +587,7 @@
     var label = (caption && caption.textContent.trim()) || 'Figure';
     fig.setAttribute('data-fig-state', 'loading');
     fig.setAttribute('role', 'img');
+    fig.setAttribute('tabindex', '0');
     fig.setAttribute('aria-label', label);
     var holder = document.createElement('div');
     holder.className = 'fig-canvas fig-canvas--' + spec.type;
@@ -556,6 +625,68 @@
         render(document);
       }, 150);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  // ── Click a diagram to see it large, in the middle of the screen ─────────
+
+  var ZOOM_CSS = 'figure.fig[data-fig-state="ready"]{cursor:zoom-in}' +
+    'dialog.fig-zoom{width:min(92vw,1100px);max-width:none;max-height:92vh;padding:24px;border:1px solid var(--fig-line,rgba(128,128,128,.3));' +
+    'border-radius:16px;cursor:zoom-out;overflow:auto}dialog.fig-zoom::backdrop{background:rgba(0,0,0,.7)}' +
+    'dialog.fig-zoom figure.fig{margin:0;border:0;background:none;padding:0;max-width:none}' +
+    'dialog.fig-zoom svg,dialog.fig-zoom img{display:block;margin:0 auto;max-width:100%!important;max-height:72vh;width:100%!important;height:72vh!important}' +
+    'dialog.fig-zoom figcaption{text-align:center;margin-top:12px}';
+
+  function solid(el) {
+    // The first real background behind the figure, so the large copy keeps its colours.
+    for (; el; el = el.parentElement) {
+      var c = getComputedStyle(el).backgroundColor;
+      if (c && c !== 'transparent' && !/, 0\)$/.test(c)) return c;
+    }
+    return '#fff';
+  }
+
+  function zoom(fig) {
+    var canvas = fig.querySelector('.fig-canvas');
+    if (!canvas || !window.HTMLDialogElement) return;
+    var box = document.createElement('dialog');
+    box.className = 'fig-zoom';
+    box.setAttribute('aria-label', fig.getAttribute('aria-label') || 'Figure');
+    box.style.background = solid(fig);
+    box.style.color = getComputedStyle(fig).color;
+    var copy = fig.cloneNode(true);
+    ['data-fig', 'data-fig-state', 'role', 'tabindex'].forEach(function (a) { copy.removeAttribute(a); });
+    // A canvas clones blank, so show its picture instead.
+    var originals = fig.querySelectorAll('canvas');
+    Array.prototype.forEach.call(copy.querySelectorAll('canvas'), function (blank, i) {
+      var img = document.createElement('img');
+      img.src = originals[i].toDataURL();
+      img.alt = '';
+      blank.replaceWith(img);
+    });
+    var drawn = fig.querySelector('.fig-canvas svg'), large = copy.querySelector('.fig-canvas svg');
+    if (drawn && large && !large.getAttribute('viewBox')) {
+      var r = drawn.getBoundingClientRect();
+      large.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
+    }
+    box.appendChild(copy);
+    box.addEventListener('click', function () { box.close(); });
+    box.addEventListener('close', function () { box.remove(); });
+    // Keys pressed here belong to the picture, not to the page's shortcuts.
+    box.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    document.body.appendChild(box);
+    box.showModal();
+  }
+
+  // (No head means no page: the tests load this file in Node.)
+  if (document.head) {
+    var style = document.createElement('style');
+    style.textContent = ZOOM_CSS;
+    document.head.appendChild(style);
+    document.addEventListener('click', function (e) {
+      var fig = e.target.closest && e.target.closest('figure.fig[data-fig-state="ready"]');
+      if (!fig || e.target.closest('a, button') || String(window.getSelection())) return;
+      zoom(fig);
+    });
   }
 
   window.Figures = { render: render, _parse: parseExpr, _eval: evalNode, _validate: validate };

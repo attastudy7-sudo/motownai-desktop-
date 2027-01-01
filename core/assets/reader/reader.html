@@ -3278,7 +3278,7 @@ function signOut(){
 var V={on:false,turns:0};
 const Recog=window.SpeechRecognition||window.webkitSpeechRecognition,synthV=window.speechSynthesis,calm=matchMedia('(prefers-reduced-motion: reduce)');
 const vLabels={listening:'Listening',thinking:'Thinking',speaking:'Speaking',muted:'Muted'};
-function vHint(t){$('vHint').textContent=t??({listening:V.noMic?'Type your question below.':'Just talk. Pause when you’re done.',thinking:'',speaking:V.noMic?'Tap the orb to interrupt':'Start talking to interrupt',muted:'Unmute to keep talking'})[V.phase];}
+function vHint(t){$('vHint').textContent=t??({listening:V.noMic?'Type your question below.':'Just talk. Pause when you’re done.',thinking:'',speaking:V.noMic||!V.meter?'Tap the orb to interrupt':'Start talking to interrupt',muted:'Unmute to keep talking'})[V.phase];}
 function vPhase(p){V.phase=p;$('voice').dataset.phase=p;$('vState').textContent=p==='listening'&&V.noMic?'Ready':vLabels[p];vHint();}
 function vCaption(who,text){
   let el=$('vCaps').querySelector(`[data-who="${who}"]`);
@@ -3306,18 +3306,20 @@ function vListen(){
   if(!V.on)return;vDeaf();vPhase(V.muted?'muted':'listening');vHear();
 }
 const vWords=t=>t.toLowerCase().match(/[\p{L}\p{N}']+/gu)||[];
-/* The mic stays open while the tutor thinks and talks, so you can cut in. Words it is saying itself do not count. */
+/* You can cut in while the tutor thinks or talks. Words are never transcribed while its voice is playing,
+   or it hears itself: your voice pauses it first (vHold), and only then does transcription start. */
 function vBargeIn(said){
   const words=vWords(said),fresh=words.filter(w=>!V.words.has(w));
-  if(!fresh.some(w=>w==='stop'||w==='wait')&&(fresh.length<2||fresh.length*2<words.length))return '';
+  // Paused for you, so nothing of its own is playing and every word is yours.
+  if(!V.held&&!fresh.some(w=>w==='stop'||w==='wait')&&(fresh.length<2||fresh.length*2<words.length))return '';
   // Still thinking means you had not finished: keep the first half of the question.
   const before=V.phase==='thinking'&&V.asking?V.asking+' ':'';
-  const all=said.split(/\s+/),from=all.findIndex(w=>vWords(w).some(x=>!V.words.has(x)));
+  const all=said.split(/\s+/),from=V.held?0:all.findIndex(w=>vWords(w).some(x=>!V.words.has(x)));
   vQuiet();vPhase('listening');$('vCaps').replaceChildren();
   return before+all.slice(Math.max(0,from)).join(' ');
 }
 function vHear(){
-  vDeaf();if(!V.on||V.muted||V.noMic)return;
+  vDeaf();if(!V.on||V.muted||V.noMic||V.phase==='speaking'&&!V.held)return;
   const r=new Recog();let final='';r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';
   r.onresult=e=>{if(r!==V.rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)final+=x[0].transcript+' ';else interim+=x[0].transcript;}
     let said=(final+interim).trim();if(!said)return;
@@ -3328,12 +3330,12 @@ function vHear(){
   r.onend=()=>{if(r===V.rec&&V.on)setTimeout(()=>{if(r===V.rec)vHear();},400);};
   V.rec=r;try{r.start();}catch(_){vNoMic('Voice input is not working on this computer.');}
 }
-/* Pause the moment a voice is heard over the tutor; carry on if it turns out not to be words. */
+/* Pause the moment a voice is heard over the tutor and listen to it; carry on if it was not words. */
 function vHold(level,now){
   const loud=level>Math.max(.16,V.floor*2.5);
   if(loud){V.loud++;V.lastLoud=now;}else{V.loud=0;if(!V.held)V.floor+=(level-V.floor)*.05;}
-  if(!V.held&&V.loud>12){V.held=true;V.audio?.pause();synthV?.pause();}
-  else if(V.held&&now-V.lastLoud>1500){V.held=false;V.audio?.play().catch(()=>{});synthV?.resume();if(!V.speaking)vPlay(V.turns);}
+  if(!V.held&&V.loud>12){V.held=true;V.audio?.pause();synthV?.pause();vHear();}
+  else if(V.held&&now-V.lastLoud>2000){V.held=false;vDeaf();V.audio?.play().catch(()=>{});synthV?.resume();if(!V.speaking)vPlay(V.turns);}
 }
 function vMicLevel(){
   navigator.mediaDevices?.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(st=>{
@@ -3356,7 +3358,7 @@ function vPlay(turn){
   if(turn!==V.turns||!V.on||V.speaking||V.held)return;
   const next=V.queue.shift();
   if(!next){if(V.ended)vListen();return;}
-  V.speaking=true;vPhase('speaking');
+  V.speaking=true;vPhase('speaking');vDeaf();
   const done=()=>{if(turn!==V.turns)return;V.speaking=false;if(V.audio){URL.revokeObjectURL(V.audio.src);V.audio=null;}vPlay(turn);};
   if(next.el){
     V.audio=next.el;V.audio.onended=V.audio.onerror=done;V.audio.play().catch(done);
