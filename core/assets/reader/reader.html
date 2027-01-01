@@ -3229,7 +3229,7 @@ $('gate').onclick=e=>{
   if(a==='google')location.href='/auth/google/login?next=/dashboard';
   if(a==='forgot')site('/auth/reset-password');
   if(a==='signup')site('/?signup=1');
-  if(a==='plans')site('/pricing');
+  if(a==='plans')site('/pricing?app=desktop');
   if(a==='close')closeGate();
   if(a==='open'){closeGate();openFile();}
 };
