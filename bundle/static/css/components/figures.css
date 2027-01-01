@@ -1,0 +1,98 @@
+/* Figures: graphs, molecules, flow diagrams and circuits in the study guide and
+   chat (drawn by js/figures.js). Uses the app's tokens (--v2-ink and friends in the
+   study room, --text-primary and friends elsewhere) so it follows dark and light. Calm, flat,
+   rounded, no gradients. */
+
+.fig {
+  --fig-ink: var(--v2-ink, var(--text-primary, #e8e6e3));
+  --fig-dim: var(--v2-ink3, var(--text-secondary, rgba(232, 230, 227, .6)));
+  --fig-line: var(--v2-line, var(--border, rgba(255, 255, 255, .1)));
+  --fig-accent: var(--v2-primary, var(--primary, #7c6cfa));
+  --fig-accent2: var(--v2-ok, #34d399);
+  --fig-bg: var(--v2-pane, var(--bg-card, #151515));
+  --fig-scheme: dark;
+  box-sizing: border-box;
+  max-width: 600px;
+  margin: 1.4rem 0;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--fig-line);
+  border-radius: 14px;
+  background: var(--fig-bg);
+  color: var(--fig-ink);
+  font-weight: 400;
+}
+html[data-theme="light"] .fig {
+  --fig-scheme: light;
+  --fig-ink: var(--v2-ink, var(--text-primary, #1d1b19));
+  --fig-dim: var(--v2-ink3, var(--text-secondary, #6b6661));
+  --fig-line: var(--v2-line, var(--border, rgba(0, 0, 0, .1)));
+  --fig-accent: var(--v2-primary, var(--primary, #5b4cdb));
+  --fig-accent2: var(--v2-ok, #0b6e50);
+  --fig-bg: var(--v2-pane, var(--bg-card, #ffffff));
+}
+
+.fig figcaption {
+  margin: 10px 2px 0;
+  font-size: .86rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--fig-dim);
+}
+
+/* Reserve the space before the drawing arrives so nothing jumps. */
+.fig[data-fig-state="loading"] .fig-canvas--graph,
+.fig[data-fig-state="ready"] .fig-canvas--graph { min-height: 240px; }
+.fig[data-fig-state="loading"] .fig-canvas--chem { min-height: 170px; }
+.fig[data-fig-state="loading"] .fig-canvas--flow { min-height: 130px; }
+.fig[data-fig-state="loading"] .fig-canvas--circuit { min-height: 220px; }
+
+.fig-canvas { display: flex; justify-content: center; align-items: center; }
+.fig-canvas--circuit { justify-content: flex-start; overflow-x: auto; }
+.fig-canvas--circuit .fig-circuit { display: block; margin: 0 auto; height: auto; }
+.fig-plot, .fig-flow { width: 100%; display: flex; justify-content: center; }
+.fig-chem { display: block; margin: 0 auto; max-width: 320px !important; max-height: 230px; }
+
+.fig[data-fig-state="loading"] .fig-canvas { opacity: 0; }
+.fig[data-fig-state="ready"] .fig-canvas { opacity: 1; transition: opacity .2s ease; }
+@media (prefers-reduced-motion: reduce) { .fig[data-fig-state="ready"] .fig-canvas { transition: none; } }
+
+/* Could not be drawn: just the caption, as quiet text. */
+.fig[data-fig-state="failed"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: .8rem 0;
+}
+.fig[data-fig-state="failed"] figcaption { margin: 0; text-align: left; font-size: .9rem; font-style: italic; }
+
+/* Function Plot restyled to the tokens. */
+.fig .function-plot { font: 12px/1 var(--font-body, system-ui, sans-serif); display: block; max-width: 100%; }
+.fig .function-plot text { fill: var(--fig-dim); }
+.fig .function-plot .fig-points text { fill: var(--fig-ink); font-weight: 600; paint-order: stroke; stroke: var(--fig-bg); stroke-width: 3px; }
+.fig .function-plot .axis-label { fill: var(--fig-dim); font-size: 12px; }
+.fig .function-plot .tick line,
+.fig .function-plot .grid .tick line { stroke: var(--fig-line); }
+.fig .function-plot .domain,
+.fig .function-plot .x.axis path, .fig .function-plot .y.axis path { stroke: var(--fig-dim); }
+.fig .function-plot .origin { stroke: var(--fig-dim); stroke-opacity: .8; }
+.fig .function-plot .line { stroke-width: 2.4px; fill: none; }
+.fig .function-plot .zoom-and-drag { cursor: default; }
+
+.fig-circuit text { font-family: inherit; }
+
+/* Mermaid flowcharts. */
+.fig-flow svg { max-width: 100%; height: auto; }
+.fig-flow .node rect, .fig-flow .node polygon, .fig-flow .node circle, .fig-flow .node path { stroke-width: 1.4px; }
+.fig-flow text, .fig-flow .nodeLabel, .fig-flow .label { fill: var(--fig-ink); color: var(--fig-ink); }
+.fig-flow .edgeLabel { color: var(--fig-ink); }
+
+@media (max-width: 640px) {
+  .fig { padding: 10px 10px 10px; border-radius: 12px; margin: 1.1rem 0; }
+}
+
+/* In a chat bubble the figure is part of the reply, so the card hugs it. */
+.cmsg-text--ai .fig, .chat-msg .fig { margin: .9rem 0 .4rem; }
+
+@media print {
+  .fig { break-inside: avoid; border-color: #bbb; background: #fff; --fig-ink: #111; --fig-dim: #555; --fig-line: #ccc; }
+}
